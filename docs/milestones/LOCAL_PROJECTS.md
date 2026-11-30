@@ -16,10 +16,9 @@ entry; Save explicitly updates its name/source in place without adding
 another row. Autosave restores the draft only, so saved output stays unchanged
 until Save is used. The link survives refresh; New Work or deleting the
 linked entry clears it. Save remains available for both new and opened work.
-Duplicate names are allowed; each compact row and Current Work show their last-edited date/time.
-Saved rows are numbered from persisted array order. Current Work shows the linked
-saved row number beside its name; it follows reorder changes and stays independent
-of search filtering. Unlinked/new work and deleted links show no row number. Filtering retains global numbers.
+Duplicate names are allowed. Saved rows and Current Work show their save timestamps.
+Saved Work rows are numbered from persisted array order. Filtering retains the
+global numbers. Current Work shows the project name without a row number.
 A top-right Reorder toggle exposes draggable tiles and keyboard up/down buttons;
 search and reorder are mutually exclusive to avoid reordering only a hidden subset.
 Reordering persists without changing IDs, draft linkage or edit timestamps.

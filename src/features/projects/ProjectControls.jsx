@@ -19,7 +19,6 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
     const [readingFile, setReadingFile] = useState(false)
     const [fileError, setFileError] = useState("")
     const saved = state.saved.filter(project => project.name.toLowerCase().includes(search.trim().toLowerCase()))
-    const currentSavedIndex = state.saved.findIndex(project => project.id === state.draft.savedId)
     const confirmReplace = (prompt = "Replace Current Work?") => window.confirm(`${prompt} Use Save or Save As first if you want to keep it. This also resets undo history.`)
 
     async function importFile(event) {
@@ -62,10 +61,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                     <h2 id="current-work-heading" className="screen-reader-only">Current Work</h2>
                     <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
                     <div className="current-project-row">
-                        <div className="numbered-project-name">
-                            {currentSavedIndex >= 0 && <span className="project-order-number" title="Linked Saved Work row">{currentSavedIndex + 1}.</span>}
-                            <ProjectName key={state.sessionRevision} name={state.draft.name} label="Rename current work" onRename={projects.renameDraft} />
-                        </div>
+                        <ProjectName key={state.sessionRevision} name={state.draft.name} label="Rename current work" onRename={projects.renameDraft} />
                         <div className="project-actions">
                             <Button className="project-icon-button" aria-label="Save" title={state.draft.savedId ? "Save changes" : "Save this project"} onClick={() => projects.save()}><ProjectIcon type="save" /></Button>
                             <Button ref={saveAsButton} className="project-icon-button" aria-label="Save As" title="Save a copy" onClick={() => setSavingAs(state.sessionRevision)}><ProjectIcon type="saveAs" /></Button>
