@@ -134,7 +134,7 @@ const MAXIMUM_SIDEBAR_WIDTH = 360
 
 const MINIMUM_EDITOR_WIDTH = 25
 
-const MINIMUM_SIDEBAR_WIDTH = 180
+const MINIMUM_SIDEBAR_WIDTH = 220
 
 
 // ==============================

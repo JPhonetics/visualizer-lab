@@ -297,34 +297,19 @@
     flex-shrink: 0;
     align-items: center;
     gap: 2px;
-    grid-column: 1 / -1;
-    justify-content: center;
 }
 
 .sidebar-expanded .sidebar-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-block: 4px;
+    gap: 4px;
+    padding-inline: 6px;
 }
 
-.sidebar-expanded .sidebar-toggle {
-    grid-column: 2;
-    grid-row: 1;
+.sidebar-expanded .sidebar-header strong {
+    font-size: 13px;
 }
 
-@container (min-width: 270px) {
-    .sidebar-expanded .sidebar-header {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-    }
-
-    .workspace-header-actions {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .sidebar-expanded .sidebar-toggle {
-        grid-column: 3;
-    }
+.workspace-header-actions .project-icon-button.button {
+    width: 24px;
 }
 
 
@@ -410,7 +395,6 @@
    ============================== */
 
 .sidebar-main {
-    container-type: inline-size;
     flex: 1;
     overflow: hidden;
 
