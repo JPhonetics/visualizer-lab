@@ -5,7 +5,7 @@ export const MAX_RECORD_LENGTH = 1_000_000
 export const emptySources = () => ({ html: "", css: "", javascript: "" })
 export const emptyProjectRecord = () => ({ version: 1, draft: { name: "Untitled", savedId: null, updatedAt: null, sources: emptySources() }, saved: [] })
 export const validName = (name) => typeof name === "string" && name.trim().length > 0 && name.length <= 100
-const validSources = (sources) => sources && ["html", "css", "javascript"].every(key => typeof sources[key] === "string")
+export const validSources = (sources) => sources && ["html", "css", "javascript"].every(key => typeof sources[key] === "string")
 
 export function parseProjectRecord(raw) {
     if (raw === null) return emptyProjectRecord()

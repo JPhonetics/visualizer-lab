@@ -137,6 +137,9 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             const template = findTemplate(id)
             return template ? replaceDraft({ name: template.name, sources: { ...template.sources }, savedId: null, updatedAt: new Date().toISOString() }) : false
         },
+        importProject(project) {
+            return replaceDraft({ ...project, savedId: null, updatedAt: new Date().toISOString() })
+        },
         newWork() { return replaceDraft(emptyProjectRecord().draft) },
         renameSaved(id, name) {
             if (!validName(name)) return false

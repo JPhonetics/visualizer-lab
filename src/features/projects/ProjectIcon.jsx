@@ -6,6 +6,8 @@ export default function ProjectIcon({ type }) {
         top: <path d="m6 11 6-6 6 6M6 18l6-6 6 6" />,
         up: <path d="m6 14 6-6 6 6" />,
         down: <path d="m6 10 6 6 6-6" />,
+        export: <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />,
+        import: <path d="M12 15V3m-4 4 4-4 4 4M4 16v4h16v-4" />,
         approve: <path d="m5 12 4 4L19 6" />,
         cancel: <path d="m6 6 12 12M18 6 6 18" />,
         open: <path d="M3 7V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M3 7h6l2 2h10l-3 11H3Z" />,

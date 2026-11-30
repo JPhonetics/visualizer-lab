@@ -12,6 +12,7 @@
 - Add static route/404 entries, Pages-style browser checks, a custom-domain target guard and manual-only publication workflow.
 
 ### Added
+- Export Current Work or individual saved projects as versioned JSON files and import them into Current Work with confirmation.
 - Sixteen bundled starters spanning layouts, typography, tables, calculator/converter and native/JavaScript interactions; persisted Saved Work collapse control.
 - Editor text-size preference and icon Help with keyboard shortcuts and saving/Preview facts.
 - Clear drag insertion markers, moved-row highlights/position feedback and a move-to-top action for saved projects.

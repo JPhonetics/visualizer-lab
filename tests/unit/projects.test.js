@@ -73,6 +73,10 @@ it("retains draft, saved sources and links on failed writes, and can retry quota
     const id = workspace.getSnapshot().draft.savedId
     fail = true
     const session = workspace.getSession()
+    const stored = localStorage.getItem(PROJECTS_KEY)
+    expect(workspace.importProject({ name: "Imported", sources: { html: "replacement", css: "", javascript: "" } })).toBe(false)
+    expect(workspace.getSession()).toBe(session)
+    expect(localStorage.getItem(PROJECTS_KEY)).toBe(stored)
     expect(workspace.newWork()).toBe(false)
     expect(workspace.getSession()).toBe(session)
     expect(workspace.saveCopy("failed copy")).toBe(false)
