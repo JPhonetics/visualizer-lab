@@ -32,6 +32,7 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     await expect(page.getByRole("button", { name: "JS", exact: true })).toHaveCSS("font-size", tabSize)
     await expect(page.getByRole("button", { name: "Editor text size", exact: true })).toHaveCSS("width", "28px")
     await expect(page.getByRole("button", { name: "Reload preview", exact: true })).toHaveCSS("width", "28px")
+    await expect(page.getByRole("button", { name: /^Theme:/ })).toHaveCSS("width", "28px")
     expect(await title.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(titleBounds.width + 1)
     const actionNames = ["Start a new project", "Import JSON", "Export JSON", "Templates"]
     for (const [index, name] of actionNames.entries()) {

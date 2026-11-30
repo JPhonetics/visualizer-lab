@@ -15,6 +15,9 @@
     AppShell.jsx
 */
 .app-shell {
+    --workspace-icon-button-size: 28px;
+    --workspace-icon-size: 16px;
+
     min-height: 100vh;
 
     display: flex;
@@ -235,9 +238,6 @@
     AppShell calculates the column sizes dynamically.
 */
 .workspace {
-    --workspace-icon-button-size: 28px;
-    --workspace-icon-size: 16px;
-
     flex: 1;
 
     display: grid;
@@ -2074,7 +2074,7 @@
     height: 28px;
 }
 
-.workspace :is(.button.project-icon-button, .button.icon-button, .button.sidebar-toggle, .button.panel-collapse-button) {
+.app-shell :is(.button.project-icon-button, .button.icon-button, .button.sidebar-toggle, .button.panel-collapse-button) {
     width: var(--workspace-icon-button-size);
     min-width: var(--workspace-icon-button-size);
     height: var(--workspace-icon-button-size);
@@ -2087,7 +2087,7 @@
     line-height: 1;
 }
 
-.workspace :is(.button.project-icon-button, .button.icon-button) > svg {
+.app-shell :is(.button.project-icon-button, .button.icon-button) > svg {
     width: var(--workspace-icon-size);
     height: var(--workspace-icon-size);
 }

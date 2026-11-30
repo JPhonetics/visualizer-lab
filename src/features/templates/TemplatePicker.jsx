@@ -34,7 +34,7 @@ export default function TemplatePicker({ projects }) {
             <dialog id={id} ref={dialog} className="template-picker-dialog" aria-labelledby={`${id}-title`} onClose={() => setOpen(false)}>
                 <div className="template-picker-heading">
                     <h2 id={`${id}-title`}>Choose a template</h2>
-                    <Button aria-label="Close templates" title="Close templates" onClick={() => setOpen(false)}>×</Button>
+                    <Button className="icon-button" aria-label="Close templates" title="Close templates" onClick={() => setOpen(false)}>×</Button>
                 </div>
                 <input ref={searchInput} className="sidebar-search" type="search" aria-label="Search templates" placeholder="Search templates" value={search} onChange={event => setSearch(event.target.value)} />
                 <div className="templates-content">

@@ -37,7 +37,7 @@ export default function EditorTools({ fontSize, onFontSizeChange }) {
             <dialog className="editor-tools-dialog" ref={dialog} aria-labelledby={titleId} onClose={() => setActive(null)}>
                 <div className="editor-tools-dialog-heading">
                     <h2 id={titleId}>Editor help</h2>
-                    <Button aria-label="Close editor settings" title="Close" onClick={() => setActive(null)}>×</Button>
+                    <Button className="icon-button" aria-label="Close editor settings" title="Close" onClick={() => setActive(null)}>×</Button>
                 </div>
                 <>
                     <h3>Editing and keyboard shortcuts</h3>
