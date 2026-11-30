@@ -2,5 +2,8 @@
 export default function ProjectEditTime({ value, autoSaved = false }) {
     if (!value) return <span className="project-edit-time">Not saved yet</span>
     const date = new Date(value)
-    return <time className="project-edit-time" dateTime={value} title={date.toLocaleString()}>{autoSaved ? "Auto-Saved" : "Saved"}: {date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}</time>
+    const pad = number => String(number).padStart(2, "0")
+    const day = `${String(date.getFullYear()).padStart(4, "0")}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+    const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
+    return <time className="project-edit-time" dateTime={value}>{autoSaved ? "Auto-Saved" : "Saved"}: {day} @ {time}</time>
 }

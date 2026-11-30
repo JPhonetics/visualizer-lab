@@ -53,7 +53,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
     }
     return (
         <>
-            {reordering && <p className="project-reorder-help">Drag a tile or use the up/down buttons to reorder.</p>}
+            {reordering && <p className="project-reorder-help">Drag a tile or use the up/down buttons to reorder</p>}
             <p className="screen-reader-only" role="status" aria-label="Saved work order" aria-atomic="true">{reordering && draggingId && dropId && draggingId !== dropId
                 ? `Drop at position ${allSaved.findIndex(project => project.id === dropId) + 1}`
                 : announcement}</p>
@@ -74,7 +74,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                             setMovedId(null)
                             event.dataTransfer.effectAllowed = "move"
                             event.dataTransfer.setData("text/plain", project.id)
-                        }} onDragEnd={clearDrag} title={`Updated ${new Date(project.updatedAt).toLocaleString()}`} onDragOver={event => { if (reordering && draggedId.current) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropId(project.id) } }} onDrop={event => {
+                        }} onDragEnd={clearDrag} onDragOver={event => { if (reordering && draggedId.current) { event.preventDefault(); event.dataTransfer.dropEffect = "move"; setDropId(project.id) } }} onDrop={event => {
                             if (!reordering || !draggedId.current) return
                             event.preventDefault()
                             const dragged = allSaved.find(item => item.id === draggedId.current)
