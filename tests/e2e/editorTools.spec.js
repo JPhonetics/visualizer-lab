@@ -71,6 +71,45 @@ test("invalid stored editor sizes fall back safely", async ({ page }) => {
     await expect(page.locator(".cm-editor")).toHaveCSS("font-size", "15px")
 })
 
+test("editor command bar edits the active language and aligns tabs to the gutter", async ({ page }) => {
+    await page.goto("/frontend")
+    const tabs = page.getByRole("tablist", { name: "Editor language" })
+    const gutter = page.locator(".cm-gutters")
+    await expect(gutter).toBeVisible()
+    expect(Math.abs((await tabs.boundingBox()).x - (await gutter.boundingBox()).x)).toBeLessThan(1)
+
+    const commands = page.getByRole("group", { name: "Editor commands" })
+    const html = page.getByRole("textbox", { name: "HTML code editor" })
+    await html.fill("<p>Hello</p>")
+    await commands.getByRole("button", { name: "Indent", exact: true }).click()
+    expect(await html.textContent()).toBe("    <p>Hello</p>")
+    await expect(html).toBeFocused()
+    await commands.getByRole("button", { name: "Outdent", exact: true }).click()
+    expect(await html.textContent()).toBe("<p>Hello</p>")
+
+    const comment = commands.getByRole("button", { name: "Toggle comment", exact: true })
+    await html.press("ControlOrMeta+a")
+    await comment.click()
+    await expect(html).toHaveText(/<!--.*<p>Hello<\/p>.*-->/)
+    await html.press("ControlOrMeta+z")
+    await expect(html).toHaveText("<p>Hello</p>")
+
+    await tabs.getByRole("tab", { name: "CSS", exact: true }).click()
+    const css = page.getByRole("textbox", { name: "CSS code editor" })
+    await css.fill("p {}")
+    await css.press("ControlOrMeta+a")
+    await comment.click()
+    await expect(css).toHaveText(/\/\*.*p \{\}.*\*\//)
+
+    await tabs.getByRole("tab", { name: "JavaScript", exact: true }).click()
+    const js = page.getByRole("textbox", { name: "JavaScript code editor" })
+    await js.fill("const value = 1")
+    await comment.click()
+    await expect(js).toHaveText(/^\/\/\s*const value = 1$/)
+    await comment.click()
+    await expect(js).toHaveText("const value = 1")
+})
+
 
 test("font-size popover matches zoom slider, clamping, outside click and Escape behavior", async ({ page }) => {
     await page.goto("/frontend")

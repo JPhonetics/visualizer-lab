@@ -853,6 +853,7 @@
 
 .editor-panel .panel-header {
     padding-bottom: 0;
+    padding-inline-start: 0;
 }
 
 

@@ -42,6 +42,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 keymap.of([...defaultKeymap, ...historyKeymap]),
                 EditorView.contentAttributes.of({
                     "aria-label": `${LABELS[language]} code editor`,
+                    "aria-describedby": "frontend-editor-note",
                 }),
             ],
         }),

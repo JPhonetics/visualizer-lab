@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
+import EditorCommandBar from "../../features/editor/EditorCommandBar.jsx"
 import EditorTools from "../../features/editor/EditorTools.jsx"
 import useLocalStorageState from "../../hooks/useLocalStorageState.js"
 import Button from "../ui/Button.jsx"
@@ -92,6 +93,7 @@ function EditorPanel({
     const fontSize = Number.isInteger(storedFontSize) && storedFontSize >= 10 && storedFontSize <= 24 ? storedFontSize : 15
     const tabsId = useId()
     const tabRefs = useRef({})
+    const viewRef = useRef(null)
 
     function handleTabKeyDown(event, language) {
         const index = LANGUAGES.indexOf(language)
@@ -197,6 +199,7 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
+            <EditorCommandBar viewRef={viewRef} />
             {LANGUAGES.map((language) => (
                 <div
                     key={language}
@@ -207,7 +210,7 @@ function EditorPanel({
                     hidden={activeLanguage !== language}
                 >
                     {activeLanguage === language && (
-                        <CodeEditor language={language} session={session} fontSize={fontSize} />
+                        <CodeEditor language={language} session={session} fontSize={fontSize} viewRef={viewRef} />
                     )}
                 </div>
             ))}
