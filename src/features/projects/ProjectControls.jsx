@@ -60,7 +60,7 @@ export default function ProjectControls({ children, projects, search = "", onSea
                         <div className="project-actions current-work-file-actions">
                             <Button className="project-icon-button" aria-label="New work" title="New work" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
                             <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project (.json)" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
-                            <Button className="project-icon-button" aria-label="Export JSON" title="Download the current draft as a project file (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
+                            <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
                         </div>
                         <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
                     </div>
