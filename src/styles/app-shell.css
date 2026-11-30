@@ -300,8 +300,8 @@
 }
 
 .sidebar-expanded .sidebar-header {
-    gap: 4px;
-    padding-inline: 6px;
+    gap: 3px;
+    padding-inline: 4px;
 }
 
 .sidebar-header strong,
@@ -345,6 +345,11 @@
 
     background-color: transparent;
     color: var(--color-text-muted);
+}
+
+.sidebar-expanded .button.sidebar-toggle {
+    width: 24px;
+    padding-inline: 0;
 }
 
 
