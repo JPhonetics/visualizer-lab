@@ -59,8 +59,8 @@ export default function ProjectControls({ children, projects, search = "", onSea
                         <h2 id="current-work-heading" className="screen-reader-only">Current Work</h2>
                         <div className="project-actions current-work-file-actions">
                             <Button className="project-icon-button" aria-label="New work" title="New work" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
-                            <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project JSON file" aria-describedby="current-work-file-help" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
-                            <Button className="project-icon-button" aria-label="Export JSON" title="Download Current Work as a Visualizer Lab project JSON file" aria-describedby="current-work-file-help" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
+                            <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project (.json)" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
+                            <Button className="project-icon-button" aria-label="Export JSON" title="Download the current draft as a project file (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
                         </div>
                         <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
                     </div>
@@ -75,7 +75,6 @@ export default function ProjectControls({ children, projects, search = "", onSea
                         </div>
                         <ProjectEditTime value={state.draft.updatedAt} />
                     </div>
-                    <p id="current-work-file-help" className="project-storage-note">Import a Visualizer Lab .json file or export this draft as a backup.</p>
                     {savingAs !== null && savingAs === state.sessionRevision && <SaveAsForm name={state.draft.name} onSave={projects.saveCopy} onClose={() => { setSavingAs(null); requestAnimationFrame(() => saveAsButton.current?.focus()) }} />}
                     {state.error && <p className="project-status" aria-label="Project save status" role="alert">{state.message}</p>}
                     {state.error && state.canRetry && <Button onClick={() => projects.retry()}>Retry saving</Button>}

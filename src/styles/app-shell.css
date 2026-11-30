@@ -1982,8 +1982,7 @@
     text-align: start;
 }
 
-.project-status,
-.project-storage-note {
+.project-status {
     margin: 10px 0 0;
     color: var(--color-text-muted);
     font-size: 12px;
