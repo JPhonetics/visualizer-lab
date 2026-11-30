@@ -53,8 +53,12 @@
     --editor-attribute: #c2b9e9;
 }
 
+.code-editor-mount,
 .code-editor .cm-editor {
     height: 100%;
+}
+
+.code-editor .cm-editor {
     color: var(--color-text);
     background: var(--color-background);
     font-size: var(--editor-font-size, 15px);
@@ -80,23 +84,88 @@
     border-right: 1px solid var(--color-border-soft);
 }
 
-.code-editor .cm-panels {
+.floating-editor-search {
+    position: absolute;
+    z-index: 2;
+    top: 6px;
+    right: 6px;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    width: min(360px, calc(100% - 12px));
+    max-height: calc(100% - 12px);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
     background: var(--color-surface);
     color: var(--color-text);
-    border-color: var(--color-border-soft);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+    font-size: 13px;
 }
 
-.code-editor .cm-editor .cm-search {
-    padding-inline-end: 24px;
-    font-size: 13px;
+.floating-editor-search:has(.cm-search) {
+    display: flex;
+}
+
+.floating-editor-search-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding-inline-end: 4px;
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+.floating-editor-search-grip {
+    flex: 1;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: grab;
+    touch-action: none;
+}
+
+.floating-editor-search-grip:active {
+    cursor: grabbing;
+}
+
+.floating-editor-search-grip:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.floating-editor-search-fields {
+    min-height: 0;
+    overflow: auto;
+}
+
+.floating-editor-search-fields .cm-panels.cm-panels-top {
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.floating-editor-search-fields .cm-panel.cm-search {
+    padding: 8px 10px;
+}
+
+.floating-editor-search-fields .cm-search button[name="close"] {
+    display: none;
 }
 
 .code-editor .cm-search .cm-textfield,
 .code-editor .cm-search .cm-button {
+    box-sizing: border-box;
     max-width: 100%;
     background: var(--color-background);
     border-color: var(--color-border);
     color: var(--color-text);
+}
+
+.floating-editor-search-fields .cm-search .cm-textfield {
+    width: 100%;
 }
 
 /* Selection is painted below text: opaque active-line paint would hide it. */

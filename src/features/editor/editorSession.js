@@ -4,12 +4,13 @@ import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
 import { search, searchKeymap } from "@codemirror/search"
-import { EditorState } from "@codemirror/state"
+import { Compartment, EditorState } from "@codemirror/state"
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
 
 const LANGUAGES = { html, css, javascript }
 const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
+export const searchPanelLayout = new Compartment()
 
 const highlighting = HighlightStyle.define([
     { tag: tags.keyword, color: "var(--editor-keyword)" },
@@ -31,6 +32,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 support(),
                 history(),
                 search({ top: true }),
+                searchPanelLayout.of([]),
                 lineNumbers(),
                 highlightActiveLine(),
                 highlightActiveLineGutter(),
