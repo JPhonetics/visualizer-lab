@@ -100,6 +100,7 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             }
         },
         renameDraft(name) {
+            if (record.draft.savedId) return api.renameSaved(record.draft.savedId, name)
             if (!validName(name)) return false
             capture()
             return persist({ ...record, draft: { ...record.draft, name: name.trim(), updatedAt: new Date().toISOString() } })
@@ -144,9 +145,10 @@ export default function createProjectWorkspace({ getStorage = () => window.local
         renameSaved(id, name) {
             if (!validName(name)) return false
             capture()
+            const metadata = { name: name.trim(), updatedAt: new Date().toISOString() }
             return persist({ ...record,
-                draft: record.draft.savedId === id ? { ...record.draft, name: name.trim(), updatedAt: new Date().toISOString() } : record.draft,
-                saved: record.saved.map(project => project.id === id ? { ...project, name: name.trim(), updatedAt: new Date().toISOString() } : project),
+                draft: record.draft.savedId === id ? { ...record.draft, ...metadata } : record.draft,
+                saved: record.saved.map(project => project.id === id ? { ...project, ...metadata } : project),
             })
         },
         move(id, targetId) {

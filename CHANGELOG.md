@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- Applying a rename from Current Work also renames its linked Saved Work project while preserving the saved source.
+
 ### Testing
 - Add Vitest/React Testing Library regressions and Chromium production-build smoke tests.
 - Add coverage reporting and read-only pull-request validation CI.
