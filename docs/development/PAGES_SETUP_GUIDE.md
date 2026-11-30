@@ -1,10 +1,16 @@
 # Set up visualizerlab.dev on GitHub Pages without hash URLs
 
+Current status: all nine stages were completed for the Foundation deployment.
+The site, direct routes, custom domain and HTTPS enforcement were verified on
+October 28, 2026. The staged instructions below are retained as the repeatable
+owner workflow; each later application milestone still needs separate merge and
+deployment approval.
+
 This is the owner-facing process and approval checklist. Technical details are in
 [DEPLOYMENT.md](DEPLOYMENT.md). Instructions below are a plan, not permission to
 execute every step. Each approval covers only its named stage.
 
-## What is already agreed and prepared
+## Historical preparation context
 
 - Domain: visualizerlab.dev, registered through Porkbun, with Cloudflare nameservers.
 - Site root: https://visualizerlab.dev/
@@ -166,9 +172,9 @@ Codex checks the public URLs and reports evidence. You review:
 5. Visit https://visualizerlab.dev/a-missing-route and confirm it returns to Frontend.
 6. Recheck keyboard focus, panel collapse/resize and saved layout after refresh.
 
-The editor is still a placeholder: typing/execution is a later phase. Record the
-live commit, deployment run and your pass/fail findings. Codex does not label
-production verified until these checks have actually been performed.
+At the original Foundation deployment the editor was still a placeholder. Record
+the live commit, deployment run and pass/fail findings for every later milestone;
+do not treat Foundation verification as verification of newer application code.
 
 ## Approval summary
 
@@ -185,7 +191,8 @@ production verified until these checks have actually been performed.
 
 Approvals persist once given; Codex should not ask again for the same authorized
 action. Read-only checks need no additional approval. This guide is documentation,
-not a request to approve every stage at once. **Stage 3 is approved. The next decision is stage 4 after CI passes; later stages remain unapproved.**
+not a request to approve every stage at once. The Foundation stages are complete;
+new milestone merges and deployments remain separate decisions.
 
 ## Official references
 

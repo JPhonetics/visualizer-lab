@@ -1,5 +1,9 @@
 # Local Projects — Phase 5
 
+This is the historical Phase 5 acceptance record. Statements excluding Templates
+or describing the former resizable Templates dock reflect the UI at that checkpoint;
+Phase 6 replaces that dock with a searchable dialog.
+
 ## Requirement and acceptance criteria
 
 Current Work survives workspace refresh in the same browser and origin. Users can
@@ -101,7 +105,8 @@ themes. The selection should remain visible even on the active line.
 Human acceptance recorded October 29, 2026: James accepted Local Projects after
 iterative browser review of persistence, two-tab conflict handling, naming, saving,
 selection and list/control refinements. Dedicated screen-reader and touch testing
-were not separately confirmed. Commit, merge and deployment need separate approval.
+were not separately confirmed. The checkpoint was committed as 690a35e; merge and
+deployment need separate approval.
 
 Timestamp review: edit Current Work and wait for autosave; its edit time changes
 while the saved row's timestamp remains unchanged. Save updates the linked saved
@@ -127,8 +132,8 @@ portion of the scroll area. Keyboard focus stays with the moved entry.
 Final checkpoint checks: lint, 66 unit/component tests with coverage, production
 build, 19 Chromium E2E tests and three Pages route E2E tests. All checks passed. Independent read-only
 review found no blocking findings. No dependency changes were needed.
-The deployed site is unchanged; Local Projects remains on codex/local-projects
-until an explicitly approved commit/PR and merge.
+The deployed site is unchanged; Local Projects remains on `codex/local-projects`
+and is not merged into `main`.
 
 In Reorder mode the entire tile is draggable; the old handle icon is removed.
 Arrow controls remain independent and cannot start a tile drag. Keyboard focus

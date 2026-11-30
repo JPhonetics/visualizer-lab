@@ -54,7 +54,7 @@
     height: 100%;
     color: var(--color-text);
     background: var(--color-background);
-    font-size: 14px;
+    font-size: var(--editor-font-size, 15px);
 }
 
 .code-editor .cm-editor.cm-focused {
@@ -97,4 +97,81 @@
 
 .code-editor .cm-cursor {
     border-left-color: var(--color-text);
+}
+
+
+.editor-tools-dialog {
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    font: inherit;
+    line-height: 1.5;
+}
+
+.editor-tools-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.editor-tools-dialog-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.editor-tools-dialog h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.editor-tools-dialog h3 {
+    font-size: 14px;
+    margin: 18px 0 6px;
+}
+
+.editor-tools-dialog p,
+.editor-tools-dialog li {
+    font-size: 13px;
+}
+
+.editor-tools-dialog ul {
+    padding-left: 20px;
+}
+
+.editor-tools-dialog kbd {
+    font: inherit;
+    font-weight: 600;
+}
+
+.font-size-popup {
+    position: fixed;
+    right: auto;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    z-index: 30;
+}
+
+.font-size-value {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 10px;
+}
+
+.font-size-popup .zoom-value-input {
+    width: 56px;
+    margin: 0;
+}
+
+.font-size-unit {
+    color: var(--color-text-muted);
+    font-size: 12px;
 }

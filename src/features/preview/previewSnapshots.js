@@ -1,3 +1,5 @@
+import createUuid from "../../utils/createUuid.js"
+
 export const snapshotChannelName = (id) => `visualizerLab.preview.${id}`
 export const isSnapshotId = (id) => typeof id === "string" && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)
 export const isPreviewSources = (sources) => sources != null && ["html", "css", "javascript"].every(key => typeof sources[key] === "string")
@@ -13,10 +15,11 @@ export default function createPreviewSnapshots() {
     }
     return {
         create(sources) {
-            if (typeof BroadcastChannel !== "function" || typeof globalThis.crypto?.randomUUID !== "function") return null
+            if (typeof BroadcastChannel !== "function") return null
             let channel
             try {
-                const id = crypto.randomUUID()
+                const id = createUuid()
+                if (!id) return null
                 channel = new BroadcastChannel(snapshotChannelName(id))
                 const snapshot = { ...sources }
                 channel.onmessage = (event) => {

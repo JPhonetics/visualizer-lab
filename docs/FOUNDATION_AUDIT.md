@@ -1,5 +1,9 @@
 # Frontend Foundation audit — 2026-10-22
 
+This document preserves the evidence available at the original audit. Statements
+about missing tests, merge status or unverified hosting are historical and are
+superseded by the dated continuation sections and current deployment documentation.
+
 ## Baseline and scope
 
 Audited `feature/app-shell` at `c5f6b99`, with a clean starting working tree.
@@ -126,3 +130,10 @@ redirect shim. See [deployment documentation](development/DEPLOYMENT.md).
 No publication, release, DNS or GitHub Pages settings change has been performed.
 Earlier missing-CI and root-only-hosting notes describe the original audit state.
 Actual-host direct refresh and HTTPS remain pending publication approval.
+
+## Foundation publication completion — 2026-10-28
+
+The Foundation artifact was published after the staged approvals above. Direct
+routes, assets, the custom domain certificate and HTTPS enforcement were verified.
+Later editor, Preview, Local Projects and Templates milestones still require their
+own approved merge, deployment and production verification.

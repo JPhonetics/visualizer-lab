@@ -1,5 +1,9 @@
 # Frontend Foundation manual browser verification
 
+This checklist preserves the Phase 1 interface that was reviewed. Placeholder and
+resizable Templates-dock steps are historical; use the later milestone checklists
+for the current editor, projects, Preview and Templates behavior.
+
 Status: user reported the Foundation review passed in this chat on 2026-10-22.
 This records human verification, not automated browser execution by Codex.
 Browser/version, screen-reader version and viewport results were not separately

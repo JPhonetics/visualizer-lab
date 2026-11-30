@@ -59,3 +59,18 @@ test("standalone receives a fixed in-memory snapshot independent of persisted Cu
     await popup.reload()
     await expect(popup.getByRole("alert")).toContainText("snapshot is unavailable")
 })
+
+test("saved copies and standalone Preview work when randomUUID is restricted on LAN HTTP", async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(Crypto.prototype, "randomUUID", { configurable: true, value: undefined })
+    })
+    await page.goto("/frontend")
+    expect(await page.evaluate(() => typeof crypto.randomUUID)).toBe("undefined")
+    await page.getByRole("textbox", { name: "HTML code editor" }).fill("<h1>LAN review</h1>")
+    await page.getByRole("button", { name: "Save", exact: true }).click()
+    await expect(page.getByRole("button", { name: "Open Untitled", exact: true })).toBeVisible()
+    const opened = page.waitForEvent("popup")
+    await page.getByRole("button", { name: "Open New Tab" }).click()
+    const popup = await opened
+    await expect(popup.frameLocator(".preview-frame").getByRole("heading")).toHaveText("LAN review")
+})

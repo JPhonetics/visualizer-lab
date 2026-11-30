@@ -12,25 +12,15 @@ async function seed(page, count) {
     await page.goto("/frontend")
 }
 
-test("many saved entries scroll without shrinking Templates and still allow pointer resizing", async ({ page }) => {
+test("many saved entries scroll while the Templates launcher remains reachable", async ({ page }) => {
     await seed(page, 25)
-    const dock = page.locator(".templates-dock")
-    await expect(dock).toHaveCSS("height", "180px")
     const list = page.getByRole("list", { name: "Saved work list" })
     expect(await list.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
-    const handle = page.getByRole("separator", { name: "Templates height" })
-    const box = await handle.boundingBox()
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await page.mouse.move(box.x + box.width / 2, box.y - 80, { steps: 12 })
-    await page.mouse.up()
-    expect(parseFloat(await dock.evaluate(el => getComputedStyle(el).height))).toBeGreaterThan(240)
     await list.evaluate(el => { el.scrollTop = el.scrollHeight })
     await expect(page.getByRole("button", { name: "Open Example 25", exact: true })).toBeInViewport()
-    await page.reload()
-    expect(parseFloat(await dock.evaluate(el => getComputedStyle(el).height))).toBeGreaterThan(240)
+    await expect(page.getByRole("button", { name: "Templates", exact: true })).toBeInViewport()
     await page.setViewportSize({ width: 800, height: 500 })
-    await expect(handle).toBeInViewport()
+    await expect(page.getByRole("button", { name: "Templates", exact: true })).toBeInViewport()
 })
 
 test("numbering and tile/keyboard reorder persist, and search cannot reorder a subset", async ({ page }) => {

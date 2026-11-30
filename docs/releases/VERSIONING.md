@@ -12,9 +12,10 @@ Suggested milestones:
 0.2.0  Real Frontend Editor
 0.3.0  Live Preview
 0.4.0  Local Projects / Saved Work
-0.5.0  Export / Import / Sharing
-0.6.0  JavaScript Visualizer
-0.7.0  Python Visualizer
+0.5.0  Templates
+0.6.0  Export / Import / Sharing
+0.7.0  JavaScript Visualizer
+0.8.0  Python Visualizer
 ```
 
 For a release:

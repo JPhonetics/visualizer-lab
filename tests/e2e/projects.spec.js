@@ -47,7 +47,7 @@ test("Current Work survives immediate refresh; named copies open, rename, search
     accept(page)
     await page.getByRole("button", { name: "Delete Named copy" }).click()
     await expect(page.getByRole("button", { name: "Open Named copy" })).toHaveCount(0)
-    await expect(page.getByRole("heading", { name: "Saved Work", exact: true })).toBeFocused()
+    await expect(page.getByRole("button", { name: "Saved Work", exact: true })).toBeFocused()
     await expect(htmlEditor(page)).toHaveText("<h1>Saved original</h1>")
     accept(page)
     await page.getByRole("button", { name: "New work", exact: true }).click()
