@@ -3,12 +3,30 @@ import { expect, test } from "@playwright/test"
 test("workspace keyboard controls, drag persistence and collapse survive refresh", async ({ page }) => {
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
+    await page.addInitScript(() => {
+        if (localStorage.getItem("visualizerLab.sidebarWidth") === null) {
+            localStorage.setItem("visualizerLab.sidebarWidth", "180")
+        }
+    })
     await page.goto("/frontend")
     await expect(page).toHaveTitle("Frontend - Visualizer Lab")
     const sidebar = page.getByRole("separator", { name: "Workspace sidebar width" })
+    await expect(sidebar).toHaveAttribute("aria-valuenow", "270")
     await sidebar.focus()
     await page.keyboard.press("Home")
-    await expect(sidebar).toHaveAttribute("aria-valuenow", "180")
+    await expect(sidebar).toHaveAttribute("aria-valuenow", "270")
+    const header = page.locator(".sidebar-header")
+    const actions = header.locator(".workspace-header-actions > button")
+    await expect(actions).toHaveCount(4)
+    const headerBounds = await header.boundingBox()
+    const actionNames = ["Start a new project", "Import JSON", "Export JSON", "Templates"]
+    for (const [index, name] of actionNames.entries()) {
+        const button = actions.nth(index)
+        await expect(button).toHaveAccessibleName(name)
+        await expect(button).toBeInViewport()
+        const bounds = await button.boundingBox()
+        expect(bounds.x + bounds.width).toBeLessThan(headerBounds.x + headerBounds.width)
+    }
 
     // Count only width writes, excluding initial preference effects.
     await page.evaluate(() => {

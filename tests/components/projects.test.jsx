@@ -8,7 +8,7 @@ import { PROJECTS_KEY } from "../../src/features/projects/projectStorage.js"
 
 function SearchableProjects({ projects }) {
     const [search, setSearch] = useState("")
-    return <ProjectControls projects={projects} search={search} onSearchChange={setSearch} />
+    return <ProjectControls projects={projects} renderHeader={actions => actions} search={search} onSearchChange={setSearch} />
 }
 
 it("supports rename validation and canceling destructive actions", () => {

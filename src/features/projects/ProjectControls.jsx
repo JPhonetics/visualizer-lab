@@ -9,7 +9,7 @@ import SaveAsForm from "./SaveAsForm.jsx"
 import SavedProjects from "./SavedProjects.jsx"
 
 // Project edits use inline fields; destructive replacement still asks for confirmation.
-export default function ProjectControls({ children, projects, search = "", onSearchChange, savedWorkExpanded = true, onToggleSavedWork }) {
+export default function ProjectControls({ projects, renderHeader, search = "", onSearchChange, savedWorkExpanded = true, onToggleSavedWork }) {
     const state = useSyncExternalStore(projects.subscribe, projects.getSnapshot)
     const [savingAs, setSavingAs] = useState(null)
     const saveAsButton = useRef(null)
@@ -52,18 +52,15 @@ export default function ProjectControls({ children, projects, search = "", onSea
     }
     return (
         <>
-            {children}
+            {renderHeader?.(<>
+                <Button className="project-icon-button" aria-label="Start a new project" title="Start a new project" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
+                <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project (.json)" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
+                <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
+            </>)}
             <div className="sidebar-work-area">
                 <section className="sidebar-section project-controls" aria-labelledby="current-work-heading">
-                    <div className="project-section-heading">
-                        <h2 id="current-work-heading" className="screen-reader-only">Current Work</h2>
-                        <div className="project-actions current-work-file-actions">
-                            <Button className="project-icon-button" aria-label="Start a new project" title="Start a new project" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
-                            <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project (.json)" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
-                            <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
-                        </div>
-                        <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
-                    </div>
+                    <h2 id="current-work-heading" className="screen-reader-only">Current Work</h2>
+                    <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
                     <div className="current-project-row">
                         <div className="numbered-project-name">
                             {currentSavedIndex >= 0 && <span className="project-order-number" title="Linked Saved Work row">{currentSavedIndex + 1}.</span>}

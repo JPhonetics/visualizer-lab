@@ -276,7 +276,7 @@
     align-items: center;
     justify-content: space-between;
 
-    gap: 10px;
+    gap: 6px;
     padding: 0 10px;
 
     border-bottom: 1px solid var(--color-border);
@@ -290,6 +290,13 @@
 
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.workspace-header-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
 }
 
 
@@ -2166,12 +2173,6 @@
     margin: 0;
 }
 
-.current-work-file-actions {
-    gap: 2px;
-    margin: 0 auto;
-    justify-content: center;
-}
-
 .saved-project-extra-actions {
     position: fixed;
     inset: auto;
@@ -2389,16 +2390,6 @@
     border-color: transparent;
     background: transparent;
     color: var(--color-accent);
-}
-
-.template-picker-launcher {
-    flex-shrink: 0;
-    padding: 12px;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.button.template-picker-button {
-    width: 100%;
 }
 
 .template-picker-dialog {

@@ -124,7 +124,7 @@ const COLLAPSED_SIDEBAR_WIDTH = 36
 
 const DEFAULT_EDITOR_WIDTH = 50
 
-const DEFAULT_SIDEBAR_WIDTH = 220
+const DEFAULT_SIDEBAR_WIDTH = 280
 
 const DIVIDER_WIDTH = 4
 
@@ -134,7 +134,7 @@ const MAXIMUM_SIDEBAR_WIDTH = 360
 
 const MINIMUM_EDITOR_WIDTH = 25
 
-const MINIMUM_SIDEBAR_WIDTH = 180
+const MINIMUM_SIDEBAR_WIDTH = 270
 
 
 // ==============================
@@ -272,12 +272,16 @@ function AppShell() {
     )
 
     const [
-        sidebarWidth,
+        storedSidebarWidth,
         setSidebarWidth,
     ] = useLocalStorageState(
         STORAGE_KEYS.sidebarWidth,
         DEFAULT_SIDEBAR_WIDTH,
     )
+    // Older preferences may be narrower than the Workspace header controls.
+    const sidebarWidth = Number.isFinite(storedSidebarWidth)
+        ? Math.min(MAXIMUM_SIDEBAR_WIDTH, Math.max(MINIMUM_SIDEBAR_WIDTH, storedSidebarWidth))
+        : DEFAULT_SIDEBAR_WIDTH
 
 
     // ==============================

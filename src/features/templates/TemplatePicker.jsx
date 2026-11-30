@@ -23,7 +23,12 @@ export default function TemplatePicker({ projects }) {
 
     return (
         <>
-            <Button className="template-picker-button" aria-haspopup="dialog" aria-controls={id} onClick={() => { setSearch(""); setOpen(true) }}>Templates</Button>
+            <Button className="project-icon-button" aria-label="Templates" title="Browse starter templates" aria-haspopup="dialog" aria-controls={id} onClick={() => { setSearch(""); setOpen(true) }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M3 9h18M10 9v11" />
+                </svg>
+            </Button>
             <dialog id={id} ref={dialog} className="template-picker-dialog" aria-labelledby={`${id}-title`} onClose={() => setOpen(false)}>
                 <div className="template-picker-heading">
                     <h2 id={`${id}-title`}>Choose a template</h2>
