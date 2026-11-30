@@ -2072,10 +2072,11 @@
 
 .project-rename-form input {
     box-sizing: border-box;
-    width: 100%;
+    flex: 1 1 0;
     min-width: 0;
-    padding: 5px;
-    font: inherit;
+    height: 28px;
+    padding: 4px;
+    font-size: 13px;
     color: var(--color-text);
     background: var(--color-background);
     border: 1px solid var(--color-border-soft);
@@ -2085,6 +2086,7 @@
 .project-name-error {
     width: 100%;
     font-size: 12px;
+    overflow-wrap: anywhere;
 }
 
 .project-name-trigger.button {
@@ -2093,6 +2095,7 @@
     background: transparent;
     text-align: start;
     width: 100%;
+    height: 28px;
     font-size: 13px;
     white-space: nowrap;
     overflow: hidden;
@@ -2161,6 +2164,11 @@
 }
 
 .project-section-heading h2 {
+    margin: 0;
+}
+
+.current-work-file-actions {
+    gap: 2px;
     margin: 0;
 }
 
