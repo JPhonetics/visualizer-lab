@@ -209,9 +209,11 @@ it("persists the draft edit time independently of the saved version", () => {
     const draftTime = workspace.getSnapshot().draft.updatedAt
     expect(draftTime).not.toBe(savedTime)
     expect(workspace.getSnapshot().saved[0].updatedAt).toBe(savedTime)
-    expect(createProjectWorkspace().getSnapshot().draft.updatedAt).toBe(draftTime)
+    expect(createProjectWorkspace().getSnapshot().draft).toMatchObject({ updatedAt: draftTime, autoSaved: true })
+    vi.setSystemTime(new Date("2026-10-28T12:00:00Z"))
     workspace.save()
-    expect(workspace.getSnapshot().saved[0].updatedAt).toBe(draftTime)
+    expect(workspace.getSnapshot().saved[0].updatedAt).toBe("2026-10-28T12:00:00.000Z")
+    expect(createProjectWorkspace().getSnapshot().draft).toMatchObject({ updatedAt: "2026-10-28T12:00:00.000Z", autoSaved: false })
     stop()
 })
 

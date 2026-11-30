@@ -70,7 +70,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                             <Button className="project-icon-button" aria-label="Save" title={state.draft.savedId ? "Save changes" : "Save this project"} onClick={() => projects.save()}><ProjectIcon type="save" /></Button>
                             <Button ref={saveAsButton} className="project-icon-button" aria-label="Save As" title="Save a copy" onClick={() => setSavingAs(state.sessionRevision)}><ProjectIcon type="saveAs" /></Button>
                         </div>
-                        <ProjectEditTime value={state.draft.updatedAt} />
+                        <ProjectEditTime value={state.draft.updatedAt} autoSaved={state.draft.autoSaved === true} />
                     </div>
                     {savingAs !== null && savingAs === state.sessionRevision && <SaveAsForm name={state.draft.name} onSave={projects.saveCopy} onClose={() => { setSavingAs(null); requestAnimationFrame(() => saveAsButton.current?.focus()) }} />}
                     {state.error && <p className="project-status" aria-label="Project save status" role="alert">{state.message}</p>}

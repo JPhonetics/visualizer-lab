@@ -7,15 +7,6 @@
     overflow: hidden;
 }
 
-.editor-stage-note {
-    flex-shrink: 0;
-    margin: 0;
-    padding: 7px 12px;
-    color: var(--color-text-muted);
-    font-size: 12px;
-    border-bottom: 1px solid var(--color-border-soft);
-}
-
 .editor-language-panel {
     position: relative;
     flex: 1;

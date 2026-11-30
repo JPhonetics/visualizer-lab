@@ -29,6 +29,7 @@ export default function createProjectWorkspace({ getStorage = () => window.local
         const edited = ["html", "css", "javascript"].some(language => sources[language] !== record.draft.sources[language])
         record = { ...record, draft: { ...record.draft, sources,
             updatedAt: edited ? new Date().toISOString() : record.draft.updatedAt,
+            autoSaved: edited ? true : record.draft.autoSaved,
         } }
     }
     function persist(next = record) {
@@ -103,7 +104,7 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             if (record.draft.savedId) return api.renameSaved(record.draft.savedId, name)
             if (!validName(name)) return false
             capture()
-            return persist({ ...record, draft: { ...record.draft, name: name.trim(), updatedAt: new Date().toISOString() } })
+            return persist({ ...record, draft: { ...record.draft, name: name.trim(), updatedAt: new Date().toISOString(), autoSaved: false } })
         },
         retry() { capture(); return persist() },
         save() {
@@ -116,7 +117,7 @@ export default function createProjectWorkspace({ getStorage = () => window.local
                 const id = createUuid()
                 if (!id) throw new Error("UUID generation is unavailable")
                 const project = { name: name.trim(), sources: record.draft.sources, id, updatedAt: new Date().toISOString() }
-                return persist({ ...record, draft: { ...record.draft, name: project.name, savedId: project.id, updatedAt: project.updatedAt }, saved: [project, ...record.saved] })
+                return persist({ ...record, draft: { ...record.draft, name: project.name, savedId: project.id, updatedAt: project.updatedAt, autoSaved: false }, saved: [project, ...record.saved] })
             } catch {
                 emit({ error: true, canRetry: false, message: "Could not create a saved copy in this browser. Current Work remains available." })
                 return false
@@ -126,9 +127,13 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             capture()
             const id = record.draft.savedId
             if (!id || !record.saved.some(project => project.id === id)) return false
-            return persist({ ...record, saved: record.saved.map(project => project.id === id ? {
-                ...project, name: record.draft.name, sources: record.draft.sources, updatedAt: record.draft.updatedAt ?? new Date().toISOString(),
-            } : project) })
+            const updatedAt = new Date().toISOString()
+            const { name, sources } = record.draft
+            return persist({
+                ...record,
+                draft: { ...record.draft, updatedAt, autoSaved: false },
+                saved: record.saved.map(project => project.id === id ? { ...project, name, sources, updatedAt } : project),
+            })
         },
         open(id) {
             const project = record.saved.find(item => item.id === id)
@@ -147,7 +152,7 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             capture()
             const metadata = { name: name.trim(), updatedAt: new Date().toISOString() }
             return persist({ ...record,
-                draft: record.draft.savedId === id ? { ...record.draft, ...metadata } : record.draft,
+                draft: record.draft.savedId === id ? { ...record.draft, ...metadata, autoSaved: false } : record.draft,
                 saved: record.saved.map(project => project.id === id ? { ...project, ...metadata } : project),
             })
         },

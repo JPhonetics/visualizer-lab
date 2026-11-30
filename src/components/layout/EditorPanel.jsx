@@ -197,9 +197,6 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
-            <p id="frontend-editor-note" className="editor-stage-note">
-                Current Work saves locally. Preview updates after a short pause.
-            </p>
             {LANGUAGES.map((language) => (
                 <div
                     key={language}
