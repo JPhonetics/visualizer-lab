@@ -14,6 +14,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
     const [draggingId, setDraggingId] = useState(null)
     const [dropId, setDropId] = useState(null)
     const [movedId, setMovedId] = useState(null)
+    const [openActionsId, setOpenActionsId] = useState(null)
     const rows = useRef(new Map())
     function clearDrag() {
         draggedId.current = null
@@ -46,8 +47,20 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                         ? allSaved.findIndex(item => item.id === draggingId) > index ? "before" : "after"
                         : null
                     const rowClass = reordering ? [draggingId === project.id && "is-dragging", movedId === project.id && "is-moved", dropSide && `is-drop-${dropSide}`].filter(Boolean).join(" ") : ""
+                    const actionsOpen = !reordering && openActionsId === project.id
+                    function closeActions() {
+                        setOpenActionsId(null)
+                        rows.current.get(project.id)?.querySelector(".saved-project-more")?.focus()
+                    }
                     return (
-                        <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
+                        <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onBlur={event => {
+                            if (actionsOpen && !event.currentTarget.contains(event.relatedTarget)) setOpenActionsId(null)
+                        }} onKeyDown={event => {
+                            if (actionsOpen && !event.defaultPrevented && event.key === "Escape") {
+                                event.preventDefault()
+                                closeActions()
+                            }
+                        }} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
                             // Arrow buttons retain their own interaction inside a draggable tile.
                             if (!reordering || pressedControl.current) { event.preventDefault(); return }
                             draggedId.current = project.id
@@ -76,10 +89,13 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} down`} title="Move down" disabled={index === allSaved.length - 1} onClick={() => move(project, allSaved[index + 1])}><ProjectIcon type="down" /></Button>
                                 </> : <>
                                     <Button className="project-icon-button" title={`Open ${project.name}`} aria-label={`Open ${project.name}`} onClick={() => onOpen(project.id)}><ProjectIcon type="open" /></Button>
-                                    <Button className="project-icon-button" title={`Export ${project.name} as JSON`} aria-label={`Export ${project.name} as JSON`} onClick={() => onExport(project)}><ProjectIcon type="export" /></Button>
-                                    <Button className="project-icon-button" title={`Delete ${project.name}`} aria-label={`Delete ${project.name}`} onClick={() => onDelete(project)}><ProjectIcon type="delete" /></Button>
+                                    <Button className="project-icon-button saved-project-more" title="More project actions" aria-label={`More actions for ${project.name}`} aria-expanded={actionsOpen} onClick={() => setOpenActionsId(actionsOpen ? null : project.id)}><ProjectIcon type="more" /></Button>
                                 </>}
                             </div>
+                            {actionsOpen && <div className="saved-project-extra-actions">
+                                <Button aria-label={`Export JSON for ${project.name}`} onClick={() => { closeActions(); onExport(project) }}>Export JSON</Button>
+                                <Button aria-label={`Delete ${project.name}`} onClick={() => { closeActions(); onDelete(project) }}>Delete</Button>
+                            </div>}
                         </li>
                     )
                 })}

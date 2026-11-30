@@ -31,7 +31,8 @@ test("exports the live draft and saved snapshot and imports into an isolated wor
     await htmlEditor(page).fill("<h1>Draft café 🌿</h1>")
 
     const draft = await exportFile(page, "Export JSON")
-    const saved = await exportFile(page, "Export Untitled as JSON")
+    await page.getByRole("button", { name: "More actions for Untitled", exact: true }).click()
+    const saved = await exportFile(page, "Export JSON for Untitled")
     expect(JSON.parse(saved).project.sources.html).toBe("<h1>Saved original</h1>")
     expect(JSON.parse(draft)).toEqual({
         format: "visualizer-lab-project",

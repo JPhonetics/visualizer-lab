@@ -112,6 +112,7 @@ test("Current Work shows its linked global row and tracks reordering, search and
     await page.reload()
     await expect(current.locator(".project-order-number")).toHaveText("1.")
     page.once("dialog", dialog => dialog.accept())
+    await page.getByRole("button", { name: "More actions for Example 3", exact: true }).click()
     await page.getByRole("button", { name: "Delete Example 3", exact: true }).click()
     await expect(current.locator(".project-order-number")).toHaveCount(0)
     await expect(page.getByRole("textbox", { name: "HTML code editor" })).toHaveText("")
