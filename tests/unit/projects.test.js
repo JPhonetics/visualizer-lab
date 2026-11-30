@@ -178,6 +178,16 @@ it("Save creates an initial linked copy then updates it; Save As can name a new 
     stop()
 })
 
+it("saves copies without randomUUID on an HTTP origin", () => {
+    vi.stubGlobal("crypto", { getRandomValues: bytes => { bytes.fill(9); return bytes } })
+    const workspace = createProjectWorkspace()
+    expect(workspace.saveCopy("LAN copy")).toBe(true)
+    expect(workspace.getSnapshot().saved[0]).toMatchObject({
+        id: "09090909-0909-4909-8909-090909090909",
+        name: "LAN copy",
+    })
+})
+
 it("persists the draft edit time independently of the saved version", () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date("2026-10-28T10:00:00Z"))

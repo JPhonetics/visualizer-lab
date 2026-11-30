@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
+import EditorTools from "../../features/editor/EditorTools.jsx"
+import useLocalStorageState from "../../hooks/useLocalStorageState.js"
 import Button from "../ui/Button.jsx"
 import Panel from "./Panel.jsx"
 
@@ -19,7 +21,7 @@ import Panel from "./Panel.jsx"
     JavaScript
 
     CodeMirror renders the active workspace-owned document.
-    Preview wiring is a separate roadmap phase.
+    Preview subscribes separately to session source changes.
 
     EditorPanel does NOT own whether the entire Editor is
     collapsed.
@@ -86,6 +88,8 @@ function EditorPanel({
         useState("html")
 
 
+    const [storedFontSize, setFontSize] = useLocalStorageState("visualizerLab.editorFontSize", 15)
+    const fontSize = Number.isInteger(storedFontSize) && storedFontSize >= 10 && storedFontSize <= 24 ? storedFontSize : 15
     const tabsId = useId()
     const tabRefs = useRef({})
 
@@ -158,14 +162,7 @@ function EditorPanel({
 
             <div className="panel-controls editor-header-actions">
 
-                <Button>
-                    Format
-                </Button>
-
-                <Button>
-                    Help
-                </Button>
-
+                <EditorTools fontSize={fontSize} onFontSizeChange={setFontSize} />
 
                 {/*
                     Editor collapses toward the left side of the
@@ -213,7 +210,7 @@ function EditorPanel({
                     hidden={activeLanguage !== language}
                 >
                     {activeLanguage === language && (
-                        <CodeEditor language={language} session={session} />
+                        <CodeEditor language={language} session={session} fontSize={fontSize} />
                     )}
                 </div>
             ))}

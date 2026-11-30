@@ -57,7 +57,7 @@ Preview so I can immediately see the effect of a change.
 Acceptance criteria and the exact human checklist are maintained in
 [Live Preview](../milestones/LIVE_PREVIEW.md).
 
-## Future stories
+## Local projects and future stories
 
 ### Saved work — Phase 5
 
@@ -84,3 +84,11 @@ As a learner, I want to step through Python execution so I can see how variables
 ### Visual export
 
 As a learner or instructor, I want to export the current visualization so I can include it in notes, documentation, or teaching material.
+
+## Templates — Phase 6
+
+As a learner, I want starter examples so I can explore HTML, CSS and JavaScript
+without writing a whole page first. Loading must clearly confirm replacement and
+preserve existing saved projects on success or failure.
+
+Acceptance and manual review: [Templates](../milestones/TEMPLATES.md).

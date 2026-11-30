@@ -1,9 +1,12 @@
 # Visualizer Lab — Roadmap
 
-Active work: Phase 5 Local Projects on codex/local-projects. Foundation, testing,
-Pages preparation, editor and Live Preview are merged. Foundation is published;
-HTTPS was repaired and enforcement verified October 28, 2026. Later application
-milestones still require separately approved deployments.
+Active work: checkpoint Phase 6 Templates on `codex/templates`, based on Local
+Projects commit 690a35e. The remote Local Projects branch remains unmerged into
+`main`. Templates passed human review November 30, 2026, after LAN-origin Save and
+standalone Preview fixes. Foundation, testing, Pages preparation, editor and Live
+Preview are merged. Foundation is published; HTTPS was repaired and enforcement
+verified October 28, 2026. Later application milestones still require separately
+approved deployments.
 
 ## Phase 1 — Frontend Foundation
 Shell, Sidebar, Editor/Preview layout, resize/collapse behavior, theme, Preview controls, Visualized page, routing, selector, SPA fallback, UI cleanup, lint/build.

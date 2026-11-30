@@ -87,11 +87,10 @@ or browser rendering. Browser tests use isolated contexts, actual geometry and
 pointer events. E2E rebuilds and starts its own strict-port preview at 4178;
 it deliberately does not reuse a developer's running server.
 
-Current automated coverage does not include Templates/workspace pointer drags,
-pointer cancellation, system-theme change/listener cleanup, zoom slider/reset,
-Firefox/WebKit, speech output, or visual comparisons. Retain the manual checklist
-for those behaviors. Passing local direct-route tests proves Vite fallback, not
-GitHub Pages 404 recovery or production hosting.
+Current automated coverage does not include pointer cancellation, system-theme
+change/listener cleanup, Firefox/WebKit, speech output, or visual comparisons.
+Retain the manual checklist for those behaviors. Passing local direct-route tests
+proves Vite fallback, not GitHub Pages 404 recovery or production hosting.
 
 `.github/workflows/validate.yml` runs on pull requests, pushes to main and manual
 dispatch. It uses Node 24, `npm ci`, lint, coverage, Chromium installation and
@@ -202,4 +201,27 @@ draft/saved edit timestamps.
 Reorder tests cover persisted array positions, unchanged source identity/timestamps,
 invalid IDs, failed writes, native browser drag and keyboard movement, filtered
 numbering and search exclusion. A 25-project browser fixture verifies overflow,
-last-row reachability and Templates pointer resizing and refresh persistence.
+last-row reachability and access to the Templates launcher in a short window.
+
+## Phase 6 templates
+
+Catalog/controller tests cover unique immutable definitions, complete source
+shape, unlinked draft replacement, saved-copy preservation, refresh restoration,
+invalid IDs and failed writes. Component tests prove confirmation cancellation and
+failure feedback and success callbacks. Browser tests exercise loaded history, counter script
+execution and toggles/Reload, card responsive layout, separate Saved Work/template
+searches, native dialog dismissal/focus return, narrow-screen scrolling and load errors.
+
+Editor toolbar browser regressions verify font-size persistence across tabs,
+collapse and refresh; unchanged text/undo history; reset and invalid-value fallback;
+native Help dialog focus/dismissal; and real bracket indentation. These are an
+explicit user-requested refinement while Templates is under review.
+
+An insecure-origin regression removes `crypto.randomUUID` before application load,
+then proves that Save and standalone Preview use the `getRandomValues` UUID fallback.
+The replacement warning uses an in-app alert dialog; component and browser checks
+cover cancellation, confirmation and keeping the picker open after a failed write.
+
+Zoom-style font popover browser checks cover numeric limit clamping, click-away
+commit, Escape cancellation/focus, slider keyboard changes, reset, viewport fit,
+and larger SVG sizes while preserving earlier history/persistence checks.

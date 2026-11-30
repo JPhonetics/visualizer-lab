@@ -1,11 +1,11 @@
 # Frontend Foundation — Definition of Done
 
-Evidence updated 2026-10-26: user-reported manual Foundation review, independent
+Evidence updated 2026-10-28: user-reported manual Foundation review, independent
 source review, 27 automated tests, production-build Chromium smoke tests and
 successful hosted PR/main validation. Checked items apply to Foundation scope
-(editor and CSS/JS execution remain placeholders). No release or deployment is
-claimed. Actual-host direct refresh remains pending publication; duplicate/stale
-CSS cleanup has not been claimed as complete.
+(the editor and CSS/JS execution were placeholders at that checkpoint). The
+Foundation artifact was subsequently published; actual-host routes, assets and
+HTTPS enforcement passed. Duplicate/stale CSS cleanup has not been claimed complete.
 
 ## Product behavior
 - [x] `/frontend` loads correctly.
@@ -38,7 +38,7 @@ CSS cleanup has not been claimed as complete.
 - [x] `/frontend` works.
 - [x] `/frontend/visualized` works.
 - [x] browser titles are correct.
-- [ ] production direct-route refresh is supported.
+- [x] production direct-route refresh is supported.
 - [x] unknown routes behave intentionally.
 
 ## Engineering

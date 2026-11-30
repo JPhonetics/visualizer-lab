@@ -16,7 +16,7 @@ Keep Preview controls, measurement, viewport, iframe rendering, and preview-docu
 
 ## ADR-003 — Local-first project storage
 
-Status: Planned
+Status: Implemented in Phase 5 on `codex/local-projects`; merge pending
 
 Decision:
 Saved Work should initially use browser-side storage instead of requiring user accounts and a backend.
@@ -38,7 +38,7 @@ Keep implementation comments useful but concise during active development. Add d
 
 ## ADR-006 — Session-owned CodeMirror documents
 
-Status: Implemented on feature/frontend-editor; checkpoint review pending.
+Status: Implemented and merged through PR #3.
 
 Decision:
 Use CodeMirror 6 with separate immutable states for HTML, CSS and JavaScript.
@@ -47,7 +47,8 @@ selection and history without shell renders/storage writes per keystroke.
 Tab remains a focus-traversal key. Theme styles inherit the shared shell tokens.
 Load the workspace route lazily so standalone Preview avoids editor dependencies.
 
-Source persistence and editor-to-Preview integration remain later milestones.
+Phase 3 deliberately excluded source persistence and Preview integration; those
+capabilities were subsequently added in Phases 4 and 5.
 Editor dependencies are state/view/commands/language, HTML/CSS/JavaScript support,
 and Lezer highlighting tags. No execution runtime or React editor wrapper is added.
 
@@ -97,4 +98,16 @@ explicit up/down controls share one move operation. Reordering is disabled durin
 search to prevent ambiguity around hidden entries.
 
 Sidebar now has bounded flex height, with a separate scrolling Saved Work list.
-Templates keeps its no-shrink dock and existing pointer-capture/rAF resize flow.
+Templates now opens in a native modal from a sidebar launcher; the user replaced
+the earlier dock. Its obsolete resize handlers are removed. Sidebar-width and
+editor/Preview resize handlers retain pointer capture and rAF updates.
+
+## Phase 6 — bundled starter templates
+
+Keep known starter sources in a frozen catalog and load by stable ID. Do not
+introduce user-supplied template imports or another persistence format in this
+phase. Template loading reuses project replacement with confirmation, a fresh
+unlinked draft and unchanged Saved Work. Write failure must keep the old session.
+Use an in-app alert dialog for replacement details. Generate saved-copy and
+snapshot UUIDs with `randomUUID` when available and a `getRandomValues` fallback
+for ordinary LAN HTTP origins.

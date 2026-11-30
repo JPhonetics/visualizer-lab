@@ -32,6 +32,18 @@ it("reports unavailable messaging or UUID generation without throwing", () => {
     expect(createPreviewSnapshots().create({ html: "", css: "", javascript: "" })).toBeNull()
 })
 
+it("creates snapshot channels without randomUUID on an HTTP origin", () => {
+    const channels = []
+    vi.stubGlobal("crypto", { getRandomValues: bytes => { bytes.fill(7); return bytes } })
+    vi.stubGlobal("BroadcastChannel", class {
+        constructor(name) { this.name = name; channels.push(this) }
+        close() {}
+    })
+    const id = createPreviewSnapshots().create({ html: "", css: "", javascript: "" })
+    expect(id).toMatch(/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/)
+    expect(channels[0].name).toBe(snapshotChannelName(id))
+})
+
 it("closes a channel if sending its snapshot fails", () => {
     const channels = []
     vi.stubGlobal("BroadcastChannel", class {

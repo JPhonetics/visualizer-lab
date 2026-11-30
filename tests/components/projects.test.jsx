@@ -1,13 +1,19 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
+import { useState } from "react"
 import { expect, it, vi } from "vitest"
 
 import ProjectControls from "../../src/features/projects/ProjectControls.jsx"
 import createProjectWorkspace from "../../src/features/projects/projectWorkspace.js"
 import { PROJECTS_KEY } from "../../src/features/projects/projectStorage.js"
 
+function SearchableProjects({ projects }) {
+    const [search, setSearch] = useState("")
+    return <ProjectControls projects={projects} search={search} onSearchChange={setSearch} />
+}
+
 it("supports rename validation and canceling destructive actions", () => {
     const workspace = createProjectWorkspace()
-    render(<ProjectControls projects={workspace} />)
+    render(<SearchableProjects projects={workspace} />)
     fireEvent.click(screen.getByRole("button", { name: "Rename current work" }))
     fireEvent.change(screen.getByRole("textbox", { name: "Rename current work" }), { target: { value: " " } })
     fireEvent.click(screen.getByRole("button", { name: "Apply" }))

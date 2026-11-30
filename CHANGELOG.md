@@ -12,8 +12,10 @@
 - Add static route/404 entries, Pages-style browser checks, a custom-domain target guard and manual-only publication workflow.
 
 ### Added
+- Sixteen bundled starters spanning layouts, typography, tables, calculator/converter and native/JavaScript interactions; persisted Saved Work collapse control.
+- Editor text-size preference and icon Help with keyboard shortcuts and saving/Preview facts.
 - Clear drag insertion markers, moved-row highlights/position feedback and a move-to-top action for saved projects.
-- Numbered, scrollable Saved Work with persisted drag/keyboard reordering while preserving Templates resize space.
+- Numbered, scrollable Saved Work with persisted drag/keyboard reordering and a reachable Templates launcher.
 - Save creates or updates a linked saved project; Save As creates a named copy.
 - Compact Save/Save As/New and folder/trash icons, double-click/keyboard renaming, and visible draft/saved edit timestamps.
 - Current Work autosave and refresh restoration with named local saved copies, search, rename, open and delete.
@@ -28,11 +30,14 @@
 - Modular Preview with viewport, zoom, reload and standalone Visualized view.
 
 ### Changed
+- Move Templates into a searchable native dialog; sidebar search filters only Saved Work.
+- Show template replacement details in an accessible in-app warning dialog instead of a browser confirmation prompt.
 - Use native system interface typography, preferring Segoe UI on Windows.
 - Use charcoal dark surfaces, teal-green accents and softer shell dividers.
 - Replace device emoji with consistent monitor, tablet and phone outline icons.
 
 ### Fixed
+- Allow saved-copy IDs and standalone Preview snapshots on ordinary LAN HTTP origins where `crypto.randomUUID()` is restricted.
 - Keep editor selections visible on the active line and strengthen Light/Dark highlight colors.
 - Use inline project rename fields in browsers that suppress native prompts.
 - Use distinct blue keywords and red strings in the Light editor palette, with theme/contrast browser regression checks.

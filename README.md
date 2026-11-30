@@ -2,17 +2,20 @@
 
 A learning-focused React application for exploring code visually. Foundation,
 testing, the real Frontend editor and Live Preview are merged. Local Projects
-is the active milestone.
+is committed in unmerged PR #5. Templates has passed human review on its
+dependent branch and is the current reviewed checkpoint.
 
 Each language keeps its text and undo history while switching tabs or collapsing
 the Editor. Current Work now saves locally and restores after refresh. Named saved copies
 can be opened, renamed, searched, updated with Save, and deleted. Preview renders
 HTML, CSS and JavaScript after a short pause, with CSS/JS switches and Reload.
-Standalone Preview receives a fixed in-memory snapshot. Functional Templates
-and other visualizers remain later work. Projects stay in this browser and can
-be lost when site data is cleared; saving failures appear in the Sidebar.
+Standalone Preview receives a fixed in-memory snapshot. Sixteen starter Templates
+are available in a searchable dialog and load into Current Work after an in-app
+warning. Other visualizers remain later work. Projects stay in this browser and
+can be lost when site data is cleared; saving failures appear in the Sidebar.
 
-See [Local Projects acceptance and browser review](docs/milestones/LOCAL_PROJECTS.md).
+See [Templates acceptance and browser review](docs/milestones/TEMPLATES.md) and
+[Local Projects](docs/milestones/LOCAL_PROJECTS.md).
 
 ## Development
 
@@ -49,12 +52,17 @@ The workflow validates only; it does not merge or deploy. See the
 [testing strategy](docs/testing/STRATEGY.md) for coverage boundaries and the
 [audit and sequence](docs/FOUNDATION_AUDIT.md) for remaining gates.
 
+Editor toolbar icons provide text-size settings (10–24 px, default 15 px) and Help
+with shortcuts and saving/Preview facts. Format remains unavailable until a later
+formatting task. Tab leaves the editor; Ctrl/Cmd + ] and [ indent/outdent four spaces.
+
 ## Architecture and persistence
 
 Preview document, controls, viewport, iframe and measurement are separate modules.
 Layout drags update visually through animation frames and persist at drag end.
-Theme and layout preferences persist; editor tab and workspace Preview controls
-are transient. Standalone Preview can initialize settings from its query string.
+Theme, editor text size and layout preferences persist; editor tab and workspace
+Preview controls are transient. Standalone Preview can initialize settings from
+its query string.
 
 See [architecture](docs/architecture/OVERVIEW.md),
 [testing strategy](docs/testing/STRATEGY.md), [roadmap](docs/ROADMAP.md) and
