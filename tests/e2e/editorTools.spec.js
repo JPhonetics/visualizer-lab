@@ -100,5 +100,5 @@ test("font-size popover matches zoom slider, clamping, outside click and Escape 
     await trigger.click()
     await expect(popup).toBeInViewport()
     await page.keyboard.press("Escape")
-    await expect(trigger.locator("svg")).toHaveAttribute("width", "28")
+    await expect(trigger.locator("svg")).toHaveCSS("width", "16px")
 })
