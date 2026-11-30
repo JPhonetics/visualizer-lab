@@ -4,17 +4,18 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.addInitScript(() => {
+        if (window !== window.top) return
         if (localStorage.getItem("visualizerLab.sidebarWidth") === null) {
-            localStorage.setItem("visualizerLab.sidebarWidth", "180")
+            localStorage.setItem("visualizerLab.sidebarWidth", "120")
         }
     })
     await page.goto("/frontend")
     await expect(page).toHaveTitle("Frontend - Visualizer Lab")
     const sidebar = page.getByRole("separator", { name: "Workspace sidebar width" })
-    await expect(sidebar).toHaveAttribute("aria-valuenow", "270")
+    await expect(sidebar).toHaveAttribute("aria-valuenow", "180")
     await sidebar.focus()
     await page.keyboard.press("Home")
-    await expect(sidebar).toHaveAttribute("aria-valuenow", "270")
+    await expect(sidebar).toHaveAttribute("aria-valuenow", "180")
     const header = page.locator(".sidebar-header")
     const actions = header.locator(".workspace-header-actions > button")
     await expect(actions).toHaveCount(4)

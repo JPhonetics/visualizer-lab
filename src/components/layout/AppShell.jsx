@@ -124,7 +124,7 @@ const COLLAPSED_SIDEBAR_WIDTH = 36
 
 const DEFAULT_EDITOR_WIDTH = 50
 
-const DEFAULT_SIDEBAR_WIDTH = 280
+const DEFAULT_SIDEBAR_WIDTH = 220
 
 const DIVIDER_WIDTH = 4
 
@@ -134,7 +134,7 @@ const MAXIMUM_SIDEBAR_WIDTH = 360
 
 const MINIMUM_EDITOR_WIDTH = 25
 
-const MINIMUM_SIDEBAR_WIDTH = 270
+const MINIMUM_SIDEBAR_WIDTH = 180
 
 
 // ==============================
@@ -278,7 +278,7 @@ function AppShell() {
         STORAGE_KEYS.sidebarWidth,
         DEFAULT_SIDEBAR_WIDTH,
     )
-    // Older preferences may be narrower than the Workspace header controls.
+    // Keep restored preferences within the same bounds as keyboard and pointer resizing.
     const sidebarWidth = Number.isFinite(storedSidebarWidth)
         ? Math.min(MAXIMUM_SIDEBAR_WIDTH, Math.max(MINIMUM_SIDEBAR_WIDTH, storedSidebarWidth))
         : DEFAULT_SIDEBAR_WIDTH
