@@ -24,7 +24,7 @@ function closeActions(event) {
 
 // Stored array order defines display numbers. Reordering never changes project IDs
 // or edit timestamps. Native drag/drop and explicit keyboard buttons share a move.
-export default function SavedProjects({ projects, saved, allSaved, reordering, onOpen, onDelete, onExport }) {
+export default function SavedProjects({ projects, saved, allSaved, activeId, reordering, onOpen, onDelete, onExport }) {
     const draggedId = useRef(null)
     const pressedControl = useRef(false)
     const [announcement, setAnnouncement] = useState("")
@@ -66,7 +66,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                     const rowClass = reordering ? [draggingId === project.id && "is-dragging", movedId === project.id && "is-moved", dropSide && `is-drop-${dropSide}`].filter(Boolean).join(" ") : ""
                     const actionsId = `${actionsPrefix}-${index}`
                     return (
-                        <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
+                        <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} aria-current={project.id === activeId || undefined} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
                             // Arrow buttons retain their own interaction inside a draggable tile.
                             if (!reordering || pressedControl.current) { event.preventDefault(); return }
                             draggedId.current = project.id
@@ -86,7 +86,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                                     <span className="project-order-number">{index + 1}.</span>
                                     {reordering ? <span className="project-name" title={project.name}>{project.name}</span> : <ProjectName name={project.name} label={`Rename ${project.name}`} onRename={name => projects.renameSaved(project.id, name)} />}
                                 </div>
-                                <ProjectEditTime value={project.updatedAt} />
+                                <ProjectEditTime value={project.updatedAt} showStatus={false} />
                             </div>
                             <div className="project-actions">
                                 {reordering ? <>

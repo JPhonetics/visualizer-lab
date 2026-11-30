@@ -148,11 +148,18 @@
 }
 
 .floating-editor-search-fields .cm-panel.cm-search {
-    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px 5px;
+    padding: 10px;
 }
 
-.floating-editor-search-fields .cm-search button[name="close"] {
+.floating-editor-search-fields .cm-search :is(br, button[name="close"]) {
     display: none;
+}
+
+.floating-editor-search-fields .cm-panel.cm-search :is(.cm-textfield, .cm-button, label) {
+    margin: 0;
 }
 
 .code-editor .cm-search .cm-textfield,
@@ -165,7 +172,43 @@
 }
 
 .floating-editor-search-fields .cm-search .cm-textfield {
+    grid-column: 1 / -1;
+    min-width: 0;
     width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+}
+
+.floating-editor-search-fields .cm-search [name="search"] {
+    grid-row: 1;
+}
+
+.floating-editor-search-fields .cm-search [name="replace"].cm-textfield {
+    grid-row: 2;
+}
+
+.floating-editor-search-fields .cm-search :is([name="next"], [name="prev"], [name="select"]) {
+    grid-column: span 2;
+    grid-row: 3;
+}
+
+.floating-editor-search-fields .cm-panel.cm-search label {
+    grid-column: span 2;
+    grid-row: 4;
+    white-space: normal;
+}
+
+.floating-editor-search-fields .cm-search::before {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    border-top: 1px solid var(--color-border-soft);
+    content: "";
+}
+
+.floating-editor-search-fields .cm-search :is([name="replace"], [name="replaceAll"]).cm-button {
+    grid-column: span 3;
+    grid-row: 6;
 }
 
 /* Selection is painted below text: opaque active-line paint would hide it. */

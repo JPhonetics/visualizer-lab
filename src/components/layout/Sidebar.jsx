@@ -36,13 +36,13 @@ function Sidebar({
                     <TemplatePicker projects={projects} />
                 </div>}
                 <Button
-                    className="sidebar-toggle"
+                    className="panel-collapse-button"
                     title={isExpanded ? "Collapse Workspace" : "Expand Workspace"}
                     aria-label={isExpanded ? "Collapse Workspace" : "Expand Workspace"}
                     aria-expanded={isExpanded}
                     onClick={onToggle}
                 >
-                    ☰
+                    {isExpanded ? "‹" : "›"}
                 </Button>
             </div>
         )

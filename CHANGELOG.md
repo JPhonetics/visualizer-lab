@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
-- Applying a rename from Current Work also renames its linked Saved Work project while preserving the saved source.
+- Draft renames stay in Current Work until Save updates the linked Saved Work project.
 
 ### Testing
 - Add Vitest/React Testing Library regressions and Chromium production-build smoke tests.

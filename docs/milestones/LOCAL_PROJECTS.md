@@ -18,7 +18,8 @@ until Save is used. The link survives refresh; New Work or deleting the
 linked entry clears it. Save remains available for both new and opened work.
 Duplicate names are allowed. Saved rows and Current Work show their save timestamps.
 Saved Work rows are numbered from persisted array order. Filtering retains the
-global numbers. Current Work shows the project name without a row number.
+global numbers. The linked saved row is highlighted. Renaming Current Work
+changes its draft name until Save is used to update the linked project.
 A top-right Reorder toggle exposes draggable tiles and keyboard up/down buttons;
 search and reorder are mutually exclusive to avoid reordering only a hidden subset.
 Reordering persists without changing IDs, draft linkage or edit timestamps.

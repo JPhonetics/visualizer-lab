@@ -29,6 +29,7 @@ test("numbering and tile/keyboard reorder persist, and search cannot reorder a s
     await seed(page, 4)
     const list = page.getByRole("list", { name: "Saved work list" })
     await page.getByRole("button", { name: "Reorder saved work" }).click()
+    await expect(page.getByText("Drag a tile or use the up/down buttons to reorder", { exact: true })).toHaveCSS("text-align", "center")
     await expect(page.getByRole("searchbox", { name: "Search saved work" })).toBeDisabled()
     const down = page.getByRole("button", { name: "Move Example 1 down", exact: true })
     await down.focus()

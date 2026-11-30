@@ -330,34 +330,6 @@
 
 
 /* ==============================
-   SIDEBAR TOGGLE
-   ============================== */
-
-/*
-    The Sidebar hamburger remains a semantic button but is styled
-    like a lightweight icon control.
-*/
-.button.sidebar-toggle {
-    flex-shrink: 0;
-
-    padding: 4px 6px;
-
-    border: 0;
-
-    background-color: transparent;
-    color: var(--color-text-muted);
-}
-
-
-.button.sidebar-toggle:hover {
-    border: 0;
-
-    background-color: transparent;
-    color: var(--color-text);
-}
-
-
-/* ==============================
    COLLAPSED SIDEBAR LABEL
    ============================== */
 
@@ -2075,7 +2047,7 @@
     height: 28px;
 }
 
-.app-shell :is(.button.project-icon-button, .button.icon-button, .button.sidebar-toggle, .button.panel-collapse-button) {
+.app-shell :is(.button.project-icon-button, .button.icon-button, .button.panel-collapse-button) {
     width: var(--workspace-icon-button-size);
     min-width: var(--workspace-icon-button-size);
     height: var(--workspace-icon-button-size);
@@ -2268,6 +2240,13 @@
     margin: 0 0 6px;
     color: var(--color-text-muted);
     font-size: 11px;
+    text-align: center;
+}
+
+.saved-projects li[aria-current="true"] {
+    background-color: var(--color-accent-surface);
+    box-shadow: inset 3px 0 var(--color-accent);
+    padding-inline-start: 6px;
 }
 
 .saved-projects.is-reordering li {
@@ -2367,7 +2346,6 @@
     height: auto;
     padding: 8px;
     line-height: 1.4;
-    text-align: center;
     text-align: start;
     white-space: normal;
 }

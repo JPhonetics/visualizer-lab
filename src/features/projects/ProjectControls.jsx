@@ -86,7 +86,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                     </div>
                     <div id="saved-work-content" className="saved-work-content" hidden={!savedWorkExpanded}>
                     {saved.length === 0 && <p className="sidebar-placeholder">{state.saved.length ? "No matching saved work." : "No saved work yet."}</p>}
-                    <SavedProjects projects={projects} saved={saved} allSaved={state.saved} reordering={reordering} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
+                    <SavedProjects projects={projects} saved={saved} allSaved={state.saved} activeId={state.draft.savedId} reordering={reordering} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
                     </div>
                 </section>
             </div>

@@ -142,7 +142,7 @@ it("updates only the linked copy, retains identity across refresh and detaches o
     expect(workspace.renameDraft("Updated")).toBe(true)
     const renamed = createProjectWorkspace().getSnapshot()
     expect(renamed.draft).toMatchObject({ name: "Updated", savedId: firstId, sources: { html: "updated first" } })
-    expect(renamed.saved.find(project => project.id === firstId)).toMatchObject({ name: "Updated", sources: { html: "first" } })
+    expect(renamed.saved.find(project => project.id === firstId)).toMatchObject({ name: "Untitled", sources: { html: "first" } })
     expect(workspace.saveChanges()).toBe(true)
     expect(workspace.getSnapshot().saved).toHaveLength(2)
     expect(workspace.getSnapshot().saved.find(project => project.id === secondId).sources.html).toBe("second")
