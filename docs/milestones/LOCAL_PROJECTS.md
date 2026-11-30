@@ -49,9 +49,9 @@ schedule writes. Page hiding, pagehide and workspace cleanup flush pending edits
 these lifecycle events are best effort, so allow the 300ms autosave delay before closing
 when possible. Undo/selection history stays in memory and resets on reload/open.
 Saved copies include ID, name, timestamp and all three source documents. Drafts
-also retain a savedId link and their own edit timestamp. Older local drafts without that optional link load
-as unlinked, preserving their source; invalid links are rejected. Missing legacy
-draft edit timestamps display “No edits yet” until edited; no date is invented.
+also retain a savedId link, their own timestamp, and whether the last draft save
+was automatic. Older drafts without a link load as unlinked and preserve their
+source. Invalid links are rejected. A draft with no timestamp shows “Not saved yet.”
 
 The reader validates structure and rejects malformed or unknown-version records
 without replacing them. There is no prior project schema to migrate; a future
@@ -108,9 +108,10 @@ selection and list/control refinements. Dedicated screen-reader and touch testin
 were not separately confirmed. The checkpoint was committed as 690a35e; merge and
 deployment need separate approval.
 
-Timestamp review: edit Current Work and wait for autosave; its edit time changes
-while the saved row's timestamp remains unchanged. Save updates the linked saved
-version's time. Both times survive refresh and use your browser's local date/time.
+Timestamp review: edit Current Work and wait for “Auto-Saved” to appear while
+the saved row's timestamp stays the same. Save switches the draft to “Saved” and
+updates both timestamps. The status and times survive refresh and use the
+browser's local date and time.
 
 List/resize review: save enough entries to overflow, scroll the Saved Work list,
 and enlarge/shrink Templates by dragging and keyboard. Templates should retain
