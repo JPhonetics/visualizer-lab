@@ -1,9 +1,26 @@
-import { useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 
 import Button from "../../components/ui/Button.jsx"
 import ProjectEditTime from "./ProjectEditTime.jsx"
 import ProjectIcon from "./ProjectIcon.jsx"
 import ProjectName from "./ProjectName.jsx"
+
+function positionActions(event) {
+    const trigger = event.currentTarget
+    const popover = trigger.popoverTargetElement
+    const { top, right, bottom } = trigger.getBoundingClientRect()
+    // The top-layer popover stays outside the list's overflow clipping.
+    const above = window.innerHeight - bottom < 48
+    popover.style.right = `${Math.max(4, Math.min(window.innerWidth - right, window.innerWidth - 72))}px`
+    popover.style.top = above ? "auto" : `${bottom + 4}px`
+    popover.style.bottom = above ? `${window.innerHeight - top + 4}px` : "auto"
+}
+
+function closeActions(event) {
+    const popover = event.currentTarget.parentElement
+    popover.hidePopover()
+    popover.previousElementSibling.focus()
+}
 
 // Stored array order defines display numbers. Reordering never changes project IDs
 // or edit timestamps. Native drag/drop and explicit keyboard buttons share a move.
@@ -14,7 +31,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
     const [draggingId, setDraggingId] = useState(null)
     const [dropId, setDropId] = useState(null)
     const [movedId, setMovedId] = useState(null)
-    const [openActionsId, setOpenActionsId] = useState(null)
+    const actionsPrefix = useId()
     const rows = useRef(new Map())
     function clearDrag() {
         draggedId.current = null
@@ -40,27 +57,16 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
             <p className="screen-reader-only" role="status" aria-label="Saved work order" aria-atomic="true">{reordering && draggingId && dropId && draggingId !== dropId
                 ? `Drop at position ${allSaved.findIndex(project => project.id === dropId) + 1}`
                 : announcement}</p>
-            <ol className={`saved-projects${reordering ? " is-reordering" : ""}`} aria-label="Saved work list" tabIndex={0}>
+            <ol className={`saved-projects${reordering ? " is-reordering" : ""}`} aria-label="Saved work list" tabIndex={0} onScroll={event => event.currentTarget.querySelector(":popover-open")?.hidePopover()}>
                 {saved.map(project => {
                     const index = allSaved.findIndex(item => item.id === project.id)
                     const dropSide = draggingId && dropId === project.id && draggingId !== project.id
                         ? allSaved.findIndex(item => item.id === draggingId) > index ? "before" : "after"
                         : null
                     const rowClass = reordering ? [draggingId === project.id && "is-dragging", movedId === project.id && "is-moved", dropSide && `is-drop-${dropSide}`].filter(Boolean).join(" ") : ""
-                    const actionsOpen = !reordering && openActionsId === project.id
-                    function closeActions() {
-                        setOpenActionsId(null)
-                        rows.current.get(project.id)?.querySelector(".saved-project-more")?.focus()
-                    }
+                    const actionsId = `${actionsPrefix}-${index}`
                     return (
-                        <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onBlur={event => {
-                            if (actionsOpen && !event.currentTarget.contains(event.relatedTarget)) setOpenActionsId(null)
-                        }} onKeyDown={event => {
-                            if (actionsOpen && !event.defaultPrevented && event.key === "Escape") {
-                                event.preventDefault()
-                                closeActions()
-                            }
-                        }} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
+                        <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
                             // Arrow buttons retain their own interaction inside a draggable tile.
                             if (!reordering || pressedControl.current) { event.preventDefault(); return }
                             draggedId.current = project.id
@@ -89,13 +95,13 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} down`} title="Move down" disabled={index === allSaved.length - 1} onClick={() => move(project, allSaved[index + 1])}><ProjectIcon type="down" /></Button>
                                 </> : <>
                                     <Button className="project-icon-button" title={`Open ${project.name}`} aria-label={`Open ${project.name}`} onClick={() => onOpen(project.id)}><ProjectIcon type="open" /></Button>
-                                    <Button className="project-icon-button saved-project-more" title="More project actions" aria-label={`More actions for ${project.name}`} aria-expanded={actionsOpen} onClick={() => setOpenActionsId(actionsOpen ? null : project.id)}><ProjectIcon type="more" /></Button>
+                                    <Button className="project-icon-button" title="More project actions" aria-label={`More actions for ${project.name}`} popoverTarget={actionsId} onClick={positionActions}><ProjectIcon type="more" /></Button>
+                                    <div id={actionsId} popover="auto" className="saved-project-extra-actions" aria-label={`Actions for ${project.name}`} role="group">
+                                        <Button className="project-icon-button" aria-label={`Export JSON for ${project.name}`} title="Export this project (.json)" onClick={event => { closeActions(event); onExport(project) }}><ProjectIcon type="export" /></Button>
+                                        <Button className="project-icon-button" aria-label={`Delete ${project.name}`} title="Delete this saved project" onClick={event => { closeActions(event); onDelete(project) }}><ProjectIcon type="delete" /></Button>
+                                    </div>
                                 </>}
                             </div>
-                            {actionsOpen && <div className="saved-project-extra-actions">
-                                <Button className="project-icon-button" aria-label={`Export JSON for ${project.name}`} title="Export this project (.json)" onClick={() => { closeActions(); onExport(project) }}><ProjectIcon type="export" /></Button>
-                                <Button className="project-icon-button" aria-label={`Delete ${project.name}`} title="Delete this saved project" onClick={() => { closeActions(); onDelete(project) }}><ProjectIcon type="delete" /></Button>
-                            </div>}
                         </li>
                     )
                 })}

@@ -58,7 +58,7 @@ export default function ProjectControls({ children, projects, search = "", onSea
                     <div className="project-section-heading">
                         <h2 id="current-work-heading" className="screen-reader-only">Current Work</h2>
                         <div className="project-actions current-work-file-actions">
-                            <Button className="project-icon-button" aria-label="New draft" title="Start a blank draft" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
+                            <Button className="project-icon-button" aria-label="Start a new project" title="Start a new project" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
                             <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project (.json)" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
                             <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
                         </div>
@@ -70,8 +70,8 @@ export default function ProjectControls({ children, projects, search = "", onSea
                             <ProjectName key={state.sessionRevision} name={state.draft.name} label="Rename current work" onRename={projects.renameDraft} />
                         </div>
                         <div className="project-actions">
-                            <Button className="project-icon-button" aria-label="Save" title={state.draft.savedId ? "Save changes to the opened copy" : "Save Current Work as a new saved copy"} onClick={() => projects.save()}><ProjectIcon type="save" /></Button>
-                            <Button ref={saveAsButton} className="project-icon-button" aria-label="Save As" title="Save As a new copy" onClick={() => setSavingAs(state.sessionRevision)}><ProjectIcon type="saveAs" /></Button>
+                            <Button className="project-icon-button" aria-label="Save" title={state.draft.savedId ? "Save changes" : "Save this project"} onClick={() => projects.save()}><ProjectIcon type="save" /></Button>
+                            <Button ref={saveAsButton} className="project-icon-button" aria-label="Save As" title="Save a copy" onClick={() => setSavingAs(state.sessionRevision)}><ProjectIcon type="saveAs" /></Button>
                         </div>
                         <ProjectEditTime value={state.draft.updatedAt} />
                     </div>
@@ -87,7 +87,7 @@ export default function ProjectControls({ children, projects, search = "", onSea
                     <div className="project-section-heading">
                         <h2 id="saved-work-heading"><Button ref={savedHeading} className="section-heading-toggle" aria-expanded={savedWorkExpanded} aria-controls="saved-work-content" onClick={() => { setReordering(false); onToggleSavedWork() }}>Saved Work</Button></h2>
                         <div className="project-actions">
-                        {savedWorkExpanded && <Button className="project-icon-button" aria-label="Reorder saved work" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved work" : reordering ? "Finish reordering" : "Reorder saved work"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>}
+                        {savedWorkExpanded && <Button className="project-icon-button" aria-label="Reorder saved work" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved work" : reordering ? "Finish reordering" : "Reorder"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>}
 
                         </div>
                     </div>
