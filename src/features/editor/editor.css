@@ -80,6 +80,25 @@
     border-right: 1px solid var(--color-border-soft);
 }
 
+.code-editor .cm-panels {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border-soft);
+}
+
+.code-editor .cm-editor .cm-search {
+    padding-inline-end: 24px;
+    font-size: 13px;
+}
+
+.code-editor .cm-search .cm-textfield,
+.code-editor .cm-search .cm-button {
+    max-width: 100%;
+    background: var(--color-background);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
 /* Selection is painted below text: opaque active-line paint would hide it. */
 .code-editor .cm-activeLine {
     background: rgb(100 150 180 / 8%);
