@@ -304,8 +304,10 @@
     padding-inline: 6px;
 }
 
-.sidebar-expanded .sidebar-header strong {
-    font-size: 13px;
+.sidebar-header strong,
+.button.editor-tab,
+.preview-title {
+    font-size: 1rem;
 }
 
 .workspace-header-actions .project-icon-button.button {
@@ -1482,6 +1484,10 @@
     .button {
         padding-left: 8px;
         padding-right: 8px;
+    }
+
+    .button.editor-tab {
+        padding-inline: 8px;
     }
 
 
