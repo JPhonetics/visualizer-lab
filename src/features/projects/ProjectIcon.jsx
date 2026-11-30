@@ -8,13 +8,14 @@ export default function ProjectIcon({ type }) {
         down: <path d="m6 10 6 6 6-6" />,
         export: <path d="M12 15V3m-4 4 4-4 4 4M4 16v4h16v-4" />,
         import: <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />,
-        more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
+        more: <><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></>,
         approve: <path d="m5 12 4 4L19 6" />,
         cancel: <path d="m6 6 12 12M18 6 6 18" />,
         open: <path d="M3 7V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M3 7h6l2 2h10l-3 11H3Z" />,
         save: <><path d="M4 3h13l4 4v14H3V3ZM7 3v6h10V3M7 21v-8h10v8" /></>,
         saveAs: <><path d="M3 3h13l3 3v5M3 3v18h7M7 3v6h8V3M7 21v-8h4M13 18h8M17 14v8" /></>,
         new: <><path d="M13 2H4v20h16V9ZM13 2v7h7M8 15h8M12 11v8" /></>,
+        delete: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />,
     }
     return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[type]}</svg>
 }

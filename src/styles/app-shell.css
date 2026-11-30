@@ -2348,9 +2348,19 @@
 }
 
 
+.saved-work-section .project-section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
 .saved-work-section .project-section-heading h2 {
-    flex: 1;
+    grid-column: 2;
     min-width: 0;
+}
+
+.saved-work-section .project-section-heading .project-actions {
+    grid-column: 3;
+    justify-self: end;
     margin: 0;
 }
 
@@ -2363,9 +2373,9 @@
     background: transparent;
     color: var(--color-text);
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: left;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
 }
 
 .button.section-heading-toggle:hover {

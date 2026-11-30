@@ -93,8 +93,8 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                                 </>}
                             </div>
                             {actionsOpen && <div className="saved-project-extra-actions">
-                                <Button aria-label={`Export JSON for ${project.name}`} onClick={() => { closeActions(); onExport(project) }}>Export JSON</Button>
-                                <Button aria-label={`Delete ${project.name}`} onClick={() => { closeActions(); onDelete(project) }}>Delete</Button>
+                                <Button className="project-icon-button" aria-label={`Export JSON for ${project.name}`} title="Export this project (.json)" onClick={() => { closeActions(); onExport(project) }}><ProjectIcon type="export" /></Button>
+                                <Button className="project-icon-button" aria-label={`Delete ${project.name}`} title="Delete this saved project" onClick={() => { closeActions(); onDelete(project) }}><ProjectIcon type="delete" /></Button>
                             </div>}
                         </li>
                     )
