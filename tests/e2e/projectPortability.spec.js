@@ -30,8 +30,8 @@ test("exports the live draft and saved snapshot and imports into an isolated wor
     await page.getByRole("tab", { name: "HTML", exact: true }).click()
     await htmlEditor(page).fill("<h1>Draft café 🌿</h1>")
 
-    const draft = await exportFile(page, "Export Current Work")
-    const saved = await exportFile(page, "Export Untitled")
+    const draft = await exportFile(page, "Export JSON")
+    const saved = await exportFile(page, "Export Untitled as JSON")
     expect(JSON.parse(saved).project.sources.html).toBe("<h1>Saved original</h1>")
     expect(JSON.parse(draft)).toEqual({
         format: "visualizer-lab-project",
@@ -59,12 +59,12 @@ test("exports the live draft and saved snapshot and imports into an isolated wor
 
         target.once("dialog", dialog => dialog.dismiss())
         await upload(target, draft)
-        await expect(target.getByRole("button", { name: "Import project" })).toBeEnabled()
+        await expect(target.getByRole("button", { name: "Import JSON" })).toBeEnabled()
         await expect(htmlEditor(target)).toHaveText("Keep this draft")
 
         target.once("dialog", dialog => dialog.accept())
         const chooser = target.waitForEvent("filechooser")
-        await target.getByRole("button", { name: "Import project" }).click()
+        await target.getByRole("button", { name: "Import JSON" }).click()
         await (await chooser).setFiles({ name: "draft.json", mimeType: "application/json", buffer: Buffer.from(draft) })
         await expect(htmlEditor(target)).toHaveText("<h1>Draft café 🌿</h1>")
         await target.reload()

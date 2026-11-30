@@ -76,7 +76,7 @@ export default function SavedProjects({ projects, saved, allSaved, reordering, o
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} down`} title="Move down" disabled={index === allSaved.length - 1} onClick={() => move(project, allSaved[index + 1])}><ProjectIcon type="down" /></Button>
                                 </> : <>
                                     <Button className="project-icon-button" title={`Open ${project.name}`} aria-label={`Open ${project.name}`} onClick={() => onOpen(project.id)}><ProjectIcon type="open" /></Button>
-                                    <Button className="project-icon-button" title={`Export ${project.name}`} aria-label={`Export ${project.name}`} onClick={() => onExport(project)}><ProjectIcon type="export" /></Button>
+                                    <Button className="project-icon-button" title={`Export ${project.name} as JSON`} aria-label={`Export ${project.name} as JSON`} onClick={() => onExport(project)}><ProjectIcon type="export" /></Button>
                                     <Button className="project-icon-button" title={`Delete ${project.name}`} aria-label={`Delete ${project.name}`} onClick={() => onDelete(project)}><ProjectIcon type="delete" /></Button>
                                 </>}
                             </div>

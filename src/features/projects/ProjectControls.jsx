@@ -57,11 +57,7 @@ export default function ProjectControls({ children, projects, search = "", onSea
                 <section className="sidebar-section project-controls" aria-labelledby="current-work-heading">
                     <div className="project-section-heading">
                         <h2 id="current-work-heading">Current Work</h2>
-                        <div className="project-actions">
-                            <Button className="project-icon-button" aria-label="Import project" title="Import project from file" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
-                            <Button className="project-icon-button" aria-label="Export Current Work" title="Export Current Work to file" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
-                            <Button className="project-icon-button" aria-label="New work" title="New work" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
-                        </div>
+                        <Button className="project-icon-button" aria-label="New work" title="New work" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
                         <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
                     </div>
                     <div className="current-project-row">
@@ -74,6 +70,10 @@ export default function ProjectControls({ children, projects, search = "", onSea
                             <Button ref={saveAsButton} className="project-icon-button" aria-label="Save As" title="Save As a new copy" onClick={() => setSavingAs(state.sessionRevision)}><ProjectIcon type="saveAs" /></Button>
                         </div>
                         <ProjectEditTime value={state.draft.updatedAt} />
+                    </div>
+                    <div className="project-actions">
+                        <Button title="Import a Visualizer Lab project JSON file" disabled={readingFile} onClick={() => importInput.current.click()}>Import JSON</Button>
+                        <Button title="Download Current Work as a Visualizer Lab project JSON file" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}>Export JSON</Button>
                     </div>
                     {savingAs !== null && savingAs === state.sessionRevision && <SaveAsForm name={state.draft.name} onSave={projects.saveCopy} onClose={() => { setSavingAs(null); requestAnimationFrame(() => saveAsButton.current?.focus()) }} />}
                     {state.error && <p className="project-status" aria-label="Project save status" role="alert">{state.message}</p>}
