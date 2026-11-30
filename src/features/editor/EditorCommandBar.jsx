@@ -10,23 +10,20 @@ const commands = [
 
 export default function EditorCommandBar({ viewRef }) {
     return (
-        <div className="editor-command-bar">
-            <div className="editor-command-actions" role="group" aria-label="Editor commands">
-                {commands.map(({ label, run, path }) => (
-                    <Button key={label} className="icon-button" aria-label={label} title={label} onClick={() => {
-                        const view = viewRef.current
-                        if (!view) return
-                        // Keep editing at the selection the command just acted on.
-                        run(view)
-                        view.focus()
-                    }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d={path} />
-                        </svg>
-                    </Button>
-                ))}
-            </div>
-            <p id="frontend-editor-note" className="editor-stage-note">Current Work saves locally. Preview updates after a short pause.</p>
+        <div className="editor-command-bar" role="group" aria-label="Editor commands">
+            {commands.map(({ label, run, path }) => (
+                <Button key={label} className="icon-button" aria-label={label} title={label} onClick={() => {
+                    const view = viewRef.current
+                    if (!view) return
+                    // Keep editing at the selection the command just acted on.
+                    run(view)
+                    view.focus()
+                }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d={path} />
+                    </svg>
+                </Button>
+            ))}
         </div>
     )
 }

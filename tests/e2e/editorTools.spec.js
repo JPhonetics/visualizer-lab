@@ -76,9 +76,18 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     const tabs = page.getByRole("tablist", { name: "Editor language" })
     const gutter = page.locator(".cm-gutters")
     await expect(gutter).toBeVisible()
-    expect(Math.abs((await tabs.boundingBox()).x - (await gutter.boundingBox()).x)).toBeLessThan(1)
+    const gapAtDivider = async () => {
+        const tabBounds = await tabs.boundingBox()
+        const gutterBounds = await gutter.boundingBox()
+        return Math.abs(tabBounds.x - gutterBounds.x - gutterBounds.width)
+    }
+    await expect.poll(gapAtDivider).toBeLessThan(1)
 
     const commands = page.getByRole("group", { name: "Editor commands" })
+    const barBounds = await commands.boundingBox()
+    const first = await commands.getByRole("button", { name: "Indent", exact: true }).boundingBox()
+    const last = await commands.getByRole("button", { name: "Toggle comment", exact: true }).boundingBox()
+    expect(Math.abs((first.x + last.x + last.width) / 2 - (barBounds.x + barBounds.width / 2))).toBeLessThan(1)
     const html = page.getByRole("textbox", { name: "HTML code editor" })
     await html.fill("<p>Hello</p>")
     await commands.getByRole("button", { name: "Indent", exact: true }).click()
@@ -108,6 +117,11 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await expect(js).toHaveText(/^\/\/\s*const value = 1$/)
     await comment.click()
     await expect(js).toHaveText("const value = 1")
+
+    const initialGutterWidth = (await gutter.boundingBox()).width
+    await js.fill("// Line\n".repeat(110))
+    await expect.poll(async () => (await gutter.boundingBox()).width).toBeGreaterThan(initialGutterWidth)
+    await expect.poll(gapAtDivider).toBeLessThan(1)
 })
 
 
