@@ -179,7 +179,7 @@ test("find and replace edits only the active language and supports undo", async 
     const editor = await page.locator(".code-editor").boundingBox()
     await expect.poll(async () => (await panel.boundingBox()).x).toBeLessThan(editor.x + editor.width)
     const before = await panel.boundingBox()
-    const findBounds = await find.boundingBox()
+    const findBounds = await panel.locator(".project-search-find").boundingBox()
     const replaceBounds = await replace.boundingBox()
     expect(replaceBounds.y).toBeGreaterThan(findBounds.y + findBounds.height)
     expect(replaceBounds.width).toBe(findBounds.width)
