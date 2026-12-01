@@ -15,7 +15,6 @@
     AppShell.jsx
 */
 .app-shell {
-    --workspace-control-gap: 3px;
     --workspace-header-height: 40px;
     --workspace-header-inset: 10px;
 
@@ -594,10 +593,6 @@
     display: flex;
     align-items: center;
 
-    gap: 6px;
-}
-
-.workspace .panel-controls {
     gap: var(--workspace-control-gap);
 }
 
@@ -2009,7 +2004,7 @@
 .project-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--workspace-control-gap);
     margin-top: 8px;
 }
 
@@ -2116,7 +2111,6 @@
 .saved-projects .project-actions,
 .current-project-row .project-actions {
     margin: 0;
-    gap: var(--workspace-control-gap);
     flex-shrink: 0;
 }
 

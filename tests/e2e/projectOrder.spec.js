@@ -124,6 +124,13 @@ test("Current Work stays linked without showing a Saved Projects row number", as
 
 test("bulk deletion needs confirmation and preserves an open draft", async ({ page }) => {
     await seed(page, 4)
+    async function buttonGap(first, second) {
+        const left = await page.getByRole("button", { name: first, exact: true }).boundingBox()
+        const right = await page.getByRole("button", { name: second, exact: true }).boundingBox()
+        return right.x - left.x - left.width
+    }
+    const saveGap = await buttonGap("Save", "Save As")
+    expect(await buttonGap("Reorder saved projects", "Select projects to delete")).toBe(saveGap)
     page.once("dialog", dialog => dialog.accept())
     await page.getByRole("button", { name: "Open Example 3", exact: true }).click()
     const editor = page.getByRole("textbox", { name: "HTML code editor" })
@@ -135,6 +142,7 @@ test("bulk deletion needs confirmation and preserves an open draft", async ({ pa
     await page.getByRole("button", { name: "Select projects to delete" }).click()
     const deleteSelected = page.getByRole("button", { name: "Delete selected projects", exact: true })
     await expect(deleteSelected).toBeDisabled()
+    expect(await buttonGap("Delete selected projects", "Cancel selection")).toBe(saveGap)
     await expect(page.getByRole("button", { name: "Open Example 3", exact: true })).toHaveCount(0)
     const selectionRowSize = await activeRow.boundingBox()
     expect(selectionRowSize.width).toBe(rowSize.width)

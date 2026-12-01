@@ -60,6 +60,7 @@ These values are the default theme.
     --popup-padding-inline: 10px;
     --workspace-icon-button-size: 28px;
     --workspace-icon-size: 16px;
+    --workspace-control-gap: 3px;
     --color-surface-hover: #f1f5f9;
     --color-surface-active: #e2e8f0;
 

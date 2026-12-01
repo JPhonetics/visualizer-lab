@@ -279,6 +279,10 @@
     font-variant-numeric: tabular-nums;
 }
 
+.project-search-navigation {
+    column-gap: var(--workspace-control-gap);
+}
+
 .floating-editor-search-fields .project-search-panel .project-search-navigation button {
     display: inline-grid;
     place-items: center;
@@ -344,7 +348,7 @@
 }
 
 .floating-editor-search[data-kind="line"] .floating-editor-search-header {
-    gap: 4px;
+    gap: var(--workspace-control-gap);
     padding-inline-start: 4px;
     border-bottom: 0;
 }

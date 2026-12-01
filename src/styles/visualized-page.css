@@ -307,12 +307,6 @@
    ============================================================ */
 
 .visualized-toolbar-shell
-.panel-controls {
-    gap: 4px;
-}
-
-
-.visualized-toolbar-shell
 .button.preview-toggle {
     min-width: 34px;
 
