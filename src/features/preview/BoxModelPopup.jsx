@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react"
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
 import { getPopupGap } from "../../components/ui/popupSpacing.js"
-import { boxModelAxes } from "./usePreviewBoxModel.js"
+import { boxModelAxes, positionSelectorChoice } from "./usePreviewBoxModel.js"
 
 const edge = 8
 const moves = {
@@ -16,7 +16,7 @@ function placePopup(popup, x, y) {
     popup.style.top = `${Math.max(edge, Math.min(y, viewport.clientHeight - popup.offsetHeight - edge))}px`
 }
 
-export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, onAdjust, onApply, onReset }) {
+export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, target, idSelector, selectorChoices, onSelectorChange, onAdjust, onApply, onReset }) {
     const titleId = useId()
     const controlsId = useId()
     const [activeLayer, setActiveLayer] = useState(null)
@@ -126,10 +126,24 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                     </div>
                 </fieldset>
             </div>}
-            {measurements && adjustmentDraft && <div className="box-model-padding-actions">
-                <Button disabled={!canAdjust} onClick={onReset}>Reset</Button>
-                <Button disabled={!canAdjust} onClick={onApply}>Apply to CSS</Button>
-            </div>}
+            {measurements && (idSelector ? (
+                <p className="box-model-apply-target">Apply selector <code>{idSelector}</code></p>
+            ) : (
+                <label className="box-model-apply-target">
+                    Apply selector
+                    <select value={target} onChange={event => onSelectorChange(event.target.value)}>
+                        <option value="">Choose a selector</option>
+                        {selectorChoices.map(({ value, count }) => (
+                            <option key={value} value={value}>{value} ({count} {count === 1 ? "match" : "matches"})</option>
+                        ))}
+                        <option value={positionSelectorChoice}>Selected position only</option>
+                    </select>
+                </label>
+            ))}
+            <div className="box-model-padding-actions">
+                <Button disabled={!canAdjust || !adjustmentDraft} onClick={onReset}>Reset</Button>
+                <Button disabled={!canAdjust || !adjustmentDraft || !target} onClick={onApply}>Apply to CSS</Button>
+            </div>
         </section>
     )
 }

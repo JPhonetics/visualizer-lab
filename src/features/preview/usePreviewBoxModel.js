@@ -3,13 +3,47 @@ import { useEffect, useRef, useState } from "react"
 const sides = ["top", "right", "bottom", "left"]
 export const boxModelAxes = { margin: sides, border: sides, padding: sides, content: ["width", "height"] }
 const properties = [...sides.map(side => "margin-" + side), ...sides.map(side => "padding-" + side), ...sides.flatMap(side => ["border-" + side + "-width", "border-" + side + "-style"]), "width", "height"]
+export const positionSelectorChoice = "@position"
 
-function adjustmentRule(path, draft) {
-    // Build the selector from validated indexes. Never insert iframe-provided CSS into the editor.
-    const target = "body" + path.map(index => ` > :nth-child(${index + 1})`).join("")
+function positionalSelector(path) {
+    return "body" + path.map(index => ` > :nth-child(${index + 1})`).join("")
+}
+
+function adjustmentRule(target, draft) {
     const declarations = properties.filter(property => draft[property] !== undefined)
         .map(property => `    ${property}: ${draft[property]} !important;`)
     return `${target} {\n${declarations.join("\n")}\n}`
+}
+
+function adjustmentChange(source, selector, draft) {
+    const marker = "/* Box Model */\n"
+    const prefix = marker + selector + " {\n"
+    const from = source.lastIndexOf(prefix)
+    const end = from < 0 ? -1 : source.indexOf("\n}", from + prefix.length)
+    if (end >= 0) {
+        const existing = Object.create(null)
+        const generated = source.slice(from + prefix.length, end).split("\n").every(line => {
+            const match = /^ {4}([a-z-]+): (solid|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?px) !important;$/.exec(line)
+            if (!match || !properties.includes(match[1])) return false
+            existing[match[1]] = match[2]
+            return true
+        })
+        if (generated) {
+            return { from, to: end + 2, insert: marker + adjustmentRule(selector, { ...existing, ...draft }) }
+        }
+    }
+    return { from: source.length, insert: (source.length ? "\n\n" : "") + marker + adjustmentRule(selector, draft) + "\n" }
+}
+
+function readSelectorOptions(value) {
+    if (!Array.isArray(value) || value.length > 9) return []
+    return Array.from(value).flatMap(candidate => {
+        const { kind, name, count } = candidate ?? {}
+        if (!["id", "class", "tag"].includes(kind) || typeof name !== "string" || !name.length || name.length > 128
+            || !Number.isSafeInteger(count) || count < 1) return []
+        // Escape identifiers in the parent. Treat the display selector from the iframe as text only.
+        return [{ kind, escapedName: CSS.escape(name), count }]
+    })
 }
 
 function validMeasurements(measurements) {
@@ -26,6 +60,7 @@ export default function usePreviewBoxModel(html) {
     const [enabled, setEnabled] = useState(false)
     const [measurements, setMeasurements] = useState(null)
     const [adjustmentDraft, setAdjustmentDraft] = useState(null)
+    const [chosenSelector, setChosenSelector] = useState("")
     const frameRef = useRef(null)
     const selectedPath = useRef(null)
 
@@ -42,6 +77,7 @@ export default function usePreviewBoxModel(html) {
                 setMeasurements(value && {
                     tag: value.tag,
                     selector: value.selector,
+                    candidates: readSelectorOptions(value.candidates),
                     margin: Array.from(value.margin),
                     border: Array.from(value.border),
                     padding: Array.from(value.padding),
@@ -57,6 +93,7 @@ export default function usePreviewBoxModel(html) {
             if (indexes.every(index => Number.isSafeInteger(index) && index >= 0 && index <= 0xffffffff)) {
                 selectedPath.current = indexes
                 setAdjustmentDraft(null)
+                setChosenSelector("")
             }
         }
         window.addEventListener("message", receiveSelection)
@@ -79,8 +116,19 @@ export default function usePreviewBoxModel(html) {
         selectedPath.current = null
         setMeasurements(null)
         setAdjustmentDraft(null)
+        setChosenSelector("")
         setEnabled(previous => !previous)
     }
+
+    const id = measurements?.candidates.find(candidate => candidate.kind === "id" && candidate.count === 1)
+    const idSelector = id ? "#" + id.escapedName : ""
+    const choices = measurements?.candidates.flatMap(candidate => {
+        if (candidate.kind === "id") return []
+        const tag = CSS.escape(measurements.tag)
+        return [{ value: candidate.kind === "class" ? tag + "." + candidate.escapedName : tag, count: candidate.count }]
+    }) ?? []
+    const target = idSelector || choices.find(choice => choice.value === chosenSelector)?.value
+        || (chosenSelector === positionSelectorChoice ? positionSelectorChoice : "")
 
     function adjust(layer, axis, delta) {
         const path = selectedPath.current
@@ -95,12 +143,13 @@ export default function usePreviewBoxModel(html) {
             next[`border-${axis}-style`] = "solid"
         }
         setAdjustmentDraft(next)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(path, next) }, "*")
+        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(idSelector || positionalSelector(path), next) }, "*")
     }
 
     function applyAdjustments(session) {
-        if (!adjustmentDraft || !selectedPath.current) return false
-        session.appendCssRule(adjustmentRule(selectedPath.current, adjustmentDraft))
+        if (!adjustmentDraft || !selectedPath.current || !target) return false
+        const selector = target === positionSelectorChoice ? positionalSelector(selectedPath.current) : target
+        session.editCss(adjustmentChange(session.getState("css").doc.toString(), selector, adjustmentDraft))
         resetAdjustments()
         return true
     }
@@ -110,5 +159,5 @@ export default function usePreviewBoxModel(html) {
         frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: "" }, "*")
     }
 
-    return { enabled, frameRef, measurements, restoreSelection, toggle, adjustmentDraft, adjust, applyAdjustments, resetAdjustments }
+    return { enabled, frameRef, measurements, restoreSelection, toggle, adjustmentDraft, adjust, applyAdjustments, resetAdjustments, idSelector, choices, target, setChosenSelector }
 }

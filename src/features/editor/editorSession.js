@@ -91,10 +91,10 @@ export default function createEditorSession(sources = { html: "", css: "", javas
             views.set(language, view)
             return () => views.delete(language)
         },
-        appendCssRule(rule) {
+        editCss(changes) {
             const state = states.get("css")
             const transaction = state.update({
-                changes: { from: state.doc.length, insert: (state.doc.length ? "\n\n" : "") + rule + "\n" },
+                changes,
                 annotations: isolateHistory.of("full"),
             })
             const view = views.get("css")

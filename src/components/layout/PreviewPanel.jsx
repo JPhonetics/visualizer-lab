@@ -265,6 +265,10 @@ function PreviewPanel({
                 onClose={boxModel.toggle}
                 canAdjust={isCssEnabled && sources === debouncedSources}
                 adjustmentDraft={boxModel.adjustmentDraft}
+                target={boxModel.target}
+                idSelector={boxModel.idSelector}
+                selectorChoices={boxModel.choices}
+                onSelectorChange={boxModel.setChosenSelector}
                 onAdjust={boxModel.adjust}
                 onApply={() => {
                     if (boxModel.applyAdjustments(editorSession)) flushSources(editorSession.getSnapshot())
