@@ -9,8 +9,8 @@ export default function ProjectEditTime({ value, autoSaved = false, showStatus =
     if (!showStatus) return <time className="project-edit-time" dateTime={value}>{timestamp}</time>
     return (
         <div className="project-edit-time project-save-summary">
-            <span className="project-save-badge">{autoSaved ? "Auto-saved" : "Saved"}</span>
             <time dateTime={value}>{timestamp}</time>
+            <span className="project-save-badge">{autoSaved ? "Auto-saved" : "Saved"}</span>
         </div>
     )
 }
