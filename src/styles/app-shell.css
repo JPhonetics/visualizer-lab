@@ -15,8 +15,6 @@
     AppShell.jsx
 */
 .app-shell {
-    --workspace-icon-button-size: 28px;
-    --workspace-icon-size: 16px;
     --workspace-control-gap: 3px;
     --workspace-header-height: 40px;
     --workspace-header-inset: 10px;

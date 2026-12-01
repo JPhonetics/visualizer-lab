@@ -261,6 +261,12 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     await expect(line).toHaveCount(0)
     await expectAnchored(searchTrigger, search)
     const searchClose = search.getByRole("button", { name: "Close Find and Replace", exact: true })
+    const closeBounds = await searchClose.boundingBox()
+    for (const name of ["Previous match", "Next match"]) {
+        const button = search.getByRole("button", { name, exact: true })
+        await expect(button).toHaveCSS("width", `${closeBounds.width}px`)
+        await expect(button).toHaveCSS("height", `${closeBounds.height}px`)
+    }
     await expect(searchClose.locator("svg")).toHaveCSS("width", "16px")
     await expect(searchClose.locator("svg")).toHaveCSS("height", "16px")
     const popupColor = await search.evaluate(panel => getComputedStyle(panel).backgroundColor)

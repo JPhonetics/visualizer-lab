@@ -278,6 +278,18 @@
     font-variant-numeric: tabular-nums;
 }
 
+.floating-editor-search-fields .project-search-panel .project-search-navigation button {
+    display: inline-grid;
+    place-items: center;
+    width: var(--workspace-icon-button-size);
+    min-height: var(--workspace-icon-button-size);
+    height: var(--workspace-icon-button-size);
+    flex-shrink: 0;
+    padding: 0;
+    font-size: var(--workspace-icon-size);
+    line-height: 1;
+}
+
 .project-search-actions {
     border-top: 1px solid var(--color-border-soft);
     padding-top: 8px;
