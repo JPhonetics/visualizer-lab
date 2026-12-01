@@ -18,10 +18,18 @@ import { getSavedTheme, THEME_STORAGE_KEY, watchThemePreference } from "../featu
 
 import "../styles/visualized-page.css"
 
-function clampDockPosition(dock, { left, top }) {
+const dockKeyMoves = {
+    ArrowLeft: [-12, 0],
+    ArrowRight: [12, 0],
+    ArrowUp: [0, -12],
+    ArrowDown: [0, 12],
+}
+
+function clampDockPosition(dock, { centerX, top }) {
     const viewport = document.documentElement
+    const halfWidth = dock.offsetWidth / 2
     return {
-        left: Math.max(0, Math.min(left, viewport.clientWidth - dock.offsetWidth)),
+        centerX: Math.max(halfWidth, Math.min(centerX, viewport.clientWidth - halfWidth)),
         top: Math.max(0, Math.min(top, viewport.clientHeight - dock.offsetHeight)),
     }
 }
@@ -215,17 +223,17 @@ function VisualizedPage() {
     const suppressDockClick = useRef(false)
     const [dockPosition, setDockPosition] = useState(null)
 
-    function moveDock(left, top) {
-        setDockPosition(clampDockPosition(dockRef.current, { left, top }))
+    function moveDock(centerX, top) {
+        setDockPosition(clampDockPosition(dockRef.current, { centerX, top }))
     }
 
     function beginDockDrag(event) {
         if (event.button !== 0 || dragOffset.current) return
         suppressDockClick.current = false
         if (event.target.closest(".zoom-popup, input, select, textarea, a, button:not(.visualized-tab, .visualized-dock-grip)")) return
-        const { left, top } = dockRef.current.getBoundingClientRect()
+        const { left, top, width } = dockRef.current.getBoundingClientRect()
         const { pointerId, clientX, clientY } = event
-        dragOffset.current = { pointerId, clientX, clientY, left, top }
+        dragOffset.current = { pointerId, clientX, clientY, centerX: left + width / 2, top }
         const handle = event.target.closest(".visualized-tab, .visualized-dock-grip") ?? event.currentTarget
         handle.setPointerCapture(pointerId)
     }
@@ -237,7 +245,15 @@ function VisualizedPage() {
         const y = event.clientY - start.clientY
         if (!suppressDockClick.current && Math.hypot(x, y) < 4) return
         suppressDockClick.current = true
-        moveDock(start.left + x, start.top + y)
+        moveDock(start.centerX + x, start.top + y)
+    }
+
+    function moveDockWithKeys(event) {
+        const direction = dockKeyMoves[event.key]
+        if (!direction) return
+        event.preventDefault()
+        const { left, top, width } = dockRef.current.getBoundingClientRect()
+        moveDock(left + width / 2 + direction[0], top + direction[1])
     }
 
     useEffect(() => {
@@ -246,7 +262,7 @@ function VisualizedPage() {
             setDockPosition(previous => {
                 if (!previous) return previous
                 const next = clampDockPosition(dock, previous)
-                return next.left === previous.left && next.top === previous.top ? previous : next
+                return next.centerX === previous.centerX && next.top === previous.top ? previous : next
             })
         })
         observer.observe(dock)
@@ -294,7 +310,7 @@ function VisualizedPage() {
 
             <div
                 ref={dockRef}
-                style={dockPosition ? { ...dockPosition, bottom: "auto", transform: "none" } : undefined}
+                style={dockPosition ? { left: dockPosition.centerX, top: dockPosition.top, bottom: "auto" } : undefined}
                 data-zoom-below={dockPosition?.top < 160 || undefined}
                 onPointerDown={beginDockDrag}
                 onPointerMove={dragDock}
@@ -325,6 +341,7 @@ function VisualizedPage() {
                         className="visualized-tab"
                         type="button"
                         aria-expanded={isControlsExpanded}
+                        onKeyDown={moveDockWithKeys}
                         onClick={event => {
                             if (event.detail === 0 || !suppressDockClick.current) handleControlsToggle()
                         }}
@@ -341,24 +358,17 @@ function VisualizedPage() {
                             </span>
                         )}
                     </button>
-                    <button
+                    {isControlsExpanded && <button
                         className="button icon-button visualized-dock-grip"
                         type="button"
                         title="Drag to move toolbar"
                         aria-label="Move toolbar with the arrow keys"
-                        onKeyDown={event => {
-                            const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
-                            const direction = directions[event.key]
-                            if (!direction) return
-                            event.preventDefault()
-                            const { left, top } = dockRef.current.getBoundingClientRect()
-                            moveDock(left + direction[0] * 12, top + direction[1] * 12)
-                        }}
+                        onKeyDown={moveDockWithKeys}
                     >
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M8 2v12M2 8h12M6 4l2-2 2 2M6 12l2 2 2-2M4 6 2 8l2 2m8-4 2 2-2 2" />
                         </svg>
-                    </button>
+                    </button>}
                 </div>
 
 
