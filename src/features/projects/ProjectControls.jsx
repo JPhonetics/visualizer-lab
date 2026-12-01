@@ -74,18 +74,18 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                     {fileError && <p className="project-status" role="alert" aria-label="Project file status">{fileError}</p>}
                 </section>
                 <div className="sidebar-search-area">
-                    <input className="sidebar-search" type="search" placeholder="Search saved work" aria-label="Search saved work" disabled={reordering} value={search} onChange={event => onSearchChange(event.target.value)} />
+                    <input className="sidebar-search" type="search" placeholder="Search saved projects" aria-label="Search saved projects" disabled={reordering} value={search} onChange={event => onSearchChange(event.target.value)} />
                 </div>
                 <section className={`sidebar-section project-controls saved-work-section${savedWorkExpanded ? "" : " saved-work-collapsed"}`} aria-labelledby="saved-work-heading">
                     <div className="project-section-heading">
-                        <h2 id="saved-work-heading"><Button ref={savedHeading} className="section-heading-toggle" aria-expanded={savedWorkExpanded} aria-controls="saved-work-content" onClick={() => { setReordering(false); onToggleSavedWork() }}>Saved Work</Button></h2>
+                        <h2 id="saved-work-heading"><Button ref={savedHeading} className="section-heading-toggle" aria-expanded={savedWorkExpanded} aria-controls="saved-work-content" onClick={() => { setReordering(false); onToggleSavedWork() }}>Saved Projects</Button></h2>
                         <div className="project-actions">
-                        {savedWorkExpanded && <Button className="project-icon-button" aria-label="Reorder saved work" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved work" : reordering ? "Finish reordering" : "Reorder"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>}
+                        {savedWorkExpanded && <Button className="project-icon-button" aria-label="Reorder saved projects" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved projects" : reordering ? "Finish reordering" : "Reorder"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>}
 
                         </div>
                     </div>
                     <div id="saved-work-content" className="saved-work-content" hidden={!savedWorkExpanded}>
-                    {saved.length === 0 && <p className="sidebar-placeholder">{state.saved.length ? "No matching saved work." : "No saved work yet."}</p>}
+                    {saved.length === 0 && <p className="sidebar-placeholder">{state.saved.length ? "No matching saved projects." : "No saved projects yet."}</p>}
                     <SavedProjects projects={projects} saved={saved} allSaved={state.saved} activeId={state.draft.savedId} reordering={reordering} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
                     </div>
                 </section>

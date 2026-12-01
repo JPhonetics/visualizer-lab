@@ -51,7 +51,7 @@ export default function TemplateList({ projects, search = "", onLoaded }) {
             >
                 <h2 id={titleId}>Replace Current Work?</h2>
                 <p><strong>{pendingTemplate?.name}</strong> will replace all three Current Work documents and their undo history.</p>
-                <p id={descriptionId}>Use Save or Save As first if you want to keep the current version. Saved Work will not be changed.</p>
+                <p id={descriptionId}>Use Save or Save As first if you want to keep the current version. Saved Projects will not be changed.</p>
                 <div className="template-confirm-actions">
                     <Button onClick={() => setPendingTemplate(null)}>Keep Current Work</Button>
                     <Button onClick={load}>Load template</Button>

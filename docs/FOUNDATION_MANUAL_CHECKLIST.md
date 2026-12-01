@@ -18,7 +18,7 @@ NVDA on Windows (or your available screen reader). No new test tooling is requir
 
 1. At `/frontend`, navigate with Tab and Shift+Tab. Every available control must
    show visible focus without trapping it. Enter/Space must activate buttons.
-   Search, Format, Help, Coffee, Saved Work and Templates content remain foundation
+   Search, Format, Help, Coffee, Saved Projects and Templates content remain foundation
    placeholders; do not expect implemented product actions.
 2. Focus Frontend and press Enter/Space. The dropdown opens with only Frontend.
    Tab reaches its option. Escape from the option closes it and returns focus to

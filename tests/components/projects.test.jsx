@@ -27,7 +27,7 @@ it("supports rename validation and canceling destructive actions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start a new project" }))
     expect(within(screen.getByRole("region", { name: "Current Work" })).getByRole("button", { name: "Rename current work" })).toHaveTextContent("Named")
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "absent" } })
-    expect(screen.getByText("No matching saved work.")).toBeInTheDocument()
+    expect(screen.getByText("No matching saved projects.")).toBeInTheDocument()
 })
 
 it("announces blocked data without offering an ineffective retry", () => {

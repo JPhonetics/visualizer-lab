@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
-- Draft renames stay in Current Work until Save updates the linked Saved Work project.
+- Draft renames stay in Current Work until Save updates the linked Saved Projects project.
 
 ### Testing
 - Add Vitest/React Testing Library regressions and Chromium production-build smoke tests.
@@ -17,10 +17,10 @@
 ### Added
 - Add editor toolbar buttons for undo, redo, indent, outdent, commenting whole lines, and find and replace in the active language.
 - Export Current Work or individual saved projects as versioned JSON files and import them into Current Work with confirmation.
-- Sixteen bundled starters spanning layouts, typography, tables, calculator/converter and native/JavaScript interactions; persisted Saved Work collapse control.
+- Sixteen bundled starters spanning layouts, typography, tables, calculator/converter and native/JavaScript interactions; persisted Saved Projects collapse control.
 - Editor text-size preference and icon Help with keyboard shortcuts and saving/Preview facts.
 - Clear drag insertion markers, moved-row highlights/position feedback and a move-to-top action for saved projects.
-- Numbered, scrollable Saved Work with persisted drag/keyboard reordering and a reachable Templates launcher.
+- Numbered, scrollable Saved Projects with persisted drag/keyboard reordering and a reachable Templates launcher.
 - Save creates or updates a linked saved project; Save As creates a named copy.
 - Compact Save/Save As/New and folder/trash icons, double-click/keyboard renaming, and visible draft/saved edit timestamps.
 - Current Work autosave and refresh restoration with named local saved copies, search, rename, open and delete.
@@ -35,7 +35,7 @@
 - Modular Preview with viewport, zoom, reload and standalone Visualized view.
 
 ### Changed
-- Move Templates into a searchable native dialog; sidebar search filters only Saved Work.
+- Move Templates into a searchable native dialog; sidebar search filters only Saved Projects.
 - Show template replacement details in an accessible in-app warning dialog instead of a browser confirmation prompt.
 - Use native system interface typography, preferring Segoe UI on Windows.
 - Use charcoal dark surfaces, teal-green accents and softer shell dividers.

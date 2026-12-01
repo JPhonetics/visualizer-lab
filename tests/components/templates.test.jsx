@@ -10,7 +10,7 @@ it("requires confirmation, reports failures and clears feedback after success", 
     const onLoaded = vi.fn()
     render(<TemplateList projects={{ loadTemplate }} onLoaded={onLoaded} />)
     fireEvent.click(screen.getByRole("button", { name: "Load HTML basics" }))
-    expect(screen.getByRole("alertdialog", { name: "Replace Current Work?" })).toHaveTextContent("Saved Work will not be changed")
+    expect(screen.getByRole("alertdialog", { name: "Replace Current Work?" })).toHaveTextContent("Saved Projects will not be changed")
     fireEvent.click(screen.getByRole("button", { name: "Keep Current Work" }))
     expect(loadTemplate).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: "Load HTML basics" }))

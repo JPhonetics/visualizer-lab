@@ -54,10 +54,10 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
     return (
         <>
             {reordering && <p className="project-reorder-help">Drag a tile or use the up/down buttons to reorder</p>}
-            <p className="screen-reader-only" role="status" aria-label="Saved work order" aria-atomic="true">{reordering && draggingId && dropId && draggingId !== dropId
+            <p className="screen-reader-only" role="status" aria-label="Saved project order" aria-atomic="true">{reordering && draggingId && dropId && draggingId !== dropId
                 ? `Drop at position ${allSaved.findIndex(project => project.id === dropId) + 1}`
                 : announcement}</p>
-            <ol className={`saved-projects${reordering ? " is-reordering" : ""}`} aria-label="Saved work list" tabIndex={0} onScroll={event => event.currentTarget.querySelector(":popover-open")?.hidePopover()}>
+            <ol className={`saved-projects${reordering ? " is-reordering" : ""}`} aria-label="Saved projects list" tabIndex={0} onScroll={event => event.currentTarget.querySelector(":popover-open")?.hidePopover()}>
                 {saved.map(project => {
                     const index = allSaved.findIndex(item => item.id === project.id)
                     const dropSide = draggingId && dropId === project.id && draggingId !== project.id
