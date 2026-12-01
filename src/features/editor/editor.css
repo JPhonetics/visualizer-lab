@@ -33,7 +33,7 @@
     justify-content: center;
     gap: 2px 8px;
     margin-inline: var(--workspace-header-inset, 10px);
-    padding-bottom: 4px;
+    margin-block-end: var(--workspace-section-inset);
     font-variant-numeric: tabular-nums;
 }
 

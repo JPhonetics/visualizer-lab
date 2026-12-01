@@ -129,9 +129,16 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await expect(counts).toContainText("12 characters")
     const savedCount = page.locator(".saved-project-count")
     await expect(counts).toHaveCSS("font-size", await savedCount.evaluate(element => getComputedStyle(element).fontSize))
+    const savedCountColor = await savedCount.evaluate(element => getComputedStyle(element).color)
+    await expect(counts).toHaveCSS("color", savedCountColor)
+    await expect(counts).toHaveCSS("border-top-color", savedCountColor)
+    await expect(savedCount).toHaveCSS("border-top-color", savedCountColor)
     await expect(counts).toHaveCSS("border-top-width", "1px")
     const editorBounds = await page.locator(".code-editor").boundingBox()
     const footerBounds = await counts.boundingBox()
+    const savedFooterBounds = await savedCount.boundingBox()
+    expect(footerBounds.y).toBeCloseTo(savedFooterBounds.y, 0)
+    expect(footerBounds.height).toBeCloseTo(savedFooterBounds.height, 0)
     expect(footerBounds.y).toBeGreaterThanOrEqual(editorBounds.y + editorBounds.height - 1)
     const countsBounds = await counts.locator("span").evaluateAll(items => ({
         left: items[0].getBoundingClientRect().left,
