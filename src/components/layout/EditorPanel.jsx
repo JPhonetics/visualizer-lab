@@ -68,10 +68,10 @@ const LANGUAGES = ["html", "css", "javascript"]
 function EditorDocumentStats({ session, language }) {
     const document = useSyncExternalStore(session.subscribe, () => session.getState(language).doc)
     return (
-        <div className="editor-document-stats" aria-label="Active document counts">
+        <footer className="pane-count editor-document-stats" aria-label="Active document counts">
             <span>{document.lines.toLocaleString()} {document.lines === 1 ? "line" : "lines"}</span>
             <span>{document.length.toLocaleString()} {document.length === 1 ? "character" : "characters"}</span>
-        </div>
+        </footer>
     )
 }
 
@@ -252,7 +252,7 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
-            <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} documentStats={<EditorDocumentStats session={session} language={activeLanguage} />} />
+            <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} />
             {formatStatus?.language === activeLanguage && <p className="editor-format-status" role="status">{formatStatus.message}</p>}
             {LANGUAGES.map((language) => (
                 <div
@@ -268,6 +268,7 @@ function EditorPanel({
                     )}
                 </div>
             ))}
+            <EditorDocumentStats session={session} language={activeLanguage} />
         </Panel>
     )
 }

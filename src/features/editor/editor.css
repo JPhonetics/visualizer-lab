@@ -10,18 +10,16 @@
 .editor-command-bar {
     box-sizing: border-box;
     min-height: var(--workspace-header-height, 40px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: var(--workspace-control-gap, 3px);
+    justify-content: center;
     padding: 4px var(--workspace-header-inset, 4px);
     border-bottom: 1px solid var(--color-border-soft);
     background-color: var(--color-surface);
 }
 
 .editor-command-buttons {
-    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -30,13 +28,12 @@
 }
 
 .editor-document-stats {
-    grid-column: 3;
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 2px 8px;
-    color: var(--color-text-muted);
-    font-size: 11px;
+    margin-inline: var(--workspace-header-inset, 10px);
+    padding-bottom: 4px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -45,13 +42,6 @@
     padding: 4px var(--workspace-header-inset, 10px);
     color: var(--color-text-muted);
     font-size: 12px;
-}
-
-@container (max-width: 410px) {
-    .editor-command-buttons,
-    .editor-document-stats {
-        grid-column: 1 / -1;
-    }
 }
 
 .editor-language-panel {

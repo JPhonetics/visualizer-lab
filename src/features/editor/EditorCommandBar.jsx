@@ -14,7 +14,7 @@ const commands = [
     { label: "Go to line", run: openGoToLine, popup: "line", path: "M4 5h16M4 12h7m-3-3 3 3-3 3M14 12h6M4 19h16" },
 ]
 
-export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, documentStats }) {
+export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange }) {
     return (
         <div className="editor-command-bar">
             <div className="editor-command-buttons" role="group" aria-label="Editor commands">
@@ -33,7 +33,6 @@ export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, 
                     </Button>
                 ))}
             </div>
-            {documentStats}
         </div>
     )
 }

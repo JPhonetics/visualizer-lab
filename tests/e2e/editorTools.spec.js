@@ -127,6 +127,17 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await html.fill("<p>Hello</p>")
     await expect(counts).toContainText("1 line")
     await expect(counts).toContainText("12 characters")
+    const savedCount = page.locator(".saved-project-count")
+    await expect(counts).toHaveCSS("font-size", await savedCount.evaluate(element => getComputedStyle(element).fontSize))
+    await expect(counts).toHaveCSS("border-top-width", "1px")
+    const editorBounds = await page.locator(".code-editor").boundingBox()
+    const footerBounds = await counts.boundingBox()
+    expect(footerBounds.y).toBeGreaterThanOrEqual(editorBounds.y + editorBounds.height - 1)
+    const countsBounds = await counts.locator("span").evaluateAll(items => ({
+        left: items[0].getBoundingClientRect().left,
+        right: items[1].getBoundingClientRect().right,
+    }))
+    expect(Math.abs((countsBounds.left + countsBounds.right) / 2 - (editorBounds.x + editorBounds.width / 2))).toBeLessThan(1)
     await html.click()
     await expect(page.locator(".cm-editor")).toHaveCSS("outline-style", "none")
     await commands.getByRole("button", { name: "Indent", exact: true }).click()
