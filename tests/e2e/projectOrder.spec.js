@@ -130,6 +130,8 @@ test("bulk deletion needs confirmation and preserves an open draft", async ({ pa
     await editor.fill("<p>Keep this draft</p>")
     const activeRow = page.getByRole("list", { name: "Saved projects list" }).locator("[aria-current]")
     const rowSize = await activeRow.boundingBox()
+    const openIcon = await activeRow.getByRole("button", { name: "Open Example 3", exact: true }).boundingBox()
+    expect(Math.abs(openIcon.y + openIcon.height / 2 - rowSize.y - rowSize.height / 2)).toBeLessThan(1)
     await page.getByRole("button", { name: "Select projects to delete" }).click()
     const deleteSelected = page.getByRole("button", { name: "Delete selected projects", exact: true })
     await expect(deleteSelected).toBeDisabled()

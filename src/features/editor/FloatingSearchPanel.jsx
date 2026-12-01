@@ -97,7 +97,7 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
                     {kind === "search" ? "Find & Replace" : label}
                 </button>
                 {kind === "line" && <div className="floating-editor-search-fields" ref={panelContainerRef} />}
-                <Button className="icon-button" aria-label={`Close ${label}`} title={`Close ${label}`} onClick={close}>×</Button>
+                <Button className="icon-button" aria-label={`Close ${label}`} onClick={close}>×</Button>
             </header>
             {kind === "search" && <div className="floating-editor-search-fields" ref={panelContainerRef} />}
         </section>,

@@ -2177,12 +2177,23 @@
 }
 
 .saved-projects .project-actions,
+.project-bulk-check {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    justify-self: end;
+}
+
 .current-project-row .project-actions {
     grid-column: 2;
     grid-row: 1;
 }
 
-.saved-projects .project-edit-time,
+.saved-projects .project-edit-time {
+    grid-column: 1;
+    grid-row: 2;
+}
+
 .current-project-row .project-edit-time {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -2261,9 +2272,6 @@
 }
 
 .project-bulk-check {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
     display: grid;
     width: calc(2 * var(--workspace-icon-button-size) + var(--workspace-control-gap));
     height: var(--workspace-icon-button-size);
