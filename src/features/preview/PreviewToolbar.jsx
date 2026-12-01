@@ -109,7 +109,7 @@ function PreviewToolbar({
                             ? "active"
                             : ""
                     }`}
-                    title={isCssEnabled ? "Turn editor CSS off" : "Turn editor CSS on"}
+                    title={isCssEnabled ? "Turn CSS off" : "Turn CSS on"}
                     aria-pressed={isCssEnabled}
                     onClick={onCssToggle}
                 >
