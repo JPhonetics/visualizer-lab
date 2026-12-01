@@ -90,6 +90,19 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     expect(errors).toEqual([])
 })
 
+test("Preview enters and exits fullscreen without changing the workspace layout", async ({ page }) => {
+    await page.goto("/frontend")
+    const preview = page.locator(".preview-panel")
+    const original = await preview.boundingBox()
+    await preview.getByRole("button", { name: "Fullscreen", exact: true }).click()
+    await expect(preview.locator("iframe")).toBeVisible()
+    await expect(page.locator(".preview-panel:fullscreen")).toBeVisible()
+    await preview.getByRole("button", { name: "Exit fullscreen", exact: true }).click()
+    await expect(page.locator(".preview-panel:fullscreen")).toHaveCount(0)
+    await expect(preview.getByRole("button", { name: "Fullscreen", exact: true })).toBeVisible()
+    expect(await preview.boundingBox()).toEqual(original)
+})
+
 test("Preview transfers settings to standalone and workspace controls reset", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" })
     await page.goto("/frontend")
@@ -115,6 +128,10 @@ test("Preview transfers settings to standalone and workspace controls reset", as
     await expect(dock).not.toHaveCSS("background-color", darkBar)
     await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await expect(popup.getByRole("button", { name: "CSS", exact: true })).toHaveAttribute("aria-pressed", "false")
+    await dock.getByRole("button", { name: "Fullscreen", exact: true }).click()
+    await expect(popup.locator(".visualized-page:fullscreen")).toBeVisible()
+    await dock.getByRole("button", { name: "Exit fullscreen", exact: true }).click()
+    await expect(popup.locator(".visualized-page:fullscreen")).toHaveCount(0)
     await popup.reload()
     await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await page.reload()

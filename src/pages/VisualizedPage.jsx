@@ -9,6 +9,7 @@ import createPreviewDocument from "../features/preview/previewDocument.js"
 import PreviewToolbar from "../features/preview/PreviewToolbar.jsx"
 import PreviewViewport from "../features/preview/PreviewViewport.jsx"
 import usePreviewControls from "../features/preview/usePreviewControls.js"
+import usePreviewFullscreen from "../features/preview/usePreviewFullscreen.js"
 import usePreviewSize from "../features/preview/usePreviewSize.js"
 
 import useVisualizedSources from "../features/preview/useVisualizedSources.js"
@@ -199,15 +200,17 @@ function VisualizedPage() {
             "Visualized - Visualizer Lab"
     }, [])
 
+    const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
 
     return (
-        <main className="visualized-page">
+        <main ref={fullscreenRef} className="visualized-page">
 
             {/* ==============================
                 FULL-PAGE PREVIEW
                 ============================== */}
 
             <div className="visualized-preview-area">
+                {fullscreenError && <p className="visualized-source-note" role="alert">{fullscreenError}</p>}
                 {snapshot.status === "empty" && (
                     <p className="visualized-source-note">Open this view from the workspace to preview your code.</p>
                 )}
@@ -288,9 +291,11 @@ function VisualizedPage() {
                         <PreviewToolbar
                             currentDevice={currentDevice}
                             isCssEnabled={isCssEnabled}
+                            isFullscreen={isFullscreen}
                             isJsEnabled={isJsEnabled}
                             onCssToggle={handleCssToggle}
                             onDeviceChange={handleDeviceChange}
+                            onFullscreenToggle={onFullscreenToggle}
                             onJsToggle={handleJsToggle}
                             onReload={handlePreviewReload}
                             onZoomChange={setZoom}

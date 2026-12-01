@@ -1032,6 +1032,14 @@
     justify-self: end;
 }
 
+.preview-toolbar-panel > .panel-controls {
+    flex-wrap: wrap;
+}
+
+.preview-toolbar-panel > .panel-controls:last-child {
+    justify-content: flex-end;
+}
+
 
 /* ==============================
    PREVIEW CSS / JS TOGGLES
@@ -1985,6 +1993,10 @@
 
 .preview-panel .panel-content {
     position: relative;
+}
+
+.preview-panel:fullscreen {
+    background-color: var(--color-background);
 }
 
 .preview-source-error {

@@ -7,6 +7,7 @@ import PreviewToolbar from "../../features/preview/PreviewToolbar.jsx"
 import PreviewViewport from "../../features/preview/PreviewViewport.jsx"
 import useDebouncedSources from "../../features/preview/useDebouncedSources.js"
 import usePreviewControls from "../../features/preview/usePreviewControls.js"
+import usePreviewFullscreen from "../../features/preview/usePreviewFullscreen.js"
 import usePreviewSize from "../../features/preview/usePreviewSize.js"
 
 // ==============================
@@ -96,6 +97,7 @@ function PreviewPanel({
 
 
     const [standaloneError, setStandaloneError] = useState("")
+    const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
     const sources = useSyncExternalStore(editorSession.subscribe, editorSession.getSnapshot)
     const [debouncedSources, flushSources] = useDebouncedSources(sources)
     const documentContent = useMemo(() => createPreviewDocument(debouncedSources, {
@@ -207,15 +209,18 @@ function PreviewPanel({
         <PreviewToolbar
             currentDevice={currentDevice}
             isCssEnabled={isCssEnabled}
+            isFullscreen={isFullscreen}
             isJsEnabled={isJsEnabled}
             onCollapse={onCollapse}
             onCssToggle={handleCssToggle}
             onDeviceChange={handleDeviceChange}
+            onFullscreenToggle={onFullscreenToggle}
             onJsToggle={handleJsToggle}
             onOpenNewTab={handleOpenNewTab}
             onReload={handleReload}
             onZoomChange={setZoom}
             previewSize={previewSize}
+            showCollapse={!isFullscreen}
             zoom={zoom}
         />
     )
@@ -223,6 +228,7 @@ function PreviewPanel({
 
     return (
         <Panel
+            ref={fullscreenRef}
             header={previewHeader}
             className="preview-panel"
         >
@@ -240,7 +246,7 @@ function PreviewPanel({
                 }
                 zoom={zoom}
             />
-            {standaloneError && <p className="preview-source-error" role="alert">{standaloneError}</p>}
+            {(fullscreenError || standaloneError) && <p className="preview-source-error" role="alert">{fullscreenError || standaloneError}</p>}
         </Panel>
     )
 }

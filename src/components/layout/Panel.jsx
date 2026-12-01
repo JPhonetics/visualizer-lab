@@ -41,9 +41,9 @@
 // See:
 // src/styles/app-shell.css
 
-function Panel({ header, children, className = ""}) {
+function Panel({ header, children, className = "", ref }) {
     return (
-        <section className={`panel ${className}`}>
+        <section ref={ref} className={`panel ${className}`}>
             <header className="panel-header">
                 {header}
             </header>

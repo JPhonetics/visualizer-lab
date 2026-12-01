@@ -65,10 +65,12 @@ import ZoomControl from "./ZoomControl.jsx"
 function PreviewToolbar({
     currentDevice,
     isCssEnabled,
+    isFullscreen,
     isJsEnabled,
     onCollapse,
     onCssToggle,
     onDeviceChange,
+    onFullscreenToggle,
     onJsToggle,
     onOpenNewTab,
     onReload,
@@ -194,6 +196,19 @@ function PreviewToolbar({
                     zoom={zoom}
                     onZoomChange={onZoomChange}
                 />
+
+                {onFullscreenToggle && (
+                    <Button
+                        className="icon-button"
+                        title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        onClick={onFullscreenToggle}
+                    >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d={isFullscreen ? "M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4" : "M6 2H2v4m8-4h4v4M6 14H2v-4m8 4h4v-4"} />
+                        </svg>
+                    </Button>
+                )}
 
                 {showOpenNewTab && (
                     <Button
