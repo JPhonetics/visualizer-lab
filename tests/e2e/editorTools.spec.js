@@ -242,6 +242,12 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     await lineTrigger.click()
     await expectAnchored(lineTrigger, line)
     const lineClose = line.getByRole("button", { name: "Close Go to line", exact: true })
+    async function closeInsets(popup, button) {
+        const panel = await popup.boundingBox()
+        const bounds = await button.boundingBox()
+        return { top: bounds.y - panel.y, right: panel.x + panel.width - bounds.x - bounds.width }
+    }
+    const lineCloseInsets = await closeInsets(line, lineClose)
     await expect(lineClose.locator("svg")).toHaveCSS("width", "16px")
     await expect(lineClose.locator("svg")).toHaveCSS("height", "16px")
     const lineInput = line.getByRole("textbox", { name: "Go to line:" })
@@ -266,6 +272,9 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     await expect(line).toHaveCount(0)
     await expectAnchored(searchTrigger, search)
     const searchClose = search.getByRole("button", { name: "Close Find and Replace", exact: true })
+    const searchCloseInsets = await closeInsets(search, searchClose)
+    expect(Math.abs(searchCloseInsets.top - lineCloseInsets.top)).toBeLessThan(1)
+    expect(searchCloseInsets.right).toBe(lineCloseInsets.right)
     const closeBounds = await searchClose.boundingBox()
     for (const name of ["Previous match", "Next match"]) {
         const button = search.getByRole("button", { name, exact: true })
