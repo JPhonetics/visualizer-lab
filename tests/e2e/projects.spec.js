@@ -150,6 +150,11 @@ test("Save works for unlinked work and Save As creates a named independent copy"
     const draft = page.getByRole("region", { name: "Current Work", exact: true })
     const draftTime = draft.locator("time")
     await expect(draft.getByText("Saved", { exact: true })).toBeVisible()
+    const row = await draft.locator(".current-project-row").boundingBox()
+    for (const name of ["Save", "Save As"]) {
+        const button = await draft.getByRole("button", { name, exact: true }).boundingBox()
+        expect(Math.abs(button.y + button.height / 2 - row.y - row.height / 2)).toBeLessThan(1)
+    }
     const savedTime = await page.locator(".saved-projects time").getAttribute("datetime")
     await htmlEditor(page).fill("updated with Save")
     await expect(draft.getByText("Auto-saved", { exact: true })).toBeVisible()
