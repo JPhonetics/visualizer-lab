@@ -12,10 +12,14 @@ import "./editor.css"
 function CodeEditor({ language, session, fontSize = 15, viewRef, onGutterWidthChange }) {
     const containerRef = useRef(null)
     const searchContainerRef = useRef(null)
+    const lineContainerRef = useRef(null)
 
     useEffect(() => {
         const state = session.getState(language).update({
-            effects: searchPanelLayout.reconfigure(panels({ topContainer: searchContainerRef.current })),
+            effects: searchPanelLayout.reconfigure(panels({
+                topContainer: searchContainerRef.current,
+                bottomContainer: lineContainerRef.current,
+            })),
         }).state
         const view = new EditorView({
             parent: containerRef.current,
@@ -48,7 +52,8 @@ function CodeEditor({ language, session, fontSize = 15, viewRef, onGutterWidthCh
     return (
         <div className="code-editor" style={{ "--editor-font-size": `${fontSize}px` }}>
             <div className="code-editor-mount" ref={containerRef} />
-            <FloatingSearchPanel editorRef={containerRef} searchContainerRef={searchContainerRef} viewRef={viewRef} />
+            <FloatingSearchPanel editorRef={containerRef} panelContainerRef={searchContainerRef} viewRef={viewRef} kind="search" />
+            <FloatingSearchPanel editorRef={containerRef} panelContainerRef={lineContainerRef} viewRef={viewRef} kind="line" />
         </div>
     )
 }

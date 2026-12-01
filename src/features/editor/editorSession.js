@@ -8,6 +8,8 @@ import { Compartment, EditorState } from "@codemirror/state"
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
 
+import createSearchPanel from "./createSearchPanel.js"
+
 const LANGUAGES = { html, css, javascript }
 const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
 export const searchPanelLayout = new Compartment()
@@ -31,7 +33,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
             extensions: [
                 support(),
                 history(),
-                search({ top: true }),
+                search({ createPanel: createSearchPanel }),
                 searchPanelLayout.of([]),
                 lineNumbers(),
                 highlightActiveLine(),

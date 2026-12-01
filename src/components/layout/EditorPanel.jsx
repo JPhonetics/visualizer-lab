@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react"
+import { useId, useRef, useState, useSyncExternalStore } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
 import EditorCommandBar from "../../features/editor/EditorCommandBar.jsx"
@@ -63,6 +63,15 @@ import Panel from "./Panel.jsx"
 
 const LANGUAGES = ["html", "css", "javascript"]
 
+function EditorDocumentStats({ session, language }) {
+    const document = useSyncExternalStore(session.subscribe, () => session.getState(language).doc)
+    return (
+        <footer className="editor-document-stats" aria-label="Active document counts">
+            <span>{document.lines.toLocaleString()} {document.lines === 1 ? "line" : "lines"}</span>
+            <span>{document.length.toLocaleString()} {document.length === 1 ? "character" : "characters"}</span>
+        </footer>
+    )
+}
 
 function EditorPanel({
     onCollapse,
@@ -216,6 +225,7 @@ function EditorPanel({
                     )}
                 </div>
             ))}
+            <EditorDocumentStats session={session} language={activeLanguage} />
         </Panel>
     )
 }

@@ -13,10 +13,11 @@ const keyMoves = {
 }
 
 // CodeMirror owns the search fields. This frame owns only position and dismissal.
-export default function FloatingSearchPanel({ editorRef, searchContainerRef, viewRef }) {
+export default function FloatingSearchPanel({ editorRef, panelContainerRef, viewRef, kind }) {
     const panelRef = useRef(null)
     const drag = useRef(null)
     const position = useRef(null)
+    const label = kind === "search" ? "Find and Replace" : "Go to line"
 
     useEffect(() => {
         const panel = panelRef.current
@@ -47,20 +48,21 @@ export default function FloatingSearchPanel({ editorRef, searchContainerRef, vie
     function close() {
         const view = viewRef.current
         if (!view) return
-        closeSearchPanel(view)
+        if (kind === "search") closeSearchPanel(view)
+        else panelContainerRef.current.querySelector(".cm-dialog-close")?.click()
         view.focus()
     }
 
     // Escape workspace clipping so the panel can cross into Preview or the sidebar.
     return createPortal(
-        <section ref={panelRef} className="floating-editor-search" aria-label="Find and Replace" onKeyDown={event => {
+        <section ref={panelRef} className="floating-editor-search" data-kind={kind} aria-label={label} onKeyDown={event => {
             if (event.key === "Escape" && !event.defaultPrevented) {
                 event.preventDefault()
                 close()
             }
         }}>
             <header className="floating-editor-search-header">
-                <button type="button" className="floating-editor-search-grip" aria-label="Move Find and Replace with the arrow keys" title="Drag to move Find and Replace" onPointerDown={event => {
+                <button type="button" className="floating-editor-search-grip" aria-label={`Move ${label} with the arrow keys`} title={`Drag to move ${label}`} onPointerDown={event => {
                     if (event.button !== 0) return
                     const panel = panelRef.current
                     drag.current = { id: event.pointerId, x: event.clientX - panel.offsetLeft, y: event.clientY - panel.offsetTop }
@@ -77,11 +79,11 @@ export default function FloatingSearchPanel({ editorRef, searchContainerRef, vie
                     const [x, y] = movement
                     movePanel(panel, panel.offsetLeft + x * 12, panel.offsetTop + y * 12)
                 }}>
-                    Find &amp; Replace
+                    {kind === "search" ? "Find & Replace" : label}
                 </button>
-                <Button className="icon-button" aria-label="Close Find and Replace" title="Close Find and Replace" onClick={close}>×</Button>
+                <Button className="icon-button" aria-label={`Close ${label}`} title={`Close ${label}`} onClick={close}>×</Button>
             </header>
-            <div className="floating-editor-search-fields" ref={searchContainerRef} />
+            <div className="floating-editor-search-fields" ref={panelContainerRef} />
         </section>,
         document.body,
     )

@@ -380,7 +380,12 @@ function TopBar() {
 
                 <ThemeControl />
 
-                <Button aria-haspopup="dialog" onClick={() => aboutDialog.current.showModal()}>About</Button>
+                <Button className="icon-button" aria-label="About" title="About Visualizer Lab" aria-haspopup="dialog" onClick={() => aboutDialog.current.showModal()}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 11v5m0-8v.01" />
+                    </svg>
+                </Button>
                 <dialog className="workspace-info-dialog" ref={aboutDialog} aria-labelledby="workspace-about-title">
                     <div className="workspace-info-dialog-heading">
                         <h2 id="workspace-about-title">About Visualizer Lab</h2>

@@ -21,6 +21,20 @@
     background-color: var(--color-surface);
 }
 
+.editor-document-stats {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 12px;
+    padding: 4px var(--workspace-header-inset, 10px);
+    border-top: 1px solid var(--color-border-soft);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
 .editor-language-panel {
     position: relative;
     flex: 1;
@@ -91,22 +105,6 @@
     min-width: calc(4ch + 8px);
 }
 
-.code-editor .cm-panels:has(.cm-goto-line) {
-    background: var(--color-surface);
-    color: var(--color-text);
-    border-color: var(--color-border-soft);
-}
-
-.code-editor .cm-goto-line :is(.cm-textfield, .cm-button) {
-    background: var(--color-background);
-    border-color: var(--color-border);
-    color: var(--color-text);
-}
-
-.code-editor .cm-goto-line .cm-textfield {
-    width: 6ch;
-}
-
 .floating-editor-search {
     position: fixed;
     z-index: 40;
@@ -126,8 +124,12 @@
     font-size: 13px;
 }
 
-.floating-editor-search:has(.cm-search) {
+.floating-editor-search:has(.cm-search, .cm-goto-line) {
     display: flex;
+}
+
+.floating-editor-search[data-kind="line"] {
+    width: min(280px, calc(100vw - 12px));
 }
 
 .floating-editor-search-header {
@@ -170,73 +172,94 @@
     overflow: auto;
 }
 
-.floating-editor-search-fields .cm-panels.cm-panels-top {
+.floating-editor-search-fields .cm-panels {
     border: 0;
     background: transparent;
     color: inherit;
 }
 
-.floating-editor-search-fields .cm-panel.cm-search {
+.floating-editor-search-fields .cm-panel.project-search-panel {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px 5px;
+    gap: 8px;
     padding: 10px;
 }
 
-.floating-editor-search-fields .cm-search :is(br, button[name="close"]) {
-    display: none;
-}
-
-.floating-editor-search-fields .cm-panel.cm-search :is(.cm-textfield, .cm-button, label) {
+.floating-editor-search-fields .cm-panel.project-search-panel :is(input, button, label) {
     margin: 0;
 }
 
-.floating-editor-search-fields .cm-search :is(.cm-textfield, .cm-button) {
+.floating-editor-search-fields :is(.project-search-panel input[type="text"], .project-search-panel button, .cm-goto-line .cm-textfield, .cm-goto-line .cm-button) {
     box-sizing: border-box;
-    max-width: 100%;
-    background: var(--color-background);
-    border-color: var(--color-border);
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background: var(--color-input);
     color: var(--color-text);
 }
 
-.floating-editor-search-fields .cm-search .cm-textfield {
-    grid-column: 1 / -1;
-    min-width: 0;
+.floating-editor-search-fields button:enabled {
+    cursor: pointer;
+}
+
+.project-search-panel input[type="text"] {
     width: 100%;
-    padding: 6px 8px;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
+    min-width: 0;
 }
 
-.floating-editor-search-fields .cm-search [name="search"] {
-    grid-row: 1;
+.floating-editor-search-fields button:disabled {
+    opacity: 0.55;
 }
 
-.floating-editor-search-fields .cm-search [name="replace"].cm-textfield {
-    grid-row: 2;
+.floating-editor-search-fields :is(button, input, summary):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
 }
 
-.floating-editor-search-fields .cm-search :is([name="next"], [name="prev"], [name="select"]) {
-    grid-column: span 2;
-    grid-row: 3;
+.project-search-navigation,
+.project-search-options,
+.project-search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
 }
 
-.floating-editor-search-fields .cm-panel.cm-search label {
-    grid-column: span 2;
-    grid-row: 4;
-    white-space: normal;
+.project-search-navigation [role="status"] {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
-.floating-editor-search-fields .cm-search::before {
-    grid-column: 1 / -1;
-    grid-row: 5;
+.project-search-panel details,
+.project-search-actions {
     border-top: 1px solid var(--color-border-soft);
-    content: "";
+    padding-top: 8px;
 }
 
-.floating-editor-search-fields .cm-search :is([name="replace"], [name="replaceAll"]).cm-button {
-    grid-column: span 3;
-    grid-row: 6;
+.project-search-panel summary {
+    cursor: pointer;
+    color: var(--color-text-muted);
+}
+
+.project-search-options {
+    margin-top: 8px;
+}
+
+.project-search-actions button {
+    flex: 1 0 auto;
+}
+
+.floating-editor-search-fields .cm-goto-line {
+    padding: 10px;
+}
+
+.floating-editor-search-fields .cm-goto-line .cm-textfield {
+    width: 7ch;
+}
+
+.floating-editor-search-fields .cm-goto-line .cm-dialog-close {
+    display: none;
 }
 
 /* Selection is painted below text: opaque active-line paint would hide it. */
