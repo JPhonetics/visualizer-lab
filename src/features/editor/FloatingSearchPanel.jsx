@@ -1,5 +1,6 @@
 import { closeSearchPanel } from "@codemirror/search"
 import { useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
 
@@ -12,7 +13,7 @@ const keyMoves = {
 }
 
 // CodeMirror owns the search fields. This frame owns only position and dismissal.
-export default function FloatingSearchPanel({ searchContainerRef, viewRef }) {
+export default function FloatingSearchPanel({ editorRef, searchContainerRef, viewRef }) {
     const panelRef = useRef(null)
     const drag = useRef(null)
     const position = useRef(null)
@@ -20,17 +21,23 @@ export default function FloatingSearchPanel({ searchContainerRef, viewRef }) {
     useEffect(() => {
         const panel = panelRef.current
         const observer = new ResizeObserver(() => {
-            if (position.current && panel.offsetWidth) movePanel(panel, ...position.current)
+            if (!panel.offsetWidth) return
+            if (position.current) {
+                movePanel(panel, ...position.current)
+            } else {
+                const editor = editorRef.current.getBoundingClientRect()
+                movePanel(panel, editor.right - panel.offsetWidth - margin, editor.top + margin)
+            }
         })
-        observer.observe(panel.parentElement)
+        observer.observe(document.documentElement)
         observer.observe(panel)
         return () => observer.disconnect()
-    }, [])
+    }, [editorRef])
 
     function movePanel(panel, x, y) {
-        const editor = panel.parentElement
-        const left = Math.max(margin, Math.min(x, editor.clientWidth - panel.offsetWidth - margin))
-        const top = Math.max(margin, Math.min(y, editor.clientHeight - panel.offsetHeight - margin))
+        const viewport = document.documentElement
+        const left = Math.max(margin, Math.min(x, viewport.clientWidth - panel.offsetWidth - margin))
+        const top = Math.max(margin, Math.min(y, viewport.clientHeight - panel.offsetHeight - margin))
         position.current = [left, top]
         panel.style.left = `${left}px`
         panel.style.top = `${top}px`
@@ -44,7 +51,8 @@ export default function FloatingSearchPanel({ searchContainerRef, viewRef }) {
         view.focus()
     }
 
-    return (
+    // Escape workspace clipping so the panel can cross into Preview or the sidebar.
+    return createPortal(
         <section ref={panelRef} className="floating-editor-search" aria-label="Find and Replace" onKeyDown={event => {
             if (event.key === "Escape" && !event.defaultPrevented) {
                 event.preventDefault()
@@ -74,6 +82,7 @@ export default function FloatingSearchPanel({ searchContainerRef, viewRef }) {
                 <Button className="icon-button" aria-label="Close Find and Replace" title="Close Find and Replace" onClick={close}>×</Button>
             </header>
             <div className="floating-editor-search-fields" ref={searchContainerRef} />
-        </section>
+        </section>,
+        document.body,
     )
 }

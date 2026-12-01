@@ -48,7 +48,7 @@ function CodeEditor({ language, session, fontSize = 15, viewRef, onGutterWidthCh
     return (
         <div className="code-editor" style={{ "--editor-font-size": `${fontSize}px` }}>
             <div className="code-editor-mount" ref={containerRef} />
-            <FloatingSearchPanel searchContainerRef={searchContainerRef} viewRef={viewRef} />
+            <FloatingSearchPanel editorRef={containerRef} searchContainerRef={searchContainerRef} viewRef={viewRef} />
         </div>
     )
 }

@@ -85,15 +85,15 @@
 }
 
 .floating-editor-search {
-    position: absolute;
-    z-index: 2;
+    position: fixed;
+    z-index: 40;
     top: 6px;
     right: 6px;
     box-sizing: border-box;
     display: none;
     flex-direction: column;
-    width: min(360px, calc(100% - 12px));
-    max-height: calc(100% - 12px);
+    width: min(360px, calc(100vw - 12px));
+    max-height: calc(100dvh - 12px);
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: 8px;
@@ -113,6 +113,12 @@
     align-items: center;
     padding-inline-end: 4px;
     border-bottom: 1px solid var(--color-border-soft);
+}
+
+.floating-editor-search-header .button.icon-button {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
 }
 
 .floating-editor-search-grip {
@@ -162,8 +168,7 @@
     margin: 0;
 }
 
-.code-editor .cm-search .cm-textfield,
-.code-editor .cm-search .cm-button {
+.floating-editor-search-fields .cm-search :is(.cm-textfield, .cm-button) {
     box-sizing: border-box;
     max-width: 100%;
     background: var(--color-background);
