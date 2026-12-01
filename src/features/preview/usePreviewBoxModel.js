@@ -85,11 +85,20 @@ export default function usePreviewBoxModel(html) {
         } else setMeasurements(null)
     }
 
-    function toggle() {
+    function clearSelection() {
         selectedPath.current = null
         setMeasurements(null)
         setAdjustmentDraft(null)
         setChosenSelector("")
+    }
+
+    function resetSelection() {
+        clearSelection()
+        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-clear" }, "*")
+    }
+
+    function toggle() {
+        clearSelection()
         setEnabled(previous => !previous)
     }
 
@@ -132,5 +141,5 @@ export default function usePreviewBoxModel(html) {
         frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: "" }, "*")
     }
 
-    return { enabled, frameRef, measurements, restoreSelection, toggle, adjustmentDraft, adjust, applyAdjustments, resetAdjustments, idSelector, choices, target, setChosenSelector }
+    return { enabled, frameRef, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, applyAdjustments, resetAdjustments, idSelector, choices, target, setChosenSelector }
 }

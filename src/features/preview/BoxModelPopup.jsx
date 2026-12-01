@@ -21,7 +21,7 @@ function anchorPopup(popup, trigger) {
     placePopup(popup, button.left + (button.width - popup.offsetWidth) / 2, button.bottom + getPopupGap())
 }
 
-export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, target, idSelector, selectorChoices, onSelectorChange, onAdjust, onApply, onReset }) {
+export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, target, idSelector, selectorChoices, onSelectorChange, onAdjust, onApply, onReset, onResetSelection }) {
     const titleId = useId()
     const controlsId = useId()
     const [activeLayer, setActiveLayer] = useState(null)
@@ -54,7 +54,9 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
         triggerRef.current?.focus()
     }
 
-    function resetPosition() {
+    function resetPopup() {
+        onResetSelection()
+        setActiveLayer(null)
         moved.current = false
         anchorPopup(popupRef.current, triggerRef.current)
     }
@@ -84,7 +86,7 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                     }}><span id={titleId}>Box Model</span></button>
                 </h2>
                 <div className="box-model-header-actions">
-                    <Button className="icon-button" aria-label="Reset Box Model position" title="Reset position" onClick={resetPosition}>
+                    <Button className="icon-button" aria-label="Reset Box Model" title="Clear selection and reset position" onClick={resetPopup}>
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M3 5a5 5 0 1 1-.4 5.2M2.5 2.5v3h3" />
                         </svg>

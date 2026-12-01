@@ -133,6 +133,11 @@ function runBoxModelInspector() {
     }, true)
     window.addEventListener("message", event => {
         if (event.source !== window.parent) return
+        if (event.data?.type === "visualizer-box-model-clear") {
+            draftStyle.remove()
+            select(null)
+            return
+        }
         if (event.data?.type === "visualizer-box-model-draft") {
             if (!selected?.isConnected || typeof event.data.rule !== "string") return
             draftStyle.textContent = event.data.rule

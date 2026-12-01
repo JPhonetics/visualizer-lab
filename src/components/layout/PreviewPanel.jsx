@@ -274,6 +274,7 @@ function PreviewPanel({
                     if (boxModel.applyAdjustments(editorSession)) flushSources(editorSession.getSnapshot())
                 }}
                 onReset={boxModel.resetAdjustments}
+                onResetSelection={boxModel.resetSelection}
             />}
             {(fullscreenError || standaloneError) && <p className="preview-source-error" role="alert">{fullscreenError || standaloneError}</p>}
         </Panel>
