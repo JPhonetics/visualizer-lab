@@ -98,7 +98,7 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                                     <Button className="project-icon-button" title="More project actions" aria-label={`More actions for ${project.name}`} popoverTarget={actionsId} onClick={positionActions}><ProjectIcon type="more" /></Button>
                                     <div id={actionsId} popover="auto" className="saved-project-extra-actions" aria-label={`Actions for ${project.name}`} role="group">
                                         <Button className="project-icon-button" aria-label={`Export JSON for ${project.name}`} title="Export this project (.json)" onClick={event => { closeActions(event); onExport(project) }}><ProjectIcon type="export" /></Button>
-                                        <Button className="project-icon-button" aria-label={`Delete ${project.name}`} title="Delete this saved project" onClick={event => { closeActions(event); onDelete(project) }}><ProjectIcon type="delete" /></Button>
+                                        <Button className="project-icon-button project-delete-button" aria-label={`Delete ${project.name}`} title="Delete this saved project" onClick={event => { closeActions(event); onDelete(project) }}><ProjectIcon type="delete" /></Button>
                                     </div>
                                 </>}
                             </div>

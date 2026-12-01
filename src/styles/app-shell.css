@@ -2163,11 +2163,11 @@
 }
 
 
-.project-cancel-button.button {
+:is(.project-cancel-button, .project-delete-button).button {
     color: #b42318;
 }
 
-:root[data-theme="dark"] .project-cancel-button.button {
+:root[data-theme="dark"] :is(.project-cancel-button, .project-delete-button).button {
     color: #ff8c85;
 }
 
