@@ -135,9 +135,24 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await line.press("Enter")
     await expect(gutter.locator(".cm-activeLineGutter")).toHaveText("500")
 
-    await js.fill("// Line\n".repeat(9999) + "// Target")
-    await expect.poll(async () => (await gutter.boundingBox()).width).toBeGreaterThan(initialGutterWidth)
     await expect.poll(gapAtDivider).toBeLessThan(1)
+})
+
+test("the gutter grows when a document reaches five-digit line numbers", async ({ page }) => {
+    await page.addInitScript(() => {
+        if (window !== window.top) return
+        localStorage.setItem("visualizerLab.projects.v1", JSON.stringify({
+            version: 1,
+            draft: { name: "Long document", sources: { html: "", css: "", javascript: "\n".repeat(9999) } },
+            saved: [],
+        }))
+    })
+    await page.goto("/frontend")
+    const gutter = page.locator(".cm-gutters")
+    await expect(gutter).toBeVisible()
+    const fourDigitWidth = (await gutter.boundingBox()).width
+    await page.getByRole("tab", { name: "JavaScript", exact: true }).click()
+    await expect.poll(async () => (await gutter.boundingBox()).width).toBeGreaterThan(fourDigitWidth)
 })
 
 test("find and replace edits only the active language and supports undo", async ({ page }) => {

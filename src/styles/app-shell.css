@@ -837,6 +837,10 @@
    EDITOR HEADER
    ============================== */
 
+.editor-panel {
+    container-type: inline-size;
+}
+
 .editor-panel .panel-header {
     padding-bottom: 0;
     padding-inline-start: 0;
@@ -859,6 +863,23 @@
 
 .editor-header-actions {
     align-self: center;
+    flex-shrink: 0;
+}
+
+@container (max-width: 330px) {
+    .editor-header-layout {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .editor-header-actions {
+        margin-inline-start: auto;
+    }
+
+    .editor-tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
 }
 
 
