@@ -1,38 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 
-const sides = ["top", "right", "bottom", "left"]
+import { adjustmentChange, adjustmentRule, sides } from "./boxModelCss.js"
 export const boxModelAxes = { margin: sides, border: sides, padding: sides, content: ["width", "height"] }
-const properties = [...sides.map(side => "margin-" + side), ...sides.map(side => "padding-" + side), ...sides.flatMap(side => ["border-" + side + "-width", "border-" + side + "-style"]), "width", "height"]
 export const positionSelectorChoice = "@position"
 
 function positionalSelector(path) {
     return "body" + path.map(index => ` > :nth-child(${index + 1})`).join("")
-}
-
-function adjustmentRule(target, draft) {
-    const declarations = properties.filter(property => draft[property] !== undefined)
-        .map(property => `    ${property}: ${draft[property]} !important;`)
-    return `${target} {\n${declarations.join("\n")}\n}`
-}
-
-function adjustmentChange(source, selector, draft) {
-    const marker = "/* Box Model */\n"
-    const prefix = marker + selector + " {\n"
-    const from = source.lastIndexOf(prefix)
-    const end = from < 0 ? -1 : source.indexOf("\n}", from + prefix.length)
-    if (end >= 0) {
-        const existing = Object.create(null)
-        const generated = source.slice(from + prefix.length, end).split("\n").every(line => {
-            const match = /^ {4}([a-z-]+): (solid|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?px) !important;$/.exec(line)
-            if (!match || !properties.includes(match[1])) return false
-            existing[match[1]] = match[2]
-            return true
-        })
-        if (generated) {
-            return { from, to: end + 2, insert: marker + adjustmentRule(selector, { ...existing, ...draft }) }
-        }
-    }
-    return { from: source.length, insert: (source.length ? "\n\n" : "") + marker + adjustmentRule(selector, draft) + "\n" }
 }
 
 function readSelectorOptions(value) {
@@ -143,7 +116,7 @@ export default function usePreviewBoxModel(html) {
             next[`border-${axis}-style`] = "solid"
         }
         setAdjustmentDraft(next)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(idSelector || positionalSelector(path), next) }, "*")
+        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(idSelector || positionalSelector(path), next, true) }, "*")
     }
 
     function applyAdjustments(session) {
