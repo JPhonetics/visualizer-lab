@@ -86,7 +86,7 @@ test("Preview transfers settings to standalone and workspace controls reset", as
     await expect(page.locator(".preview-viewport")).toHaveCSS("max-width", "768px")
     await page.getByRole("button", { name: "CSS", exact: true }).click()
     const popupPromise = page.waitForEvent("popup")
-    await page.getByRole("button", { name: "Open New Tab" }).click()
+    await page.getByRole("button", { name: "Open in new tab" }).click()
     const popup = await popupPromise
     await popup.waitForLoadState()
     await expect(popup).toHaveTitle("Visualized - Visualizer Lab")

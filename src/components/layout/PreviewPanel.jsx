@@ -166,7 +166,7 @@ function PreviewPanel({
 
 
     // ==============================
-    // OPEN NEW TAB
+    // OPEN IN NEW TAB
     // ==============================
 
     function handleOpenNewTab() {

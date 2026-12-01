@@ -22,7 +22,7 @@ import "../styles/visualized-page.css"
 /*
     Summary:
     VisualizedPage is the standalone rendered view opened from
-    Preview's Open New Tab control.
+    Preview's Open in new tab control.
 
     The rendered Preview occupies the entire browser viewport.
 

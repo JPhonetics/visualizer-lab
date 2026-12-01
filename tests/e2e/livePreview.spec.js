@@ -40,7 +40,7 @@ test("standalone receives a fixed in-memory snapshot independent of persisted Cu
     const html = page.getByRole("textbox", { name: "HTML code editor" })
     await html.fill("<h1>Initial snapshot</h1>")
     const opened = page.waitForEvent("popup")
-    await page.getByRole("button", { name: "Open New Tab" }).click()
+    await page.getByRole("button", { name: "Open in new tab" }).click()
     const popup = await opened
     const frame = popup.frameLocator(".preview-frame")
     await expect(frame.getByRole("heading")).toHaveText("Initial snapshot")
@@ -70,7 +70,7 @@ test("saved copies and standalone Preview work when randomUUID is restricted on 
     await page.getByRole("button", { name: "Save", exact: true }).click()
     await expect(page.getByRole("button", { name: "Open Untitled", exact: true })).toBeVisible()
     const opened = page.waitForEvent("popup")
-    await page.getByRole("button", { name: "Open New Tab" }).click()
+    await page.getByRole("button", { name: "Open in new tab" }).click()
     const popup = await opened
     await expect(popup.frameLocator(".preview-frame").getByRole("heading")).toHaveText("LAN review")
 })

@@ -198,8 +198,8 @@ function PreviewToolbar({
                 {showOpenNewTab && (
                     <Button
                         className="icon-button"
-                        title="Open New Tab"
-                        aria-label="Open New Tab"
+                        title="Open in new tab"
+                        aria-label="Open in new tab"
                         onClick={onOpenNewTab}
                     >
                         ↗

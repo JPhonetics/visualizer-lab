@@ -23,7 +23,7 @@ test("standalone links preserve domain-root paths, settings and query/hash on di
     await page.goto("frontend/")
     await page.getByRole("button", { name: /Desktop\. Change device/ }).click()
     const popupPromise = page.waitForEvent("popup")
-    await page.getByRole("button", { name: "Open New Tab" }).click()
+    await page.getByRole("button", { name: "Open in new tab" }).click()
     const popup = await popupPromise
     await popup.waitForLoadState()
     expect(new URL(popup.url()).pathname).toMatch(new RegExp(`^${pagesBasePath}frontend/visualized/?$`))
