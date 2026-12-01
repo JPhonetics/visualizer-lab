@@ -27,13 +27,18 @@
     gap: var(--workspace-control-gap, 3px);
 }
 
+.editor-count-footer {
+    flex-shrink: 0;
+    padding-inline: var(--workspace-header-inset);
+    padding-block-end: var(--workspace-section-inset);
+    background-color: var(--color-surface);
+}
+
 .editor-document-stats {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 2px 8px;
-    margin-inline: var(--workspace-header-inset, 10px);
-    margin-block-end: var(--workspace-section-inset);
     font-variant-numeric: tabular-nums;
 }
 

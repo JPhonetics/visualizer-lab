@@ -68,9 +68,11 @@ const LANGUAGES = ["html", "css", "javascript"]
 function EditorDocumentStats({ session, language }) {
     const document = useSyncExternalStore(session.subscribe, () => session.getState(language).doc)
     return (
-        <footer className="pane-count editor-document-stats" aria-label="Active document counts">
-            <span>{document.lines.toLocaleString()} {document.lines === 1 ? "line" : "lines"}</span>
-            <span>{document.length.toLocaleString()} {document.length === 1 ? "character" : "characters"}</span>
+        <footer className="editor-count-footer" aria-label="Active document counts">
+            <div className="pane-count editor-document-stats">
+                <span>{document.lines.toLocaleString()} {document.lines === 1 ? "line" : "lines"}</span>
+                <span>{document.length.toLocaleString()} {document.length === 1 ? "character" : "characters"}</span>
+            </div>
         </footer>
     )
 }
