@@ -49,6 +49,20 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
 
     await css.fill("#sample { padding: 9px 12px; }")
     await expect(measurements.locator('[data-layer="padding"]')).toHaveText("9 px · 12 px · 9 px · 12 px")
+    for (const [layer, control, value] of [
+        ["margin", "Increase top margin", "1 px"],
+        ["border", "Increase top border", "3 px"],
+        ["content", "Increase content width", null],
+    ]) {
+        await popup.getByRole("button", { name: layer, exact: true }).click()
+        const readout = measurements.locator(`[data-layer="${layer}"]`)
+        const before = parseFloat(await readout.textContent())
+        await popup.getByRole("button", { name: control }).click()
+        if (value) await expect(readout).toHaveText(new RegExp(`^${value}`))
+        else await expect.poll(async () => parseFloat(await readout.textContent())).toBeCloseTo(before + 1, 1)
+    }
+    await popup.getByRole("button", { name: "Reset", exact: true }).click()
+    await popup.getByRole("button", { name: "padding", exact: true }).click()
     await popup.getByRole("button", { name: "Increase top padding" }).click()
     await popup.getByRole("button", { name: "Decrease right padding" }).click()
     await expect(measurements.locator('[data-layer="padding"]')).toHaveText("10 px · 11 px · 9 px · 12 px")

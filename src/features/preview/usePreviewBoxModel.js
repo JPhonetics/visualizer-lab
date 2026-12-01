@@ -1,28 +1,31 @@
 import { useEffect, useRef, useState } from "react"
 
-export const paddingSides = ["top", "right", "bottom", "left"]
+const sides = ["top", "right", "bottom", "left"]
+export const boxModelAxes = { margin: sides, border: sides, padding: sides, content: ["width", "height"] }
+const properties = [...sides.map(side => "margin-" + side), ...sides.map(side => "padding-" + side), ...sides.flatMap(side => ["border-" + side + "-width", "border-" + side + "-style"]), "width", "height"]
 
-function paddingRule(path, padding) {
+function adjustmentRule(path, draft) {
     // Build the selector from validated indexes. Never insert iframe-provided CSS into the editor.
     const target = "body" + path.map(index => ` > :nth-child(${index + 1})`).join("")
-    const declarations = paddingSides.filter(side => padding[side] !== undefined)
-        .map(side => `    padding-${side}: ${padding[side]}px !important;`)
+    const declarations = properties.filter(property => draft[property] !== undefined)
+        .map(property => `    ${property}: ${draft[property]} !important;`)
     return `${target} {\n${declarations.join("\n")}\n}`
 }
 
 function validMeasurements(measurements) {
     if (measurements === null) return true
-    const { tag, selector, margin, border, padding, content } = measurements ?? {}
+    const { tag, selector, margin, border, padding, content, dimensions, hiddenBorders } = measurements ?? {}
     const validSides = (values, length) => Array.isArray(values) && values.length === length && Array.from(values).every(Number.isFinite)
     return typeof tag === "string" && /^[\w:-]{1,64}$/.test(tag)
         && typeof selector === "string" && selector.length > 0 && selector.length <= 256
         && validSides(margin, 4) && validSides(border, 4) && validSides(padding, 4) && validSides(content, 2)
+        && validSides(dimensions, 2) && validSides(hiddenBorders, 4)
 }
 
 export default function usePreviewBoxModel(html) {
     const [enabled, setEnabled] = useState(false)
     const [measurements, setMeasurements] = useState(null)
-    const [paddingDraft, setPaddingDraft] = useState(null)
+    const [adjustmentDraft, setAdjustmentDraft] = useState(null)
     const frameRef = useRef(null)
     const selectedPath = useRef(null)
 
@@ -43,6 +46,8 @@ export default function usePreviewBoxModel(html) {
                     border: Array.from(value.border),
                     padding: Array.from(value.padding),
                     content: Array.from(value.content),
+                    dimensions: Array.from(value.dimensions),
+                    hiddenBorders: Array.from(value.hiddenBorders),
                 })
             }
             if (event.data?.type !== "visualizer-box-model-selected") return
@@ -51,7 +56,7 @@ export default function usePreviewBoxModel(html) {
             const indexes = Array.from(path)
             if (indexes.every(index => Number.isSafeInteger(index) && index >= 0 && index <= 0xffffffff)) {
                 selectedPath.current = indexes
-                setPaddingDraft(null)
+                setAdjustmentDraft(null)
             }
         }
         window.addEventListener("message", receiveSelection)
@@ -60,7 +65,7 @@ export default function usePreviewBoxModel(html) {
 
     function restoreSelection() {
         if (!enabled) return
-        setPaddingDraft(null)
+        setAdjustmentDraft(null)
         if (selectedPath.current) {
             // Sandboxed srcdoc has an opaque origin. Only the current frame gets indexes.
             frameRef.current?.contentWindow?.postMessage({
@@ -73,30 +78,37 @@ export default function usePreviewBoxModel(html) {
     function toggle() {
         selectedPath.current = null
         setMeasurements(null)
-        setPaddingDraft(null)
+        setAdjustmentDraft(null)
         setEnabled(previous => !previous)
     }
 
-    function adjustPadding(side, delta) {
+    function adjust(layer, axis, delta) {
         const path = selectedPath.current
         if (!path || !measurements) return
-        const value = paddingDraft?.[side] ?? measurements.padding[paddingSides.indexOf(side)]
-        const next = { ...paddingDraft, [side]: Math.max(0, Number((value + delta).toFixed(2))) }
-        setPaddingDraft(next)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-padding-draft", rule: paddingRule(path, next) }, "*")
+        const index = boxModelAxes[layer].indexOf(axis)
+        const property = layer === "content" ? axis : layer === "border" ? `border-${axis}-width` : `${layer}-${axis}`
+        const original = layer === "content" ? measurements.dimensions[index] : measurements[layer][index]
+        const value = adjustmentDraft?.[property] === undefined ? original : parseFloat(adjustmentDraft[property])
+        const nextValue = Number((value + delta).toFixed(2))
+        const next = { ...adjustmentDraft, [property]: (layer === "margin" ? nextValue : Math.max(0, nextValue)) + "px" }
+        if (layer === "border" && nextValue > 0 && measurements.hiddenBorders[index]) {
+            next[`border-${axis}-style`] = "solid"
+        }
+        setAdjustmentDraft(next)
+        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(path, next) }, "*")
     }
 
-    function applyPadding(session) {
-        if (!paddingDraft || !selectedPath.current) return false
-        session.appendCssRule(paddingRule(selectedPath.current, paddingDraft))
-        resetPadding()
+    function applyAdjustments(session) {
+        if (!adjustmentDraft || !selectedPath.current) return false
+        session.appendCssRule(adjustmentRule(selectedPath.current, adjustmentDraft))
+        resetAdjustments()
         return true
     }
 
-    function resetPadding() {
-        setPaddingDraft(null)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-padding-draft", rule: "" }, "*")
+    function resetAdjustments() {
+        setAdjustmentDraft(null)
+        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: "" }, "*")
     }
 
-    return { enabled, frameRef, measurements, restoreSelection, toggle, paddingDraft, adjustPadding, applyPadding, resetPadding }
+    return { enabled, frameRef, measurements, restoreSelection, toggle, adjustmentDraft, adjust, applyAdjustments, resetAdjustments }
 }

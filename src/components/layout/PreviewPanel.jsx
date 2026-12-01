@@ -263,13 +263,13 @@ function PreviewPanel({
                 triggerRef={boxModelTrigger}
                 measurements={boxModel.measurements}
                 onClose={boxModel.toggle}
-                canAdjustPadding={isCssEnabled && sources === debouncedSources}
-                paddingDraft={boxModel.paddingDraft}
-                onAdjustPadding={boxModel.adjustPadding}
-                onApplyPadding={() => {
-                    if (boxModel.applyPadding(editorSession)) flushSources(editorSession.getSnapshot())
+                canAdjust={isCssEnabled && sources === debouncedSources}
+                adjustmentDraft={boxModel.adjustmentDraft}
+                onAdjust={boxModel.adjust}
+                onApply={() => {
+                    if (boxModel.applyAdjustments(editorSession)) flushSources(editorSession.getSnapshot())
                 }}
-                onResetPadding={boxModel.resetPadding}
+                onReset={boxModel.resetAdjustments}
             />}
             {(fullscreenError || standaloneError) && <p className="preview-source-error" role="alert">{fullscreenError || standaloneError}</p>}
         </Panel>

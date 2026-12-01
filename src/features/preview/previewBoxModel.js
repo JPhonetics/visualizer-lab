@@ -84,6 +84,8 @@ function runBoxModelInspector() {
         publish({
             tag: selected.localName, selector: describeSelector(selected), margin, border, padding,
             content: [Math.max(0, contentBox.width), Math.max(0, contentBox.height)],
+            dimensions: [parseFloat(style.width) || borderBox.width, parseFloat(style.height) || borderBox.height],
+            hiddenBorders: sides.map(side => ["none", "hidden"].includes(style.getPropertyValue("border-" + side + "-style")) ? 1 : 0),
         })
     }
 
@@ -114,7 +116,7 @@ function runBoxModelInspector() {
     }, true)
     window.addEventListener("message", event => {
         if (event.source !== window.parent) return
-        if (event.data?.type === "visualizer-box-model-padding-draft") {
+        if (event.data?.type === "visualizer-box-model-draft") {
             if (!selected?.isConnected || typeof event.data.rule !== "string") return
             draftStyle.textContent = event.data.rule
             document.head.append(draftStyle)
