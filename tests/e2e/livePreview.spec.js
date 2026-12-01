@@ -35,6 +35,13 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
         return text.getClientRects().length
     }))
     expect(labelLineCounts).toEqual([1, 1])
+    const sideOrder = measurements.getByText("Top · Right · Bottom · Left", { exact: true })
+    await expect(sideOrder).toHaveCSS("text-align", "center")
+    const valueStarts = await measurements.locator(".box-model-measurement dd").evaluateAll(values =>
+        values.map(value => value.getBoundingClientRect().left),
+    )
+    expect(valueStarts).toHaveLength(6)
+    expect(new Set(valueStarts).size).toBe(1)
     await expect(measurements.locator('[data-layer="padding"]')).toHaveText("8 px · 12 px · 8 px · 12 px")
     await expect(measurements.locator('[data-layer="border"]')).toHaveText("2 px · 2 px · 2 px · 2 px")
     await expect(measurements.locator('[data-layer="margin"]')).toHaveText("4 px · 4 px · 4 px · 4 px")

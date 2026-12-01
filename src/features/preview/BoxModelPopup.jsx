@@ -86,7 +86,7 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose }) {
                             <dd><code>{measurements.selector}</code></dd>
                         </div>
                     </dl>
-                    <p className="box-model-side-order">Top, right, bottom, left</p>
+                    <p className="box-model-side-order">Top · Right · Bottom · Left</p>
                     <dl className="box-model-values">
                         {["margin", "border", "padding", "content"].map(layer => (
                             <div key={layer} className={`box-model-measurement box-model-${layer}`}>
