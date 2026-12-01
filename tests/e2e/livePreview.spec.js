@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 test("Box Model inspects spacing and keeps the selection through CSS edits", async ({ page }) => {
     await page.goto("/frontend")
     const frame = page.frameLocator(".preview-frame")
-    await page.getByRole("textbox", { name: "HTML code editor" }).fill('<button id="sample" onclick="this.textContent=\'Changed\'">Sample</button>')
+    await page.getByRole("textbox", { name: "HTML code editor" }).fill('<button id="sample" class="card is:wide" onclick="this.textContent=\'Changed\'">Sample</button>')
     await page.getByRole("tab", { name: "CSS", exact: true }).click()
     const css = page.getByRole("textbox", { name: "CSS code editor" })
     await css.fill("#sample { margin: 4px; border: 2px solid; padding: 8px 12px; }")
@@ -26,6 +26,9 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     await expect.poll(async () => (await popup.boundingBox()).y - startingBounds.y).toBeCloseTo(42, 0)
     await frame.getByRole("button", { name: "Sample", exact: true }).click()
     await expect(frame.getByRole("button", { name: "Sample", exact: true })).toBeVisible()
+    await expect(measurements.locator(".box-model-identity")).toContainText("HTML tag")
+    await expect(measurements.locator(".box-model-identity")).toContainText("CSS selector")
+    await expect(measurements.locator(".box-model-identity code")).toHaveText(["<button>", "button#sample.card.is\\:wide"])
     await expect(measurements.locator('[data-layer="padding"]')).toHaveText("8 px · 12 px · 8 px · 12 px")
     await expect(measurements.locator('[data-layer="border"]')).toHaveText("2 px · 2 px · 2 px · 2 px")
     await expect(measurements.locator('[data-layer="margin"]')).toHaveText("4 px · 4 px · 4 px · 4 px")

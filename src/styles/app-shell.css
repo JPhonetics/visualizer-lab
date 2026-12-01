@@ -1098,6 +1098,18 @@
     margin-top: 6px;
 }
 
+.box-model-readout .box-model-identity {
+    margin-top: 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+.box-model-readout .box-model-side-order {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
 .box-model-measurement {
     display: grid;
     grid-template-columns: 68px minmax(0, 1fr);
@@ -1105,14 +1117,14 @@
     padding-block: 2px;
 }
 
-.box-model-measurement dt {
+.box-model-values dt {
     display: flex;
     align-items: center;
     gap: 5px;
     text-transform: capitalize;
 }
 
-.box-model-measurement dt::before {
+.box-model-values dt::before {
     width: 8px;
     height: 8px;
     flex-shrink: 0;

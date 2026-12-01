@@ -76,8 +76,18 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose }) {
             </header>
             <div className="box-model-readout" role="status" aria-label="Box Model measurements">
                 {measurements ? <>
-                    <p><code>{`<${measurements.tag}>`}</code> · Top, right, bottom, left</p>
-                    <dl>
+                    <dl className="box-model-identity">
+                        <div className="box-model-measurement">
+                            <dt>HTML tag</dt>
+                            <dd><code>{`<${measurements.tag}>`}</code></dd>
+                        </div>
+                        <div className="box-model-measurement">
+                            <dt>CSS selector</dt>
+                            <dd><code>{measurements.selector}</code></dd>
+                        </div>
+                    </dl>
+                    <p className="box-model-side-order">Top, right, bottom, left</p>
+                    <dl className="box-model-values">
                         {["margin", "border", "padding", "content"].map(layer => (
                             <div key={layer} className={`box-model-measurement box-model-${layer}`}>
                                 <dt>{layer}</dt>

@@ -44,6 +44,21 @@ function runBoxModelInspector() {
         return { x: rect.x + left, y: rect.y + top, width: rect.width - left - right, height: rect.height - top - bottom }
     }
 
+    function describeSelector(element) {
+        let selector = CSS.escape(element.localName)
+        if (element.id && element.id.length <= 128) {
+            const id = "#" + CSS.escape(element.id)
+            if (selector.length + id.length <= 256) selector += id
+        }
+        for (const name of element.classList) {
+            if (name.length > 128) break
+            const classSelector = "." + CSS.escape(name)
+            if (selector.length + classSelector.length > 256) break
+            selector += classSelector
+        }
+        return selector
+    }
+
     function draw() {
         const hasSelection = Boolean(selected?.isConnected)
         for (const layer of shadow.querySelectorAll(".layer")) layer.hidden = !hasSelection
@@ -66,7 +81,7 @@ function runBoxModelInspector() {
         drawLayer("content", contentBox)
 
         publish({
-            tag: selected.localName, margin, border, padding,
+            tag: selected.localName, selector: describeSelector(selected), margin, border, padding,
             content: [Math.max(0, contentBox.width), Math.max(0, contentBox.height)],
         })
     }

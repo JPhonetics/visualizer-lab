@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react"
 
 function validMeasurements(measurements) {
     if (measurements === null) return true
-    const { tag, margin, border, padding, content } = measurements ?? {}
+    const { tag, selector, margin, border, padding, content } = measurements ?? {}
     const validSides = (values, length) => Array.isArray(values) && values.length === length && Array.from(values).every(Number.isFinite)
     return typeof tag === "string" && /^[\w:-]{1,64}$/.test(tag)
+        && typeof selector === "string" && selector.length > 0 && selector.length <= 256
         && validSides(margin, 4) && validSides(border, 4) && validSides(padding, 4) && validSides(content, 2)
 }
 
@@ -26,6 +27,7 @@ export default function usePreviewBoxModel(html) {
                 const value = event.data.measurements
                 setMeasurements(value && {
                     tag: value.tag,
+                    selector: value.selector,
                     margin: Array.from(value.margin),
                     border: Array.from(value.border),
                     padding: Array.from(value.padding),
