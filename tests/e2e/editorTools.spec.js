@@ -150,17 +150,19 @@ test("invalid stored editor sizes fall back safely", async ({ page }) => {
     await expect(page.locator(".cm-editor")).toHaveCSS("font-size", "15px")
 })
 
-test("editor command bar edits the active language and aligns tabs to the gutter", async ({ page }) => {
+test("editor command bar edits the active language and tabs use the shared pane inset", async ({ page }) => {
     await page.goto("/frontend")
     const tabs = page.getByRole("tablist", { name: "Editor language" })
     const gutter = page.locator(".cm-gutters")
     await expect(gutter).toBeVisible()
-    const gapAtDivider = async () => {
+    const header = page.locator(".editor-panel .panel-header")
+    const sharedInset = await page.locator(".preview-panel .panel-header").evaluate(element => parseFloat(getComputedStyle(element).paddingInlineStart))
+    const tabInset = async () => {
         const tabBounds = await tabs.boundingBox()
-        const gutterBounds = await gutter.boundingBox()
-        return Math.abs(tabBounds.x - gutterBounds.x - gutterBounds.width)
+        const headerBounds = await header.boundingBox()
+        return tabBounds.x - headerBounds.x
     }
-    await expect.poll(gapAtDivider).toBeLessThan(1)
+    await expect.poll(tabInset).toBeCloseTo(sharedInset, 0)
 
     const commands = page.getByRole("group", { name: "Editor commands" })
     const counts = page.locator(".editor-document-stats")
@@ -243,7 +245,7 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await expect(linePopup).toHaveCount(0)
     await expect(counts).toContainText("1,000 lines")
 
-    await expect.poll(gapAtDivider).toBeLessThan(1)
+    await expect.poll(tabInset).toBeCloseTo(sharedInset, 0)
 })
 
 test("the gutter grows when a document reaches five-digit line numbers", async ({ page }) => {

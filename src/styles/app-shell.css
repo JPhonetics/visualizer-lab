@@ -835,12 +835,6 @@
     container-type: inline-size;
 }
 
-.editor-panel .panel-header {
-    padding-bottom: 0;
-    padding-inline-start: 0;
-}
-
-
 .editor-header-layout {
     align-self: stretch;
 

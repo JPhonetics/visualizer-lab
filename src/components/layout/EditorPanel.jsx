@@ -107,7 +107,6 @@ function EditorPanel({
     const tabsId = useId()
     const tabRefs = useRef({})
     const viewRef = useRef(null)
-    const [gutterWidth, setGutterWidth] = useState(0)
     const [wordWrap, setWordWrap] = useState(false)
     const [formatting, setFormatting] = useState(false)
     const [formatStatus, setFormatStatus] = useState(null)
@@ -193,7 +192,6 @@ function EditorPanel({
                 className="editor-tabs"
                 role="tablist"
                 aria-label="Editor language"
-                style={{ marginInlineStart: gutterWidth }}
             >
                 {LANGUAGES.map((language) => (
                     <Button
@@ -267,7 +265,7 @@ function EditorPanel({
                     hidden={activeLanguage !== language}
                 >
                     {activeLanguage === language && (
-                        <CodeEditor language={language} session={session} fontSize={fontSize} wordWrap={wordWrap} viewRef={viewRef} onGutterWidthChange={setGutterWidth} />
+                        <CodeEditor language={language} session={session} fontSize={fontSize} wordWrap={wordWrap} viewRef={viewRef} />
                     )}
                 </div>
             ))}
