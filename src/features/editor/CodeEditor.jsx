@@ -1,7 +1,7 @@
 import { EditorView, panels } from "@codemirror/view"
 import { useEffect, useRef } from "react"
 
-import { searchPanelLayout } from "./editorSession.js"
+import { searchPanelLayout, wordWrapLayout } from "./editorSession.js"
 import FloatingSearchPanel from "./FloatingSearchPanel.jsx"
 
 import "./editor.css"
@@ -9,7 +9,7 @@ import "./editor.css"
 // React owns the mount point; CodeMirror owns its DOM and transactions. Every
 // transaction is retained in the session. The project controller batches source
 // persistence separately; selection-only transactions do not schedule saves.
-function CodeEditor({ language, session, fontSize = 15, viewRef, onGutterWidthChange }) {
+function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef, onGutterWidthChange }) {
     const containerRef = useRef(null)
     const searchContainerRef = useRef(null)
     const lineContainerRef = useRef(null)
@@ -48,6 +48,12 @@ function CodeEditor({ language, session, fontSize = 15, viewRef, onGutterWidthCh
 
     // CSS changes need a fresh measurement without rebuilding the view/history.
     useEffect(() => { viewRef.current?.requestMeasure() }, [fontSize, viewRef])
+
+    useEffect(() => {
+        viewRef.current?.dispatch({
+            effects: wordWrapLayout.reconfigure(wordWrap ? EditorView.lineWrapping : []),
+        })
+    }, [language, session, viewRef, wordWrap])
 
     return (
         <div className="code-editor" style={{ "--editor-font-size": `${fontSize}px` }}>

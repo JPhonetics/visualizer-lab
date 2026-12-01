@@ -29,11 +29,13 @@ export default function EditorHelp() {
                 <p>Preview updates after a short pause. Turn CSS or JS off to see what that layer contributes. Reload starts the Preview again from the current code.</p>
                 <h3>Formatting and keyboard shortcuts</h3>
                 <p><strong>Format code</strong> formats the active tab using four spaces per indentation level. Undo restores the original code in one step. Incomplete or invalid syntax can prevent formatting.</p>
+                <p><strong>Word wrap</strong> fits long lines to the editor width without editing the code. Click an arrow beside a line number to fold or unfold a block.</p>
                 <ul>
                     <li><kbd>Ctrl/Cmd + ]</kbd> indents selected lines by four spaces; <kbd>Ctrl/Cmd + [</kbd> outdents.</li>
                     <li><kbd>Tab</kbd> and <kbd>Shift + Tab</kbd> move focus out of the editor. Arrow keys switch language tabs when a tab is focused.</li>
                     <li><kbd>Ctrl/Cmd + Z</kbd> undoes. Redo uses <kbd>Ctrl + Y</kbd> on Windows/Linux or <kbd>Cmd + Shift + Z</kbd> on Mac.</li>
                     <li><kbd>Ctrl/Cmd + F</kbd> opens Find and Replace. <kbd>Ctrl/Cmd + Alt + G</kbd> jumps to a line in the active language.</li>
+                    <li>Fold or unfold the current block with <kbd>Ctrl + Shift + [</kbd> or <kbd>Ctrl + Shift + ]</kbd>. On Mac, use <kbd>Cmd + Option</kbd> with the bracket keys.</li>
                 </ul>
                 <h3>Saving your work</h3>
                 <p>Current Work autosaves in this browser after a short pause. Save updates its linked saved copy, or creates one the first time. Save As creates another named copy.</p>

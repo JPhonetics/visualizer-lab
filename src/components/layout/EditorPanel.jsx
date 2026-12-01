@@ -108,6 +108,7 @@ function EditorPanel({
     const tabRefs = useRef({})
     const viewRef = useRef(null)
     const [gutterWidth, setGutterWidth] = useState(0)
+    const [wordWrap, setWordWrap] = useState(false)
     const [formatting, setFormatting] = useState(false)
     const [formatStatus, setFormatStatus] = useState(null)
 
@@ -254,7 +255,7 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
-            <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} />
+            <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} wordWrap={wordWrap} onWordWrapToggle={() => setWordWrap(value => !value)} />
             {formatStatus?.language === activeLanguage && <p className="editor-format-status" role="status">{formatStatus.message}</p>}
             {LANGUAGES.map((language) => (
                 <div
@@ -266,7 +267,7 @@ function EditorPanel({
                     hidden={activeLanguage !== language}
                 >
                     {activeLanguage === language && (
-                        <CodeEditor language={language} session={session} fontSize={fontSize} viewRef={viewRef} onGutterWidthChange={setGutterWidth} />
+                        <CodeEditor language={language} session={session} fontSize={fontSize} wordWrap={wordWrap} viewRef={viewRef} onGutterWidthChange={setGutterWidth} />
                     )}
                 </div>
             ))}

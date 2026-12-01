@@ -15,7 +15,8 @@ export default async function formatEditorSource(language, source, cursorOffset)
         plugins,
         cursorOffset,
         tabWidth: 4,
-        htmlWhitespaceSensitivity: "strict",
+        htmlWhitespaceSensitivity: "css",
+        bracketSameLine: true,
         embeddedLanguageFormatting: "off",
     })
 }

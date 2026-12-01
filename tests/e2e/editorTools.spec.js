@@ -93,7 +93,46 @@ test("Format code formats the active tab and can be undone in one step", async (
     await expect(page.getByRole("status").filter({ hasText: "Could not format this code" })).toBeVisible()
     await expect(javascript).toHaveText("const =")
     await page.getByRole("tab", { name: "HTML", exact: true }).click()
-    await expect(page.getByRole("textbox", { name: "HTML code editor" })).toHaveText("<button id=demo>Click me</button>")
+    const html = page.getByRole("textbox", { name: "HTML code editor" })
+    await expect(html).toHaveText("<button id=demo>Click me</button>")
+    await html.fill("<table><thead><tr><th>Project</th></tr></thead></table>\n<p><span>Hello</span><span>world</span></p>")
+    await format.click()
+    await expect(html.locator(".cm-line")).toHaveText([
+        "<table>", "    <thead>", "        <tr>", "            <th>Project</th>",
+        "        </tr>", "    </thead>", "</table>", "<p><span>Hello</span><span>world</span></p>", "",
+    ])
+})
+
+test("word wrap and folding change the editor view without editing the source", async ({ page }) => {
+    await page.goto("/frontend")
+    const html = page.getByRole("textbox", { name: "HTML code editor" })
+    const wrap = page.getByRole("button", { name: "Word wrap", exact: true })
+    const scroller = page.locator(".cm-scroller")
+    const counts = page.locator(".editor-document-stats")
+    const source = "<section>\n    <p>" + "Long line ".repeat(100) + "</p>\n</section>"
+    await html.fill(source)
+    const originalCounts = await counts.textContent()
+    const hasHorizontalScroll = () => scroller.evaluate(el => el.scrollWidth > el.clientWidth)
+    await expect(wrap).toHaveAttribute("aria-pressed", "false")
+    await expect.poll(hasHorizontalScroll).toBe(true)
+    await wrap.click()
+    await expect(wrap).toHaveAttribute("aria-pressed", "true")
+    await expect.poll(hasHorizontalScroll).toBe(false)
+    await expect(counts).toHaveText(originalCounts)
+
+    const gutter = page.locator(".cm-foldGutter")
+    await gutter.getByTitle("Fold line", { exact: true }).filter({ visible: true }).first().click()
+    await expect(html.locator(".cm-foldPlaceholder")).toBeVisible()
+    await expect(counts).toHaveText(originalCounts)
+    await page.getByRole("tab", { name: "CSS", exact: true }).click()
+    await expect(page.getByRole("textbox", { name: "CSS code editor" })).toHaveClass(/cm-lineWrapping/)
+    await page.getByRole("tab", { name: "HTML", exact: true }).click()
+    await expect(html.locator(".cm-foldPlaceholder")).toBeVisible()
+    await gutter.getByTitle("Unfold line", { exact: true }).filter({ visible: true }).click()
+    await expect(html.locator(".cm-foldPlaceholder")).toHaveCount(0)
+    await expect.poll(() => html.locator(".cm-line").evaluateAll(lines => lines.map(line => line.textContent).join("\n"))).toBe(source)
+    await wrap.click()
+    await expect.poll(hasHorizontalScroll).toBe(true)
 })
 
 test("invalid stored editor sizes fall back safely", async ({ page }) => {
@@ -191,7 +230,7 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await expect(line).toBeFocused()
     await line.fill("500")
     await line.press("Enter")
-    await expect(gutter.locator(".cm-activeLineGutter")).toHaveText("500")
+    await expect(gutter.locator(".cm-lineNumbers .cm-activeLineGutter")).toHaveText("500")
     await expect(linePopup).toHaveCount(0)
     await expect(counts).toContainText("1,000 lines")
 

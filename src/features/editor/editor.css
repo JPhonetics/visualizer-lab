@@ -27,6 +27,11 @@
     gap: var(--workspace-control-gap, 3px);
 }
 
+.editor-command-buttons .editor-wrap-toggle[aria-pressed="true"] {
+    color: var(--color-accent, #1d4ed8);
+    background-color: var(--color-accent-surface, #dbeafe);
+}
+
 .editor-count-footer {
     flex-shrink: 0;
     padding-inline: var(--workspace-header-inset);
@@ -117,6 +122,11 @@
 /* Reserve room for four digits. Longer line numbers can still grow the gutter. */
 .code-editor .cm-lineNumbers {
     min-width: calc(4ch + 8px);
+}
+
+.code-editor .cm-foldGutter .cm-gutterElement > span,
+.code-editor .cm-foldPlaceholder {
+    cursor: pointer;
 }
 
 .floating-editor-search {

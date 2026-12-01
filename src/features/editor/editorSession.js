@@ -2,7 +2,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands"
 import { css } from "@codemirror/lang-css"
 import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
-import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
+import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
 import { search } from "@codemirror/search"
 import { Compartment, EditorState } from "@codemirror/state"
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
@@ -14,6 +14,7 @@ import { editorSearchKeymap } from "./editorPopupCommands.js"
 const LANGUAGES = { html, css, javascript }
 const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
 export const searchPanelLayout = new Compartment()
+export const wordWrapLayout = new Compartment()
 
 const highlighting = HighlightStyle.define([
     { tag: tags.keyword, color: "var(--editor-keyword)" },
@@ -36,7 +37,9 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 history(),
                 search({ createPanel: createSearchPanel }),
                 searchPanelLayout.of([]),
+                wordWrapLayout.of([]),
                 lineNumbers(),
+                foldGutter(),
                 highlightActiveLine(),
                 highlightActiveLineGutter(),
                 drawSelection(),
@@ -46,7 +49,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 EditorState.tabSize.of(4),
                 syntaxHighlighting(highlighting),
                 // Tab intentionally remains available for keyboard focus traversal.
-                keymap.of([...defaultKeymap, ...historyKeymap, ...editorSearchKeymap]),
+                keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap, ...editorSearchKeymap]),
                 EditorView.contentAttributes.of({
                     "aria-label": `${LABELS[language]} code editor`,
                 }),

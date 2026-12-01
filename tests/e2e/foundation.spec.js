@@ -21,7 +21,7 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     const controlGap = await header.locator(".workspace-header-actions").evaluate(group => getComputedStyle(group).columnGap)
     await expect(page.locator(".editor-header-actions")).toHaveCSS("column-gap", controlGap)
     await expect(page.locator(".preview-header-layout > .panel-controls").first()).toHaveCSS("column-gap", controlGap)
-    await expect(page.locator(".editor-command-bar")).toHaveCSS("column-gap", controlGap)
+    await expect(page.getByRole("group", { name: "Editor commands" })).toHaveCSS("column-gap", controlGap)
     const draftPadding = await page.locator(".current-work-section").evaluate(section => getComputedStyle(section).paddingBlockStart)
     await expect(page.locator(".saved-work-section")).toHaveCSS("padding-block-start", draftPadding)
     await expect(actions).toHaveCount(4)
