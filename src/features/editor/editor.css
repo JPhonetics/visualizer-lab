@@ -392,6 +392,18 @@
     font-size: 0;
 }
 
+.floating-editor-search-fields :is(.project-search-panel .project-search-navigation button, .cm-goto-line form .cm-button):not(:focus-visible) {
+    border-color: transparent;
+}
+
+.floating-editor-search-fields :is(.project-search-panel .project-search-navigation button, .cm-goto-line form .cm-button) {
+    background-color: transparent;
+}
+
+.floating-editor-search-fields :is(.project-search-panel .project-search-navigation button, .cm-goto-line form .cm-button):enabled:hover {
+    background-color: var(--color-surface-hover);
+}
+
 .floating-editor-search-fields .cm-goto-line .cm-button::before {
     position: absolute;
     inset: 0;

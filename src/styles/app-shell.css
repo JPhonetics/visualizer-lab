@@ -1051,20 +1051,8 @@
 
 
 .button.preview-toggle.active {
-    border-color: var(--color-focus);
-
-    background-color: var(--color-surface-active);
-
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 18%);
-
-    font-weight: 600;
-
-    transform: translateY(1px);
-}
-
-
-.button.preview-toggle.active:hover {
-    background-color: var(--color-surface-active);
+    color: var(--color-accent, #1d4ed8);
+    font-weight: 700;
 }
 
 
@@ -1438,6 +1426,14 @@
 
 .button:hover {
     background-color: var(--color-surface-hover);
+}
+
+.button:is(.icon-button, .project-icon-button, .preview-toggle):not(:focus-visible) {
+    border-color: transparent;
+}
+
+.button:where(.icon-button, .project-icon-button, .preview-toggle):not(:hover) {
+    background-color: transparent;
 }
 
 
@@ -1980,7 +1976,6 @@
 }
 
 /* Restrained accents and softer dividers preserve the existing shell geometry. */
-:root[data-theme="dark"] .preview-toggle.active,
 :root[data-theme="dark"] .visualizer-menu-item.active {
     color: var(--color-accent);
     background-color: var(--color-accent-surface);
