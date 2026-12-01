@@ -108,7 +108,7 @@ selection and list/control refinements. Dedicated screen-reader and touch testin
 were not separately confirmed. The checkpoint was committed as 690a35e; merge and
 deployment need separate approval.
 
-Timestamp review: edit Current Work and wait for “Auto-Saved” to appear while
+Timestamp review: edit Current Work and wait for “Auto-saved” to appear while
 the saved row's timestamp stays the same. Save switches the draft to “Saved” and
 updates both timestamps. The status and times survive refresh and use the
 browser's local date and time.
