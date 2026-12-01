@@ -31,7 +31,9 @@ function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
         })
 
         viewRef.current = view
+        const unregisterView = session.registerView(language, view)
         return () => {
+            unregisterView()
             // A session outlives its view and must not keep the old panel DOM.
             session.setState(language, view.state.update({ effects: searchPanelLayout.reconfigure([]) }).state)
             viewRef.current = null

@@ -259,7 +259,18 @@ function PreviewPanel({
                 }
                 zoom={zoom}
             />
-            {boxModel.enabled && <BoxModelPopup triggerRef={boxModelTrigger} measurements={boxModel.measurements} onClose={boxModel.toggle} />}
+            {boxModel.enabled && <BoxModelPopup
+                triggerRef={boxModelTrigger}
+                measurements={boxModel.measurements}
+                onClose={boxModel.toggle}
+                canAdjustPadding={isCssEnabled && sources === debouncedSources}
+                paddingDraft={boxModel.paddingDraft}
+                onAdjustPadding={boxModel.adjustPadding}
+                onApplyPadding={() => {
+                    if (boxModel.applyPadding(editorSession)) flushSources(editorSession.getSnapshot())
+                }}
+                onResetPadding={boxModel.resetPadding}
+            />}
             {(fullscreenError || standaloneError) && <p className="preview-source-error" role="alert">{fullscreenError || standaloneError}</p>}
         </Panel>
     )

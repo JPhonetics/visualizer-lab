@@ -7,6 +7,6 @@ export default function useDebouncedSources(sources, delay = 200) {
         const timer = setTimeout(() => setDebouncedSources(sources), delay)
         return () => clearTimeout(timer)
     }, [sources, delay])
-    const flush = useCallback(() => setDebouncedSources(sources), [sources])
+    const flush = useCallback((latest = sources) => setDebouncedSources(latest), [sources])
     return [debouncedSources, flush]
 }

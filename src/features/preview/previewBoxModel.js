@@ -20,6 +20,7 @@ function runBoxModelInspector() {
 
     let selected = null
     let lastMeasurements
+    const draftStyle = document.createElement("style")
     const observer = new ResizeObserver(draw)
 
     function publish(measurements) {
@@ -101,7 +102,7 @@ function runBoxModelInspector() {
         if (!(element instanceof Element) || element === host || !document.body.contains(element)) return
         event.preventDefault()
         event.stopImmediatePropagation()
-        select(element)
+        draftStyle.remove()
 
         const path = []
         for (let current = element; current !== document.body; current = current.parentElement) {
@@ -109,9 +110,18 @@ function runBoxModelInspector() {
             if (path.length > 64) return
         }
         window.parent.postMessage({ type: "visualizer-box-model-selected", path }, "*")
+        select(element)
     }, true)
     window.addEventListener("message", event => {
-        if (event.source !== window.parent || event.data?.type !== "visualizer-box-model-restore") return
+        if (event.source !== window.parent) return
+        if (event.data?.type === "visualizer-box-model-padding-draft") {
+            if (!selected?.isConnected || typeof event.data.rule !== "string") return
+            draftStyle.textContent = event.data.rule
+            document.head.append(draftStyle)
+            draw()
+            return
+        }
+        if (event.data?.type !== "visualizer-box-model-restore") return
         if (!Array.isArray(event.data.path)) return
         select(event.data.path.reduce((element, index) => element?.children.item(index), document.body))
     })

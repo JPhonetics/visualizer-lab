@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef } from "react"
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
 import { getPopupGap } from "../../components/ui/popupSpacing.js"
+import { paddingSides } from "./usePreviewBoxModel.js"
 
 const edge = 8
 const moves = {
@@ -15,7 +16,7 @@ function placePopup(popup, x, y) {
     popup.style.top = `${Math.max(edge, Math.min(y, viewport.clientHeight - popup.offsetHeight - edge))}px`
 }
 
-export default function BoxModelPopup({ triggerRef, measurements, onClose }) {
+export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjustPadding, paddingDraft, onAdjustPadding, onApplyPadding, onResetPadding }) {
     const titleId = useId()
     const popupRef = useRef(null)
     const drag = useRef(null)
@@ -97,6 +98,27 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose }) {
                     </dl>
                 </> : <p>Click an element in Preview to inspect its spacing.</p>}
             </div>
+            {measurements && <fieldset className="box-model-padding-controls" disabled={!canAdjustPadding}>
+                <legend>Preview padding</legend>
+                <div className="box-model-padding-sides">
+                    {paddingSides.map((side, index) => {
+                        const label = side[0].toUpperCase() + side.slice(1)
+                        const value = paddingDraft?.[side] ?? measurements.padding[index]
+                        return <div className="box-model-padding-side" key={side}>
+                            <span>{label}</span>
+                            <div>
+                                <Button aria-label={`Decrease ${side} padding`} disabled={value <= 0} onClick={() => onAdjustPadding(side, -1)}>−</Button>
+                                <output aria-label={`${label} padding`}>{px(value)}</output>
+                                <Button aria-label={`Increase ${side} padding`} onClick={() => onAdjustPadding(side, 1)}>+</Button>
+                            </div>
+                        </div>
+                    })}
+                </div>
+                <div className="box-model-padding-actions">
+                    <Button disabled={!paddingDraft} onClick={onResetPadding}>Reset</Button>
+                    <Button disabled={!paddingDraft} onClick={onApplyPadding}>Apply to CSS</Button>
+                </div>
+            </fieldset>}
         </section>
     )
 }
