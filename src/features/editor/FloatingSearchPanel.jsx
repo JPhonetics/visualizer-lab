@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
+import CloseIcon from "../../components/ui/CloseIcon.jsx"
 import { closeGoToLine, openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
 
 const margin = 6
@@ -97,7 +98,7 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
                     {kind === "search" ? "Find & Replace" : label}
                 </button>
                 {kind === "line" && <div className="floating-editor-search-fields" ref={panelContainerRef} />}
-                <Button className="icon-button" aria-label={`Close ${label}`} onClick={close}>×</Button>
+                <Button className="icon-button" aria-label={`Close ${label}`} onClick={close}><CloseIcon /></Button>
             </header>
             {kind === "search" && <div className="floating-editor-search-fields" ref={panelContainerRef} />}
         </section>,

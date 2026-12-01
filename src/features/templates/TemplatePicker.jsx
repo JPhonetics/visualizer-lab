@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 
 import Button from "../../components/ui/Button.jsx"
+import CloseIcon from "../../components/ui/CloseIcon.jsx"
 import TemplateList from "./TemplateList.jsx"
 
 // Native dialog supplies modal focus containment, Escape and focus restoration.
@@ -33,7 +34,7 @@ export default function TemplatePicker({ projects }) {
             <dialog id={id} ref={dialog} className="template-picker-dialog" aria-labelledby={`${id}-title`} onClose={() => setOpen(false)}>
                 <div className="template-picker-heading">
                     <h2 id={`${id}-title`}>Choose a template</h2>
-                    <Button className="icon-button" aria-label="Close templates" title="Close templates" onClick={() => setOpen(false)}>×</Button>
+                    <Button className="icon-button" aria-label="Close templates" title="Close templates" onClick={() => setOpen(false)}><CloseIcon /></Button>
                 </div>
                 <input ref={searchInput} className="sidebar-search" type="search" aria-label="Search templates" placeholder="Search templates" value={search} onChange={event => setSearch(event.target.value)} />
                 <div className="templates-content">

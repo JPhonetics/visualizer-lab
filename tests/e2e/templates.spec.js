@@ -19,6 +19,9 @@ test("template titles and wrapped descriptions fit inside separate tiles", async
     for (const width of [1280, 700]) {
         await page.setViewportSize({ width, height: 800 })
         await openTemplates(page)
+        const header = await page.locator(".template-picker-heading").boundingBox()
+        const heading = await page.getByRole("heading", { name: "Choose a template" }).boundingBox()
+        expect(Math.abs(heading.x + heading.width / 2 - header.x - header.width / 2)).toBeLessThan(1)
         const tiles = page.locator(".template-load-button")
         await expect(tiles).toHaveCount(16)
         const bounds = await tiles.evaluateAll(buttons => buttons.map(button => {
@@ -28,6 +31,8 @@ test("template titles and wrapped descriptions fit inside separate tiles", async
             return { left: tile.left, right: tile.right, top: tile.top, bottom: tile.bottom, titleBottom: title.bottom, descriptionTop: description.top, descriptionBottom: description.bottom }
         }))
         for (const [index, tile] of bounds.entries()) {
+            expect(tile.right - tile.left).toBeCloseTo(bounds[0].right - bounds[0].left, 1)
+            expect(tile.bottom - tile.top).toBeCloseTo(bounds[0].bottom - bounds[0].top, 1)
             expect(tile.descriptionTop).toBeGreaterThan(tile.titleBottom)
             expect(tile.descriptionBottom).toBeLessThan(tile.bottom)
             for (const previous of bounds.slice(0, index)) {

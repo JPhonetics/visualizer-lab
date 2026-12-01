@@ -1,5 +1,8 @@
+import CloseIcon from "../../components/ui/CloseIcon.jsx"
+
 // Shared outline icons keep compact project actions consistent with device controls.
 export default function ProjectIcon({ type }) {
+    if (type === "cancel") return <CloseIcon />
     const paths = {
         copy: <><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
         reorder: <path d="M7 3v18m-4-4 4 4 4-4M17 21V3m-4 4 4-4 4 4" />,
@@ -10,7 +13,6 @@ export default function ProjectIcon({ type }) {
         import: <path d="M7 8V4a1 1 0 0 1 1-1h6l6 6v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-2M14 3v6h6M2 13h11m-4-4 4 4-4 4" />,
         more: <><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></>,
         approve: <path d="m5 12 4 4L19 6" />,
-        cancel: <path d="m6 6 12 12M18 6 6 18" />,
         open: <path d="M3 7V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M3 7h6l2 2h10l-3 11H3Z" />,
         save: <><path d="M4 3h13l4 4v14H3V3ZM7 3v6h10V3M7 21v-8h10v8" /></>,
         saveAs: <><path d="M3 3h13l3 3v5M3 3v18h7M7 3v6h8V3M7 21v-8h4M13 18h8M17 14v8" /></>,

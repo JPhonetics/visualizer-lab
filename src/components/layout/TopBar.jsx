@@ -11,6 +11,7 @@ import {
 import EditorHelp from "../../features/editor/EditorHelp.jsx"
 import ThemeControl from "../../features/theme/ThemeControl.jsx"
 import Button from "../ui/Button.jsx"
+import CloseIcon from "../ui/CloseIcon.jsx"
 
 // ==============================
 // TOP BAR
@@ -389,7 +390,7 @@ function TopBar() {
                 <dialog className="workspace-info-dialog" ref={aboutDialog} aria-labelledby="workspace-about-title">
                     <div className="workspace-info-dialog-heading">
                         <h2 id="workspace-about-title">About Visualizer Lab</h2>
-                        <Button className="icon-button" aria-label="Close About" title="Close" onClick={() => aboutDialog.current.close()}>×</Button>
+                        <Button className="icon-button" aria-label="Close About" title="Close" onClick={() => aboutDialog.current.close()}><CloseIcon /></Button>
                     </div>
                     <p>Visualizer Lab is a browser-based workspace for learning and experimenting with HTML, CSS, and JavaScript. Edit your code and see the result in a live preview.</p>
                     <p>Start with a template or a blank project. Your projects are saved in this browser, and JSON export lets you take a copy with you.</p>

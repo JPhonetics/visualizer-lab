@@ -1,6 +1,7 @@
 import { useId, useRef } from "react"
 
 import Button from "../../components/ui/Button.jsx"
+import CloseIcon from "../../components/ui/CloseIcon.jsx"
 
 export default function EditorHelp() {
     const dialog = useRef(null)
@@ -17,7 +18,7 @@ export default function EditorHelp() {
             <dialog className="workspace-info-dialog" ref={dialog} aria-labelledby={titleId}>
                 <div className="workspace-info-dialog-heading">
                     <h2 id={titleId}>Editor help</h2>
-                    <Button className="icon-button" aria-label="Close editor settings" title="Close" onClick={() => dialog.current.close()}>×</Button>
+                    <Button className="icon-button" aria-label="Close editor settings" title="Close" onClick={() => dialog.current.close()}><CloseIcon /></Button>
                 </div>
                 <h3>Editing and keyboard shortcuts</h3>
                 <ul>
