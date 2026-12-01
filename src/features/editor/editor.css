@@ -129,6 +129,12 @@
     cursor: pointer;
 }
 
+.code-editor .cm-gutters .editor-folded-gutter-line {
+    background-color: var(--color-accent-surface, #dbeafe);
+    color: var(--color-accent, #1d4ed8);
+    font-weight: 700;
+}
+
 .floating-editor-search {
     position: fixed;
     z-index: 40;

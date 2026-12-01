@@ -2,10 +2,10 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands"
 import { css } from "@codemirror/lang-css"
 import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
-import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
+import { bracketMatching, foldedRanges, foldGutter, foldKeymap, foldState, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
 import { search } from "@codemirror/search"
-import { Compartment, EditorState } from "@codemirror/state"
-import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
+import { Compartment, EditorState, RangeSet } from "@codemirror/state"
+import { drawSelection, EditorView, gutterLineClass, GutterMarker, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
 
 import createSearchPanel from "./createSearchPanel.js"
@@ -15,6 +15,22 @@ const LANGUAGES = { html, css, javascript }
 const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
 export const searchPanelLayout = new Compartment()
 export const wordWrapLayout = new Compartment()
+
+const foldedLineMarker = new class extends GutterMarker {
+    elementClass = "editor-folded-gutter-line"
+}()
+
+const highlightFoldedGutter = gutterLineClass.compute(["doc", foldState], state => {
+    const markers = []
+    let lastLineStart = -1
+    foldedRanges(state).between(0, state.doc.length, from => {
+        const lineStart = state.doc.lineAt(from).from
+        if (lineStart === lastLineStart) return
+        markers.push(foldedLineMarker.range(lineStart))
+        lastLineStart = lineStart
+    })
+    return RangeSet.of(markers, true)
+})
 
 const highlighting = HighlightStyle.define([
     { tag: tags.keyword, color: "var(--editor-keyword)" },
@@ -40,6 +56,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 wordWrapLayout.of([]),
                 lineNumbers(),
                 foldGutter({ openText: "−", closedText: "+" }),
+                highlightFoldedGutter,
                 highlightActiveLine(),
                 highlightActiveLineGutter(),
                 drawSelection(),
