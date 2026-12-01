@@ -12,6 +12,7 @@ import usePreviewControls from "../features/preview/usePreviewControls.js"
 import usePreviewSize from "../features/preview/usePreviewSize.js"
 
 import useVisualizedSources from "../features/preview/useVisualizedSources.js"
+import { getSavedTheme, THEME_STORAGE_KEY, watchThemePreference } from "../features/theme/themePreference.js"
 
 import "../styles/visualized-page.css"
 
@@ -75,6 +76,19 @@ import "../styles/visualized-page.css"
 
 
 function VisualizedPage() {
+    useEffect(() => {
+        let stopWatching = watchThemePreference(getSavedTheme())
+        function syncTheme(event) {
+            if (event.key !== THEME_STORAGE_KEY && event.key !== null) return
+            stopWatching()
+            stopWatching = watchThemePreference(getSavedTheme())
+        }
+        window.addEventListener("storage", syncTheme)
+        return () => {
+            window.removeEventListener("storage", syncTheme)
+            stopWatching()
+        }
+    }, [])
 
     // ==============================
     // URL SETTINGS

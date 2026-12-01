@@ -63,14 +63,18 @@ export default function FontSizeControl({ children, fontSize, onFontSizeChange }
             }}>{children}</Button>
             {open && createPortal(
                 <div ref={popup} id={popupId} role="dialog" aria-label="Editor text size" className="zoom-popup font-size-popup" style={position}>
-                    <div className="font-size-value">
-                        <input ref={input} className="zoom-value-input" type="text" inputMode="numeric" maxLength={3} aria-label="Editor font size in pixels" value={draft === null ? String(fontSize) : draft}
-                            onFocus={event => { pending.current = String(fontSize); setDraft(String(fontSize)); event.currentTarget.select() }}
-                            onChange={event => { pending.current = event.target.value.replace(/\D/g, ""); setDraft(pending.current) }}
-                            onBlur={commit}
-                            onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); event.currentTarget.blur() } }} />
-                        <span className="font-size-unit" aria-hidden="true">px</span>
-                    </div>
+                    <input ref={input} className="zoom-value-input" type="text" inputMode="numeric" maxLength={3} aria-label="Editor font size in pixels" value={draft === null ? `${fontSize}px` : draft}
+                        onFocus={event => {
+                            const value = String(fontSize)
+                            pending.current = value
+                            // Select the digits before the browser can insert new input.
+                            event.currentTarget.value = value
+                            setDraft(value)
+                            event.currentTarget.select()
+                        }}
+                        onChange={event => { pending.current = event.target.value.replace(/\D/g, ""); setDraft(pending.current) }}
+                        onBlur={commit}
+                        onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); event.currentTarget.blur() } }} />
                     <div className="zoom-slider-row">
                         <span className="zoom-limit">10</span>
                         <input className="zoom-slider" type="range" min="10" max="24" step="1" value={fontSize} aria-label="Editor font size" onChange={event => onFontSizeChange(Number(event.target.value))} />

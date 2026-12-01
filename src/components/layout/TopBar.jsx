@@ -364,10 +364,10 @@ function TopBar() {
                     CURRENT VISUALIZER DESCRIPTION
                     ============================== */}
 
-                {activeVisualizer.id === "frontend" && <EditorHelp />}
                 <span className="top-bar-description">
                     {activeVisualizer.description}
                 </span>
+                {activeVisualizer.id === "frontend" && <EditorHelp />}
 
             </div>
 

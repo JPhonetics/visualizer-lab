@@ -91,7 +91,12 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
 })
 
 test("Preview transfers settings to standalone and workspace controls reset", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
     await page.goto("/frontend")
+    const theme = page.getByRole("button", { name: /^Theme:/ })
+    await theme.click()
+    await theme.click()
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
     await page.getByRole("button", { name: /Desktop\. Change device/ }).click()
     await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await expect(page.locator(".preview-viewport")).toHaveCSS("max-width", "768px")
@@ -101,6 +106,13 @@ test("Preview transfers settings to standalone and workspace controls reset", as
     const popup = await popupPromise
     await popup.waitForLoadState()
     await expect(popup).toHaveTitle("Visualized - Visualizer Lab")
+    await expect(popup.locator("html")).toHaveAttribute("data-theme", "dark")
+    await popup.emulateMedia({ colorScheme: "light" })
+    const dock = popup.locator(".visualized-toolbar-shell")
+    const darkBar = await dock.evaluate(bar => getComputedStyle(bar).backgroundColor)
+    await theme.click()
+    await expect(popup.locator("html")).toHaveAttribute("data-theme", "light")
+    await expect(dock).not.toHaveCSS("background-color", darkBar)
     await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await expect(popup.getByRole("button", { name: "CSS", exact: true })).toHaveAttribute("aria-pressed", "false")
     await popup.reload()

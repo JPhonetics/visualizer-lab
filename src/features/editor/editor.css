@@ -352,18 +352,21 @@
     text-align: center;
 }
 
-.floating-editor-search-fields .cm-goto-line .cm-button {
-    display: grid;
+.floating-editor-search-fields .cm-goto-line form .cm-button {
+    position: relative;
     width: 28px;
+    height: 28px;
     min-height: 28px;
     padding: 0;
-    place-items: center;
     font-size: 0;
 }
 
 .floating-editor-search-fields .cm-goto-line .cm-button::before {
-    width: 16px;
-    height: 16px;
+    position: absolute;
+    inset: 0;
+    width: 12px;
+    height: 12px;
+    margin: auto;
     background: currentColor;
     clip-path: polygon(0 44%, 71% 44%, 44% 17%, 54% 7%, 97% 50%, 54% 93%, 44% 83%, 71% 56%, 0 56%);
     content: "";
@@ -402,22 +405,4 @@
     max-height: calc(100dvh - 16px);
     overflow: auto;
     z-index: 30;
-}
-
-.font-size-value {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    margin-bottom: 10px;
-}
-
-.font-size-popup .zoom-value-input {
-    width: 56px;
-    margin: 0;
-}
-
-.font-size-unit {
-    color: var(--color-text-muted);
-    font-size: 12px;
 }
