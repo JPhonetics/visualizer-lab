@@ -5,6 +5,7 @@ import { pagesBasePath } from "./pages.config.js"
 export default defineConfig({
     testDir: "./tests/e2e",
     testMatch: "**/pages.spec.js",
+    outputDir: "test-results-pages",
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
     reporter: "list",
