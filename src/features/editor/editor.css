@@ -145,6 +145,8 @@
 }
 
 .floating-editor-search-header {
+    box-sizing: border-box;
+    min-height: 36px;
     display: flex;
     flex: 0 0 auto;
     align-items: center;
@@ -156,6 +158,12 @@
     width: 28px;
     min-width: 28px;
     height: 28px;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.floating-editor-search-header .button.icon-button > svg {
+    flex: none;
 }
 
 .floating-editor-search-grip {
@@ -322,7 +330,7 @@
 
 .floating-editor-search[data-kind="line"] .floating-editor-search-header {
     gap: 4px;
-    padding: 4px;
+    padding: 4px 10px 4px 4px;
     border-bottom: 0;
 }
 
