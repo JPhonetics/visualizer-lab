@@ -1,8 +1,10 @@
+import { isolateHistory } from "@codemirror/commands"
 import { useId, useRef, useState, useSyncExternalStore } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
 import EditorCommandBar from "../../features/editor/EditorCommandBar.jsx"
 import EditorTools from "../../features/editor/EditorTools.jsx"
+import formatEditorSource from "../../features/editor/formatEditorSource.js"
 import useLocalStorageState from "../../hooks/useLocalStorageState.js"
 import Button from "../ui/Button.jsx"
 import Panel from "./Panel.jsx"
@@ -104,6 +106,46 @@ function EditorPanel({
     const tabRefs = useRef({})
     const viewRef = useRef(null)
     const [gutterWidth, setGutterWidth] = useState(0)
+    const [formatting, setFormatting] = useState(false)
+    const [formatStatus, setFormatStatus] = useState(null)
+
+    async function handleFormat() {
+        const view = viewRef.current
+        if (!view || formatting) return
+        const { doc, selection } = view.state
+        const source = doc.toString()
+        if (!source.trim()) {
+            view.focus()
+            return
+        }
+
+        setFormatting(true)
+        setFormatStatus(null)
+        view.focus()
+        try {
+            const { formatted, cursorOffset } = await formatEditorSource(activeLanguage, source, selection.main.head)
+            if (viewRef.current !== view) return
+            // Lazy-loaded formatting must never overwrite newer edits or move a newer selection.
+            if (view.state.doc !== doc || !view.state.selection.eq(selection)) {
+                setFormatStatus({ language: activeLanguage, message: "The editor changed. Click Format code to try again." })
+                return
+            }
+            if (formatted !== source) {
+                view.dispatch({
+                    changes: { from: 0, to: doc.length, insert: formatted },
+                    selection: { anchor: Math.max(0, Math.min(cursorOffset, formatted.length)) },
+                    annotations: isolateHistory.of("full"),
+                    scrollIntoView: view.hasFocus,
+                })
+            }
+        } catch {
+            if (viewRef.current === view) {
+                setFormatStatus({ language: activeLanguage, message: "Could not format this code. Check its syntax and try again." })
+            }
+        } finally {
+            setFormatting(false)
+        }
+    }
 
     function handleTabKeyDown(event, language) {
         const index = LANGUAGES.indexOf(language)
@@ -175,7 +217,7 @@ function EditorPanel({
 
             <div className="panel-controls editor-header-actions">
 
-                <EditorTools />
+                <EditorTools onFormat={handleFormat} formatting={formatting} />
 
                 {/*
                     Editor collapses toward the left side of the
@@ -211,6 +253,7 @@ function EditorPanel({
             className="editor-panel"
         >
             <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} documentStats={<EditorDocumentStats session={session} language={activeLanguage} />} />
+            {formatStatus?.language === activeLanguage && <p className="editor-format-status" role="status">{formatStatus.message}</p>}
             {LANGUAGES.map((language) => (
                 <div
                     key={language}

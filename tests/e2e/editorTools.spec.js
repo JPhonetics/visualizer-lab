@@ -41,6 +41,8 @@ test("Help documents shortcuts and facts; modal Escape returns focus and indenta
     const help = page.getByRole("button", { name: "Editor help", exact: true })
     await help.click()
     const dialog = page.getByRole("dialog", { name: "Editor help", exact: true })
+    await expect(dialog.getByRole("heading", { name: "How the three tabs work together" })).toBeVisible()
+    await expect(dialog).toContainText("Undo restores the original code in one step")
     await expect(dialog).toContainText("Ctrl/Cmd + ]")
     await expect(dialog).toContainText("Save As creates another named copy")
     await expect(dialog).toContainText("Clearing site data removes it")
@@ -50,10 +52,9 @@ test("Help documents shortcuts and facts; modal Escape returns focus and indenta
     // With one dialog control, native Tab may visit browser chrome; Shift+Tab
     // returns to the modal instead of focusing the inert page behind it.
     await page.keyboard.press("Shift+Tab")
-    await expect(page.getByRole("button", { name: "Close editor settings" })).toBeFocused()
+    await expect(page.getByRole("button", { name: "Close editor help" })).toBeFocused()
     await page.keyboard.press("Escape")
     await expect(help).toBeFocused()
-    await expect(page.getByRole("button", { name: "Format code (coming later)" })).toBeDisabled()
     const html = page.getByRole("textbox", { name: "HTML code editor" })
     await html.fill("hello")
     await html.press("ControlOrMeta+]")
@@ -63,8 +64,36 @@ test("Help documents shortcuts and facts; modal Escape returns focus and indenta
     await page.setViewportSize({ width: 700, height: 500 })
     await help.click()
     await expect(dialog).toBeInViewport()
-    await page.getByRole("button", { name: "Close editor settings" }).click()
+    await page.getByRole("button", { name: "Close editor help" }).click()
     await expect(help).toBeFocused()
+})
+
+test("Format code formats the active tab and can be undone in one step", async ({ page }) => {
+    await page.goto("/frontend")
+    const format = page.getByRole("button", { name: "Format code", exact: true })
+
+    for (const [language, source, expected] of [
+        ["HTML", "<button id=demo>Click me</button>", '<button id="demo">Click me</button>\n'],
+        ["CSS", "p{color:red}", "p {\n    color: red;\n}\n"],
+        ["JavaScript", "const answer={x:1}", "const answer = { x: 1 };\n"],
+    ]) {
+        await page.getByRole("tab", { name: language, exact: true }).click()
+        const editor = page.getByRole("textbox", { name: `${language} code editor` })
+        const readSource = () => editor.locator(".cm-line").evaluateAll(lines => lines.map(line => line.textContent).join("\n"))
+        await editor.fill(source)
+        await format.click()
+        await expect.poll(readSource).toBe(expected)
+        await editor.press("ControlOrMeta+z")
+        await expect.poll(readSource).toBe(source)
+    }
+
+    const javascript = page.getByRole("textbox", { name: "JavaScript code editor" })
+    await javascript.fill("const =")
+    await format.click()
+    await expect(page.getByRole("status").filter({ hasText: "Could not format this code" })).toBeVisible()
+    await expect(javascript).toHaveText("const =")
+    await page.getByRole("tab", { name: "HTML", exact: true }).click()
+    await expect(page.getByRole("textbox", { name: "HTML code editor" })).toHaveText("<button id=demo>Click me</button>")
 })
 
 test("invalid stored editor sizes fall back safely", async ({ page }) => {
