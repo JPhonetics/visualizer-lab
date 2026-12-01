@@ -284,6 +284,13 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     await expect(searchClose.locator("svg")).toHaveCSS("width", "16px")
     await expect(searchClose.locator("svg")).toHaveCSS("height", "16px")
     const popupColor = await search.evaluate(panel => getComputedStyle(panel).backgroundColor)
+    const header = search.locator(".floating-editor-search-header")
+    const blockPadding = await header.evaluate(element => getComputedStyle(element).paddingBlockStart)
+    const inlinePadding = await header.evaluate(element => getComputedStyle(element).paddingInlineEnd)
+    async function expectPopupPadding(popup) {
+        await expect(popup).toHaveCSS("padding-block", blockPadding)
+        await expect(popup).toHaveCSS("padding-inline", inlinePadding)
+    }
     await lineTrigger.click()
     await expect(search).toHaveCount(0)
     await expectAnchored(lineTrigger, line)
@@ -294,11 +301,13 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     await zoomTrigger.click()
     await expectAnchored(zoomTrigger, zoom, false)
     await expect(zoom).toHaveCSS("background-color", popupColor)
+    await expectPopupPadding(zoom)
     const textSizeTrigger = page.getByRole("button", { name: "Editor text size", exact: true })
     const textSize = page.getByRole("dialog", { name: "Editor text size", exact: true })
     await textSizeTrigger.click()
     await expectAnchored(textSizeTrigger, textSize, false)
     await expect(textSize).toHaveCSS("background-color", popupColor)
+    await expectPopupPadding(textSize)
 })
 
 
