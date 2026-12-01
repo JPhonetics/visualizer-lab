@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from "react"
 
+function validMeasurements(measurements) {
+    if (measurements === null) return true
+    const { tag, margin, border, padding, content } = measurements ?? {}
+    const validSides = (values, length) => Array.isArray(values) && values.length === length && Array.from(values).every(Number.isFinite)
+    return typeof tag === "string" && /^[\w:-]{1,64}$/.test(tag)
+        && validSides(margin, 4) && validSides(border, 4) && validSides(padding, 4) && validSides(content, 2)
+}
+
 export default function usePreviewBoxModel(html) {
     const [enabled, setEnabled] = useState(false)
+    const [measurements, setMeasurements] = useState(null)
     const frameRef = useRef(null)
     const selectedPath = useRef(null)
 
@@ -13,6 +22,16 @@ export default function usePreviewBoxModel(html) {
         if (!enabled) return
         function receiveSelection(event) {
             if (event.origin !== "null" || event.source !== frameRef.current?.contentWindow) return
+            if (event.data?.type === "visualizer-box-model-measured" && validMeasurements(event.data.measurements)) {
+                const value = event.data.measurements
+                setMeasurements(value && {
+                    tag: value.tag,
+                    margin: Array.from(value.margin),
+                    border: Array.from(value.border),
+                    padding: Array.from(value.padding),
+                    content: Array.from(value.content),
+                })
+            }
             if (event.data?.type !== "visualizer-box-model-selected") return
             const { path } = event.data
             if (!Array.isArray(path) || path.length > 64) return
@@ -26,19 +45,21 @@ export default function usePreviewBoxModel(html) {
     }, [enabled])
 
     function restoreSelection() {
-        if (enabled && selectedPath.current) {
+        if (!enabled) return
+        if (selectedPath.current) {
             // Sandboxed srcdoc has an opaque origin. Only the current frame gets indexes.
             frameRef.current?.contentWindow?.postMessage({
                 type: "visualizer-box-model-restore",
                 path: selectedPath.current,
             }, "*")
-        }
+        } else setMeasurements(null)
     }
 
     function toggle() {
         selectedPath.current = null
+        setMeasurements(null)
         setEnabled(previous => !previous)
     }
 
-    return { enabled, frameRef, restoreSelection, toggle }
+    return { enabled, frameRef, measurements, restoreSelection, toggle }
 }

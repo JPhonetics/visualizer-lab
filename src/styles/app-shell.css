@@ -1040,6 +1040,97 @@
     background-color: var(--color-accent-surface, #dbeafe);
 }
 
+.box-model-popup {
+    position: fixed;
+    z-index: 40;
+    box-sizing: border-box;
+    width: min(300px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-popup);
+    color: var(--color-text);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+    font-size: 13px;
+}
+
+.box-model-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+    border-bottom: 1px solid var(--color-border-soft);
+    cursor: grab;
+    touch-action: none;
+}
+
+.box-model-popup-header h2 {
+    margin: 0;
+    font: inherit;
+    font-weight: 600;
+}
+
+.box-model-grip {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: inherit;
+}
+
+.box-model-popup-header:active {
+    cursor: grabbing;
+}
+
+.box-model-readout {
+    padding: 10px var(--popup-padding-inline);
+}
+
+.box-model-readout p,
+.box-model-readout dl,
+.box-model-readout dd {
+    margin: 0;
+}
+
+.box-model-readout dl {
+    margin-top: 6px;
+}
+
+.box-model-measurement {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 2px;
+}
+
+.box-model-measurement dt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: capitalize;
+}
+
+.box-model-measurement dt::before {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background-color: var(--box-model-swatch);
+    content: "";
+}
+
+.box-model-margin { --box-model-swatch: #86efac; }
+.box-model-border { --box-model-swatch: #fbbf24; }
+.box-model-padding { --box-model-swatch: #38bdf8; }
+.box-model-content { --box-model-swatch: #818cf8; }
+
+.box-model-measurement dd {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
 
 /* ==============================
    PREVIEW CSS / JS TOGGLES

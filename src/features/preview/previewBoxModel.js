@@ -11,35 +11,23 @@ function runBoxModelInspector() {
             .border { border-color: #fbbf24cc; }
             .padding { border-color: #38bdf8b3; }
             .content { border: 0; background: #818cf866; }
-            .panel { position: fixed; inset: auto 8px 8px; width: max-content; max-width: calc(100% - 16px);
-                box-sizing: border-box; padding: 8px 10px; border-radius: 8px; background: #172033;
-                color: #f8fafc; box-shadow: 0 2px 8px #0006; font: 12px/1.4 system-ui, sans-serif; }
-            dl { margin: 5px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; }
-            dt { font-weight: 600; }
-            dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-            small { color: #cbd5e1; }
         </style>
         <div class="layer margin" hidden></div>
         <div class="layer border" hidden></div>
         <div class="layer padding" hidden></div>
         <div class="layer content" hidden></div>
-        <div class="panel" role="status" aria-label="Box Model measurements">
-            <strong>Box Model</strong> <span id="element"></span>
-            <div id="prompt">Click an element to inspect its spacing.</div>
-            <div id="metrics" hidden>
-                <small>Top · Right · Bottom · Left</small>
-                <dl>
-                    <dt style="color:#86efac">Margin</dt><dd id="margin"></dd>
-                    <dt style="color:#fbbf24">Border</dt><dd id="border"></dd>
-                    <dt style="color:#38bdf8">Padding</dt><dd id="padding"></dd>
-                    <dt style="color:#a5b4fc">Content</dt><dd id="content"></dd>
-                </dl>
-            </div>
-        </div>
     `
 
     let selected = null
+    let lastMeasurements
     const observer = new ResizeObserver(draw)
+
+    function publish(measurements) {
+        const next = JSON.stringify(measurements)
+        if (next === lastMeasurements) return
+        lastMeasurements = next
+        window.parent.postMessage({ type: "visualizer-box-model-measured", measurements }, "*")
+    }
 
     function drawLayer(name, rect, widths = [0, 0, 0, 0]) {
         const layer = shadow.querySelector("." + name)
@@ -59,10 +47,10 @@ function runBoxModelInspector() {
     function draw() {
         const hasSelection = Boolean(selected?.isConnected)
         for (const layer of shadow.querySelectorAll(".layer")) layer.hidden = !hasSelection
-        shadow.getElementById("prompt").hidden = hasSelection
-        shadow.getElementById("metrics").hidden = !hasSelection
-        shadow.getElementById("element").textContent = hasSelection ? "<" + selected.localName + ">" : ""
-        if (!hasSelection) return
+        if (!hasSelection) {
+            publish(null)
+            return
+        }
 
         const style = getComputedStyle(selected)
         const margin = sides.map(side => parseFloat(style.getPropertyValue("margin-" + side)) || 0)
@@ -77,11 +65,10 @@ function runBoxModelInspector() {
         drawLayer("padding", paddingBox, padding)
         drawLayer("content", contentBox)
 
-        const px = number => Number(number.toFixed(2)) + " px"
-        for (const [name, values] of [["margin", margin], ["border", border], ["padding", padding]]) {
-            shadow.getElementById(name).textContent = values.map(px).join(" · ")
-        }
-        shadow.getElementById("content").textContent = px(Math.max(0, contentBox.width)) + " × " + px(Math.max(0, contentBox.height))
+        publish({
+            tag: selected.localName, margin, border, padding,
+            content: [Math.max(0, contentBox.width), Math.max(0, contentBox.height)],
+        })
     }
 
     function select(element) {

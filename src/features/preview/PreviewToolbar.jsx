@@ -64,6 +64,7 @@ import ZoomControl from "./ZoomControl.jsx"
 
 function PreviewToolbar({
     boxModelEnabled,
+    boxModelTriggerRef,
     currentDevice,
     isCssEnabled,
     isFullscreen,
@@ -188,7 +189,9 @@ function PreviewToolbar({
                 {onBoxModelToggle && (
                     <Button
                         className="icon-button preview-box-model-button"
+                        ref={boxModelTriggerRef}
                         aria-label="Box Model"
+                        aria-haspopup="dialog"
                         aria-pressed={boxModelEnabled}
                         title={isJsEnabled ? "Box Model" : "Turn Preview JavaScript on to inspect spacing"}
                         disabled={!isJsEnabled}

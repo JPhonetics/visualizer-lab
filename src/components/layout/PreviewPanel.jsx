@@ -1,7 +1,8 @@
-import { useMemo, useState, useSyncExternalStore } from "react"
+import { useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useHref } from "react-router-dom"
 
 import Panel from "./Panel.jsx"
+import BoxModelPopup from "../../features/preview/BoxModelPopup.jsx"
 import createPreviewDocument from "../../features/preview/previewDocument.js"
 import PreviewToolbar from "../../features/preview/PreviewToolbar.jsx"
 import PreviewViewport from "../../features/preview/PreviewViewport.jsx"
@@ -102,6 +103,7 @@ function PreviewPanel({
     const sources = useSyncExternalStore(editorSession.subscribe, editorSession.getSnapshot)
     const [debouncedSources, flushSources] = useDebouncedSources(sources)
     const boxModel = usePreviewBoxModel(debouncedSources.html)
+    const boxModelTrigger = useRef(null)
     const documentContent = useMemo(() => createPreviewDocument(debouncedSources, {
         isCssEnabled,
         isJsEnabled,
@@ -211,6 +213,7 @@ function PreviewPanel({
     const previewHeader = (
         <PreviewToolbar
             boxModelEnabled={boxModel.enabled}
+            boxModelTriggerRef={boxModelTrigger}
             currentDevice={currentDevice}
             isCssEnabled={isCssEnabled}
             isFullscreen={isFullscreen}
@@ -256,6 +259,7 @@ function PreviewPanel({
                 }
                 zoom={zoom}
             />
+            {boxModel.enabled && <BoxModelPopup triggerRef={boxModelTrigger} measurements={boxModel.measurements} onClose={boxModel.toggle} />}
             {(fullscreenError || standaloneError) && <p className="preview-source-error" role="alert">{fullscreenError || standaloneError}</p>}
         </Panel>
     )
