@@ -117,6 +117,26 @@
     transform: translateX(-50%);
 }
 
+.visualized-dock-header {
+    display: flex;
+    align-items: center;
+    gap: var(--workspace-control-gap);
+}
+
+.visualized-dock-grip {
+    cursor: grab;
+    touch-action: none;
+}
+
+.visualized-dock-grip:active {
+    cursor: grabbing;
+}
+
+.visualized-control-dock[data-zoom-below] .visualized-toolbar-shell .zoom-popup {
+    top: calc(100% + var(--popup-gap));
+    bottom: auto;
+}
+
 
 /* ============================================================
    VISUALIZED TAB

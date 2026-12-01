@@ -1994,6 +1994,11 @@
     background-color: var(--color-background);
 }
 
+.preview-panel:fullscreen .preview-header-layout {
+    max-width: 520px;
+    margin-inline: auto;
+}
+
 .preview-source-error {
     position: absolute;
     z-index: 1;

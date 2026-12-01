@@ -1,6 +1,7 @@
 import {
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from "react"
 import { useSearchParams } from "react-router-dom"
@@ -16,6 +17,14 @@ import useVisualizedSources from "../features/preview/useVisualizedSources.js"
 import { getSavedTheme, THEME_STORAGE_KEY, watchThemePreference } from "../features/theme/themePreference.js"
 
 import "../styles/visualized-page.css"
+
+function clampDockPosition(dock, { left, top }) {
+    const viewport = document.documentElement
+    return {
+        left: Math.max(0, Math.min(left, viewport.clientWidth - dock.offsetWidth)),
+        top: Math.max(0, Math.min(top, viewport.clientHeight - dock.offsetHeight)),
+    }
+}
 
 // ==============================
 // VISUALIZED PAGE
@@ -201,6 +210,27 @@ function VisualizedPage() {
     }, [])
 
     const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
+    const dockRef = useRef(null)
+    const dragOffset = useRef(null)
+    const [dockPosition, setDockPosition] = useState(null)
+
+    function moveDock(left, top) {
+        setDockPosition(clampDockPosition(dockRef.current, { left, top }))
+    }
+
+    useEffect(() => {
+        const dock = dockRef.current
+        const observer = new ResizeObserver(() => {
+            setDockPosition(previous => {
+                if (!previous) return previous
+                const next = clampDockPosition(dock, previous)
+                return next.left === previous.left && next.top === previous.top ? previous : next
+            })
+        })
+        observer.observe(dock)
+        observer.observe(document.documentElement)
+        return () => observer.disconnect()
+    }, [])
 
     return (
         <main ref={fullscreenRef} className="visualized-page">
@@ -241,6 +271,9 @@ function VisualizedPage() {
                 ============================== */}
 
             <div
+                ref={dockRef}
+                style={dockPosition ? { ...dockPosition, bottom: "auto", transform: "none" } : undefined}
+                data-zoom-below={dockPosition?.top < 160 || undefined}
                 className={`visualized-control-dock ${
                     isControlsExpanded
                         ? "expanded"
@@ -262,24 +295,55 @@ function VisualizedPage() {
                     -> the dimensions move into this tab so viewport
                     information remains visible.
                 */}
-                <button
-                    className="visualized-tab"
-                    type="button"
-                    aria-expanded={isControlsExpanded}
-                    onClick={handleControlsToggle}
-                >
-                    <span className="visualized-tab-title">
-                        Visualized
-                    </span>
-
-                    {!isControlsExpanded && (
-                        <span className="visualized-tab-size">
-                            {previewSize.width}
-                            {" × "}
-                            {previewSize.height}
+                <div className="visualized-dock-header">
+                    <button
+                        className="visualized-tab"
+                        type="button"
+                        aria-expanded={isControlsExpanded}
+                        onClick={handleControlsToggle}
+                    >
+                        <span className="visualized-tab-title">
+                            Visualized
                         </span>
-                    )}
-                </button>
+
+                        {!isControlsExpanded && (
+                            <span className="visualized-tab-size">
+                                {previewSize.width}
+                                {" × "}
+                                {previewSize.height}
+                            </span>
+                        )}
+                    </button>
+                    <button
+                        className="button icon-button visualized-dock-grip"
+                        type="button"
+                        title="Drag to move toolbar"
+                        aria-label="Move toolbar with the arrow keys"
+                        onPointerDown={event => {
+                            if (event.button !== 0 || dragOffset.current) return
+                            const { left, top } = dockRef.current.getBoundingClientRect()
+                            dragOffset.current = { id: event.pointerId, x: event.clientX - left, y: event.clientY - top }
+                            event.currentTarget.setPointerCapture(event.pointerId)
+                        }}
+                        onPointerMove={event => {
+                            const offset = dragOffset.current
+                            if (offset?.id === event.pointerId) moveDock(event.clientX - offset.x, event.clientY - offset.y)
+                        }}
+                        onLostPointerCapture={() => { dragOffset.current = null }}
+                        onKeyDown={event => {
+                            const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+                            const direction = directions[event.key]
+                            if (!direction) return
+                            event.preventDefault()
+                            const { left, top } = dockRef.current.getBoundingClientRect()
+                            moveDock(left + direction[0] * 12, top + direction[1] * 12)
+                        }}
+                    >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M8 2v12M2 8h12M6 4l2-2 2 2M6 12l2 2 2-2M4 6 2 8l2 2m8-4 2 2-2 2" />
+                        </svg>
+                    </button>
+                </div>
 
 
                 {/* ==============================
