@@ -63,6 +63,7 @@ export default function createSearchPanel(view) {
         const count = total > MATCH_LIMIT ? `${MATCH_LIMIT}+` : total
         const message = `${selected} of ${count} ${total === 1 ? "match" : "matches"}`
         if (status.textContent !== message) status.textContent = message
+        if (total === 0 && matchButtons.includes(document.activeElement)) fields.search.focus()
         for (const button of matchButtons) button.disabled = total === 0
     }
 

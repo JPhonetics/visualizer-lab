@@ -208,6 +208,7 @@ test("find and replace edits only the active language and supports undo", async 
     await replace.fill("two")
     await panel.getByRole("button", { name: "Replace all", exact: true }).click()
     await expect(js).toHaveText('const text = "two two"')
+    await expect(find).toBeFocused()
     await page.keyboard.press("Escape")
     await expect(find).toHaveCount(0)
     await page.getByRole("button", { name: "Undo", exact: true }).click()
