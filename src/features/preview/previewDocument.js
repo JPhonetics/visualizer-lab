@@ -1,11 +1,19 @@
+import { previewBoxModelScript } from "./previewBoxModel.js"
+
 // Parse in an inert, detached document: no user HTML is attached to the app DOM.
 // Serialization is consumed only by the sandboxed iframe. The CSS switch controls
 // the CSS editor layer; inline HTML styles remain part of the HTML document.
 export default function createPreviewDocument({ html = "", css = "", javascript = "" }, {
     isCssEnabled = true,
     isJsEnabled = true,
+    inspectBoxModel = false,
 } = {}) {
     const document = new DOMParser().parseFromString(html, "text/html")
+    if (isJsEnabled && inspectBoxModel) {
+        const inspector = document.createElement("script")
+        inspector.textContent = previewBoxModelScript
+        document.head.prepend(inspector)
+    }
     if (!document.head.querySelector("meta[charset]")) {
         const charset = document.createElement("meta")
         charset.setAttribute("charset", "UTF-8")

@@ -39,3 +39,11 @@ it("does not let closing-tag text terminate generated script or style layers", (
     expect(result.querySelectorAll("style")).toHaveLength(1)
     expect(result.querySelector("script").textContent).toContain("<\\/script")
 })
+
+it("only injects the Box Model inspector when requested and scripts are enabled", () => {
+    const source = { html: "<p>Content</p>" }
+    expect(parse(createPreviewDocument(source)).querySelector("script")).toBeNull()
+    expect(parse(createPreviewDocument(source, { inspectBoxModel: true, isJsEnabled: false })).querySelector("script")).toBeNull()
+    expect(parse(createPreviewDocument(source, { inspectBoxModel: true })).querySelector("script").textContent)
+        .toContain("visualizer-box-model-selected")
+})

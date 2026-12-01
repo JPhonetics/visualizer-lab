@@ -63,11 +63,13 @@ import ZoomControl from "./ZoomControl.jsx"
 
 
 function PreviewToolbar({
+    boxModelEnabled,
     currentDevice,
     isCssEnabled,
     isFullscreen,
     isJsEnabled,
     onCollapse,
+    onBoxModelToggle,
     onCssToggle,
     onDeviceChange,
     onFullscreenToggle,
@@ -182,6 +184,22 @@ function PreviewToolbar({
             </span>
 
             <div className="panel-controls">
+
+                {onBoxModelToggle && (
+                    <Button
+                        className="icon-button preview-box-model-button"
+                        aria-label="Box Model"
+                        aria-pressed={boxModelEnabled}
+                        title={isJsEnabled ? "Box Model" : "Turn Preview JavaScript on to inspect spacing"}
+                        disabled={!isJsEnabled}
+                        onClick={onBoxModelToggle}
+                    >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                            <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
+                            <rect x="5" y="5" width="6" height="6" rx="0.5" />
+                        </svg>
+                    </Button>
+                )}
 
                 <Button
                     className="icon-button"

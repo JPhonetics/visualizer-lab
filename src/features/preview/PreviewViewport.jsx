@@ -68,6 +68,8 @@ function PreviewViewport({
     currentDevice,
     isJsEnabled = true,
     documentContent,
+    frameRef,
+    onFrameLoad,
     previewReloadKey,
     previewViewportRef,
     zoom,
@@ -193,6 +195,8 @@ function PreviewViewport({
                         <PreviewFrame
                             key={`${previewReloadKey}-${isJsEnabled}`}
                             isJsEnabled={isJsEnabled}
+                            frameRef={frameRef}
+                            onLoad={onFrameLoad}
                             documentContent={
                                 documentContent
                             }

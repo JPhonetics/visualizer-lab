@@ -1035,6 +1035,11 @@
     justify-content: flex-end;
 }
 
+.preview-header-layout .preview-box-model-button[aria-pressed="true"] {
+    color: var(--color-accent, #1d4ed8);
+    background-color: var(--color-accent-surface, #dbeafe);
+}
+
 
 /* ==============================
    PREVIEW CSS / JS TOGGLES

@@ -6,6 +6,7 @@ import createPreviewDocument from "../../features/preview/previewDocument.js"
 import PreviewToolbar from "../../features/preview/PreviewToolbar.jsx"
 import PreviewViewport from "../../features/preview/PreviewViewport.jsx"
 import useDebouncedSources from "../../features/preview/useDebouncedSources.js"
+import usePreviewBoxModel from "../../features/preview/usePreviewBoxModel.js"
 import usePreviewControls from "../../features/preview/usePreviewControls.js"
 import usePreviewFullscreen from "../../features/preview/usePreviewFullscreen.js"
 import usePreviewSize from "../../features/preview/usePreviewSize.js"
@@ -100,10 +101,12 @@ function PreviewPanel({
     const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
     const sources = useSyncExternalStore(editorSession.subscribe, editorSession.getSnapshot)
     const [debouncedSources, flushSources] = useDebouncedSources(sources)
+    const boxModel = usePreviewBoxModel(debouncedSources.html)
     const documentContent = useMemo(() => createPreviewDocument(debouncedSources, {
         isCssEnabled,
         isJsEnabled,
-    }), [debouncedSources, isCssEnabled, isJsEnabled])
+        inspectBoxModel: boxModel.enabled,
+    }), [debouncedSources, isCssEnabled, isJsEnabled, boxModel.enabled])
 
     function handleReload() {
         flushSources()
@@ -207,15 +210,20 @@ function PreviewPanel({
 
     const previewHeader = (
         <PreviewToolbar
+            boxModelEnabled={boxModel.enabled}
             currentDevice={currentDevice}
             isCssEnabled={isCssEnabled}
             isFullscreen={isFullscreen}
             isJsEnabled={isJsEnabled}
             onCollapse={onCollapse}
+            onBoxModelToggle={boxModel.toggle}
             onCssToggle={handleCssToggle}
             onDeviceChange={handleDeviceChange}
             onFullscreenToggle={onFullscreenToggle}
-            onJsToggle={handleJsToggle}
+            onJsToggle={() => {
+                if (boxModel.enabled) boxModel.toggle()
+                handleJsToggle()
+            }}
             onOpenNewTab={handleOpenNewTab}
             onReload={handleReload}
             onZoomChange={setZoom}
@@ -234,6 +242,7 @@ function PreviewPanel({
         >
             <PreviewViewport
                 currentDevice={currentDevice}
+                frameRef={boxModel.frameRef}
                 isJsEnabled={isJsEnabled}
                 documentContent={
                     documentContent
@@ -241,6 +250,7 @@ function PreviewPanel({
                 previewReloadKey={
                     previewReloadKey
                 }
+                onFrameLoad={boxModel.restoreSelection}
                 previewViewportRef={
                     previewViewportRef
                 }

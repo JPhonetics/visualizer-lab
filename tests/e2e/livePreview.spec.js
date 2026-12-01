@@ -1,5 +1,35 @@
 import { expect, test } from "@playwright/test"
 
+test("Box Model inspects spacing and keeps the selection through CSS edits", async ({ page }) => {
+    await page.goto("/frontend")
+    const frame = page.frameLocator(".preview-frame")
+    await page.getByRole("textbox", { name: "HTML code editor" }).fill('<button id="sample" onclick="this.textContent=\'Changed\'">Sample</button>')
+    await page.getByRole("tab", { name: "CSS", exact: true }).click()
+    const css = page.getByRole("textbox", { name: "CSS code editor" })
+    await css.fill("#sample { margin: 4px; border: 2px solid; padding: 8px 12px; }")
+
+    const boxModel = page.getByRole("button", { name: "Box Model", exact: true })
+    await boxModel.click()
+    await expect(boxModel).toHaveAttribute("aria-pressed", "true")
+    const measurements = frame.getByRole("status", { name: "Box Model measurements" })
+    await expect(measurements).toContainText("Click an element")
+    await frame.getByRole("button", { name: "Sample", exact: true }).click()
+    await expect(frame.getByRole("button", { name: "Sample", exact: true })).toBeVisible()
+    await expect(measurements.locator("#padding")).toHaveText("8 px · 12 px · 8 px · 12 px")
+    await expect(measurements.locator("#border")).toHaveText("2 px · 2 px · 2 px · 2 px")
+    await expect(measurements.locator("#margin")).toHaveText("4 px · 4 px · 4 px · 4 px")
+    await expect(frame.locator(".layer.padding")).toHaveCSS("border-width", "8px 12px")
+
+    await css.fill("#sample { padding: 9px 12px; }")
+    await expect(measurements.locator("#padding")).toHaveText("9 px · 12 px · 9 px · 12 px")
+    await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "allow-scripts")
+    await page.getByRole("button", { name: "JS", exact: true }).click()
+    await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "")
+    await expect(boxModel).toBeDisabled()
+    await expect(boxModel).toHaveAttribute("aria-pressed", "false")
+    await expect(measurements).toHaveCount(0)
+})
+
 test("renders editor layers, reloads scripts and keeps execution inside the iframe", async ({ page }) => {
     await page.goto("/frontend")
     const frame = page.frameLocator(".preview-frame")

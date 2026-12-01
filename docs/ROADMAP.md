@@ -38,6 +38,7 @@ Richer Help/Format behavior and visual explanations of HTML/CSS/JavaScript relat
 
 - Provide editor Help with a small example that connects all three tabs to Preview.
 - Format the active document on demand. Keep formatting in the editor's undo history and preserve the original source when formatting fails.
+- Inspect a rendered element's box model in workspace Preview and update the measurements after CSS edits without changing the source.
 
 ## Phase 9 — JavaScript Visualizer
 Editor/runtime, Run/Step/Reset, console, variable state, arrays/objects, scope, call stack, function calls, visual sharing/export.
