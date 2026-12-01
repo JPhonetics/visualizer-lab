@@ -1,0 +1,39 @@
+import { indentLess, indentMore, redo, toggleComment, undo } from "@codemirror/commands"
+
+import Button from "../../components/ui/Button.jsx"
+import { openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
+import { EditorTextSize } from "./EditorTools.jsx"
+
+const commands = [
+    { label: "Undo", run: undo, path: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" },
+    { label: "Redo", run: redo, path: "m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h3" },
+    { label: "Indent", run: indentMore, path: "M3 4h18M3 20h18M12 9h9m-9 6h9M3 12h5m-2-2 2 2-2 2" },
+    { label: "Outdent", run: indentLess, path: "M3 4h18M3 20h18M12 9h9m-9 6h9M8 12H3m2-2-2 2 2 2" },
+    { label: "Comment entire line", run: toggleComment, path: "M21 15a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2ZM8 8h9m-9 4h6" },
+    { label: "Find and replace", run: openFindAndReplace, popup: "search", path: "M15.5 15.5 21 21M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM7 10h6" },
+    { label: "Go to line", run: openGoToLine, popup: "line", path: "M4 5h16M4 12h7m-3-3 3 3-3 3M14 12h6M4 19h16" },
+]
+
+export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, documentStats }) {
+    return (
+        <div className="editor-command-bar">
+            <div className="editor-command-buttons" role="group" aria-label="Editor commands">
+                <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
+                {commands.map(({ label, run, path, popup }) => (
+                    <Button key={label} className="icon-button" aria-label={label} title={label} data-editor-popup={popup} onClick={() => {
+                        const view = viewRef.current
+                        if (!view) return
+                        // Keep editing at the selection the command just acted on.
+                        run(view)
+                        if (!popup) view.focus()
+                    }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d={path} />
+                        </svg>
+                    </Button>
+                ))}
+            </div>
+            {documentStats}
+        </div>
+    )
+}

@@ -65,10 +65,12 @@ import ZoomControl from "./ZoomControl.jsx"
 function PreviewToolbar({
     currentDevice,
     isCssEnabled,
+    isFullscreen,
     isJsEnabled,
     onCollapse,
     onCssToggle,
     onDeviceChange,
+    onFullscreenToggle,
     onJsToggle,
     onOpenNewTab,
     onReload,
@@ -109,7 +111,7 @@ function PreviewToolbar({
                             ? "active"
                             : ""
                     }`}
-                    title="Toggle the CSS editor stylesheet (HTML inline styles remain)"
+                    title={isCssEnabled ? "Turn CSS off" : "Turn CSS on"}
                     aria-pressed={isCssEnabled}
                     onClick={onCssToggle}
                 >
@@ -122,7 +124,7 @@ function PreviewToolbar({
                             ? "active"
                             : ""
                     }`}
-                    title="Toggle all Preview scripts"
+                    title={isJsEnabled ? "Turn JavaScript off" : "Turn JavaScript on"}
                     aria-pressed={isJsEnabled}
                     onClick={onJsToggle}
                 >
@@ -131,8 +133,8 @@ function PreviewToolbar({
 
                 <Button
                     className="icon-button"
-                    title="Reload preview"
-                    aria-label="Reload preview"
+                    title="Reload"
+                    aria-label="Reload"
                     onClick={onReload}
                 >
                     ↻
@@ -173,7 +175,7 @@ function PreviewToolbar({
 
             {/* Announce device changes independently of continuously measured sizes. */}
             <span className="screen-reader-only" role="status" aria-label="Preview device" aria-atomic="true">
-                {currentDevice.label} preview selected.
+                {currentDevice.label} selected.
                 {currentDevice.width
                     ? ` Width capped at ${currentDevice.width} CSS pixels.`
                     : " Width follows available space."}
@@ -183,8 +185,8 @@ function PreviewToolbar({
 
                 <Button
                     className="icon-button"
-                    title={`${currentDevice.label} preview`}
-                    aria-label={`${currentDevice.label} preview. Click to change device.`}
+                    title={currentDevice.label}
+                    aria-label={`${currentDevice.label}. Change device.`}
                     onClick={onDeviceChange}
                 >
                     <DeviceIcon deviceId={currentDevice.id} />
@@ -195,11 +197,24 @@ function PreviewToolbar({
                     onZoomChange={onZoomChange}
                 />
 
+                {onFullscreenToggle && (
+                    <Button
+                        className="icon-button"
+                        title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        onClick={onFullscreenToggle}
+                    >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d={isFullscreen ? "M2 6h4V2m8 4h-4V2M2 10h4v4m8-4h-4v4" : "M6 2H2v4m8-4h4v4M6 14H2v-4m8 4h4v-4"} />
+                        </svg>
+                    </Button>
+                )}
+
                 {showOpenNewTab && (
                     <Button
                         className="icon-button"
-                        title="Open New Tab"
-                        aria-label="Open New Tab"
+                        title="Open in new tab"
+                        aria-label="Open in new tab"
                         onClick={onOpenNewTab}
                     >
                         ↗

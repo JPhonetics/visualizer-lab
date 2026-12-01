@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from "react"
+import { useId, useRef, useState, useSyncExternalStore } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
+import EditorCommandBar from "../../features/editor/EditorCommandBar.jsx"
 import EditorTools from "../../features/editor/EditorTools.jsx"
 import useLocalStorageState from "../../hooks/useLocalStorageState.js"
 import Button from "../ui/Button.jsx"
@@ -62,6 +63,15 @@ import Panel from "./Panel.jsx"
 
 const LANGUAGES = ["html", "css", "javascript"]
 
+function EditorDocumentStats({ session, language }) {
+    const document = useSyncExternalStore(session.subscribe, () => session.getState(language).doc)
+    return (
+        <div className="editor-document-stats" aria-label="Active document counts">
+            <span>{document.lines.toLocaleString()} {document.lines === 1 ? "line" : "lines"}</span>
+            <span>{document.length.toLocaleString()} {document.length === 1 ? "character" : "characters"}</span>
+        </div>
+    )
+}
 
 function EditorPanel({
     onCollapse,
@@ -92,6 +102,8 @@ function EditorPanel({
     const fontSize = Number.isInteger(storedFontSize) && storedFontSize >= 10 && storedFontSize <= 24 ? storedFontSize : 15
     const tabsId = useId()
     const tabRefs = useRef({})
+    const viewRef = useRef(null)
+    const [gutterWidth, setGutterWidth] = useState(0)
 
     function handleTabKeyDown(event, language) {
         const index = LANGUAGES.indexOf(language)
@@ -136,6 +148,7 @@ function EditorPanel({
                 className="editor-tabs"
                 role="tablist"
                 aria-label="Editor language"
+                style={{ marginInlineStart: gutterWidth }}
             >
                 {LANGUAGES.map((language) => (
                     <Button
@@ -162,7 +175,7 @@ function EditorPanel({
 
             <div className="panel-controls editor-header-actions">
 
-                <EditorTools fontSize={fontSize} onFontSizeChange={setFontSize} />
+                <EditorTools />
 
                 {/*
                     Editor collapses toward the left side of the
@@ -197,9 +210,7 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
-            <p id="frontend-editor-note" className="editor-stage-note">
-                Current Work saves locally. Preview updates after a short pause.
-            </p>
+            <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} documentStats={<EditorDocumentStats session={session} language={activeLanguage} />} />
             {LANGUAGES.map((language) => (
                 <div
                     key={language}
@@ -210,7 +221,7 @@ function EditorPanel({
                     hidden={activeLanguage !== language}
                 >
                     {activeLanguage === language && (
-                        <CodeEditor language={language} session={session} fontSize={fontSize} />
+                        <CodeEditor language={language} session={session} fontSize={fontSize} viewRef={viewRef} onGutterWidthChange={setGutterWidth} />
                     )}
                 </div>
             ))}

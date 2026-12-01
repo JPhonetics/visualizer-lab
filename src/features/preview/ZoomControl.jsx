@@ -660,8 +660,8 @@ function ZoomControl({
 
             <Button
                 className="icon-button"
-                title="Preview zoom"
-                aria-label="Preview zoom"
+                title="Zoom"
+                aria-label="Zoom"
                 aria-expanded={isOpen}
                 onClick={handleZoomToggle}
             >
@@ -714,7 +714,7 @@ function ZoomControl({
                         type="text"
                         inputMode="numeric"
                         value={displayedZoomValue}
-                        aria-label="Preview zoom percentage"
+                        aria-label="Zoom percentage"
                         onBlur={handleZoomInputBlur}
                         onChange={handleZoomInputChange}
                         onFocus={handleZoomInputFocus}
@@ -753,7 +753,7 @@ function ZoomControl({
                             max={MAXIMUM_ZOOM}
                             step="1"
                             value={zoom}
-                            aria-label="Preview zoom"
+                            aria-label="Zoom level"
                             onChange={handleSliderChange}
                         />
 

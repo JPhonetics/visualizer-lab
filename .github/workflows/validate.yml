@@ -37,4 +37,5 @@ jobs:
                       coverage/
                       playwright-report/
                       test-results/
+                      test-results-pages/
                   retention-days: 7

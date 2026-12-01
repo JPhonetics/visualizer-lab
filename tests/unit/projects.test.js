@@ -73,6 +73,10 @@ it("retains draft, saved sources and links on failed writes, and can retry quota
     const id = workspace.getSnapshot().draft.savedId
     fail = true
     const session = workspace.getSession()
+    const stored = localStorage.getItem(PROJECTS_KEY)
+    expect(workspace.importProject({ name: "Imported", sources: { html: "replacement", css: "", javascript: "" } })).toBe(false)
+    expect(workspace.getSession()).toBe(session)
+    expect(localStorage.getItem(PROJECTS_KEY)).toBe(stored)
     expect(workspace.newWork()).toBe(false)
     expect(workspace.getSession()).toBe(session)
     expect(workspace.saveCopy("failed copy")).toBe(false)
@@ -135,7 +139,10 @@ it("updates only the linked copy, retains identity across refresh and detaches o
     const secondId = workspace.getSnapshot().draft.savedId
     workspace.open(firstId)
     edit(workspace, "updated first")
-    workspace.renameDraft("Updated")
+    expect(workspace.renameDraft("Updated")).toBe(true)
+    const renamed = createProjectWorkspace().getSnapshot()
+    expect(renamed.draft).toMatchObject({ name: "Updated", savedId: firstId, sources: { html: "updated first" } })
+    expect(renamed.saved.find(project => project.id === firstId)).toMatchObject({ name: "Untitled", sources: { html: "first" } })
     expect(workspace.saveChanges()).toBe(true)
     expect(workspace.getSnapshot().saved).toHaveLength(2)
     expect(workspace.getSnapshot().saved.find(project => project.id === secondId).sources.html).toBe("second")
@@ -202,9 +209,11 @@ it("persists the draft edit time independently of the saved version", () => {
     const draftTime = workspace.getSnapshot().draft.updatedAt
     expect(draftTime).not.toBe(savedTime)
     expect(workspace.getSnapshot().saved[0].updatedAt).toBe(savedTime)
-    expect(createProjectWorkspace().getSnapshot().draft.updatedAt).toBe(draftTime)
+    expect(createProjectWorkspace().getSnapshot().draft).toMatchObject({ updatedAt: draftTime, autoSaved: true })
+    vi.setSystemTime(new Date("2026-10-28T12:00:00Z"))
     workspace.save()
-    expect(workspace.getSnapshot().saved[0].updatedAt).toBe(draftTime)
+    expect(workspace.getSnapshot().saved[0].updatedAt).toBe("2026-10-28T12:00:00.000Z")
+    expect(createProjectWorkspace().getSnapshot().draft).toMatchObject({ updatedAt: "2026-10-28T12:00:00.000Z", autoSaved: false })
     stop()
 })
 

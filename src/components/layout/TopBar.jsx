@@ -8,8 +8,10 @@ import {
     useNavigate,
 } from "react-router-dom"
 
+import EditorHelp from "../../features/editor/EditorHelp.jsx"
 import ThemeControl from "../../features/theme/ThemeControl.jsx"
 import Button from "../ui/Button.jsx"
+import CloseIcon from "../ui/CloseIcon.jsx"
 
 // ==============================
 // TOP BAR
@@ -124,6 +126,7 @@ function getActiveVisualizer(pathname) {
 
 
 function TopBar() {
+    const aboutDialog = useRef(null)
 
     // ==============================
     // ROUTING
@@ -365,6 +368,7 @@ function TopBar() {
                 <span className="top-bar-description">
                     {activeVisualizer.description}
                 </span>
+                {activeVisualizer.id === "frontend" && <EditorHelp />}
 
             </div>
 
@@ -376,6 +380,21 @@ function TopBar() {
             <div className="top-bar-actions">
 
                 <ThemeControl />
+
+                <Button className="icon-button" aria-label="About" title="About Visualizer Lab" aria-haspopup="dialog" onClick={() => aboutDialog.current.showModal()}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 11v5m0-8v.01" />
+                    </svg>
+                </Button>
+                <dialog className="workspace-info-dialog" ref={aboutDialog} aria-labelledby="workspace-about-title">
+                    <div className="workspace-info-dialog-heading">
+                        <h2 id="workspace-about-title">About Visualizer Lab</h2>
+                        <Button className="icon-button" aria-label="Close About" title="Close" onClick={() => aboutDialog.current.close()}><CloseIcon /></Button>
+                    </div>
+                    <p>Visualizer Lab is a browser-based workspace for learning and experimenting with HTML, CSS, and JavaScript. Edit your code and see the result in a live preview.</p>
+                    <p>Start with a template or a blank project. Your projects are saved in this browser, and JSON export lets you take a copy with you.</p>
+                </dialog>
 
                 <Button className="button-accent">
                     ☕ Coffee

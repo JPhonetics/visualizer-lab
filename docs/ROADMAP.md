@@ -1,12 +1,7 @@
 # Visualizer Lab — Roadmap
 
-Active work: checkpoint Phase 6 Templates on `codex/templates`, based on Local
-Projects commit 690a35e. The remote Local Projects branch remains unmerged into
-`main`. Templates passed human review November 30, 2026, after LAN-origin Save and
-standalone Preview fixes. Foundation, testing, Pages preparation, editor and Live
-Preview are merged. Foundation is published; HTTPS was repaired and enforcement
-verified October 28, 2026. Later application milestones still require separately
-approved deployments.
+Active work is Phase 7 project files. Foundation through Templates are merged
+and deployed to visualizerlab.dev from commit `935587b`.
 
 ## Phase 1 — Frontend Foundation
 Shell, Sidebar, Editor/Preview layout, resize/collapse behavior, theme, Preview controls, Visualized page, routing, selector, SPA fallback, UI cleanup, lint/build.
@@ -31,6 +26,11 @@ Template format, starter templates, template loading, overwrite/confirmation beh
 
 ## Phase 7 — Portability and Sharing
 Export/import, versioned project format, compact share URL where practical, validation/security of imported data, optional cloud share IDs later.
+
+- Export the live Current Work draft or an individual Saved Work snapshot as a versioned JSON file with its name and all three source documents.
+- Validate the file before asking for confirmation. A successful import replaces Current Work and starts fresh undo history while preserving Saved Work.
+- Invalid files, cancellation, and failed writes leave the editor session and Saved Work intact. The same export can be imported in a fresh browser profile and restored after reload.
+- Imported source follows the existing Live Preview settings and iframe isolation after confirmation.
 
 ## Phase 8 — Frontend Learning Features
 Richer Help/Format behavior and visual explanations of HTML/CSS/JavaScript relationships.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
+import { getPopupGap } from "../../components/ui/popupSpacing.js"
 
 // Reuse Preview zoom's value/slider/reset styling and commit-on-blur behavior.
 // A fixed portal keeps the small popover outside the editor panel's clipping box.
@@ -59,18 +60,22 @@ export default function FontSizeControl({ children, fontSize, onFontSizeChange }
             <Button ref={trigger} className="icon-button editor-tool-button" aria-label="Editor text size" title={`Editor text size: ${fontSize}px`} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popupId : undefined} onClick={() => {
                 if (open) { commit(); close(); return }
                 const bounds = trigger.current.getBoundingClientRect()
-                setPosition({ left: Math.max(8, Math.min(bounds.right - 220, window.innerWidth - 228)), top: Math.max(8, Math.min(bounds.bottom + 8, window.innerHeight - 150)) })
+                setPosition({ left: Math.max(8, Math.min(bounds.right - 220, window.innerWidth - 228)), top: Math.max(8, Math.min(bounds.bottom + getPopupGap(), window.innerHeight - 150)) })
             }}>{children}</Button>
             {open && createPortal(
                 <div ref={popup} id={popupId} role="dialog" aria-label="Editor text size" className="zoom-popup font-size-popup" style={position}>
-                    <div className="font-size-value">
-                        <input ref={input} className="zoom-value-input" type="text" inputMode="numeric" maxLength={3} aria-label="Editor font size in pixels" value={draft === null ? String(fontSize) : draft}
-                            onFocus={event => { pending.current = String(fontSize); setDraft(String(fontSize)); event.currentTarget.select() }}
-                            onChange={event => { pending.current = event.target.value.replace(/\D/g, ""); setDraft(pending.current) }}
-                            onBlur={commit}
-                            onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); event.currentTarget.blur() } }} />
-                        <span className="font-size-unit" aria-hidden="true">px</span>
-                    </div>
+                    <input ref={input} className="zoom-value-input" type="text" inputMode="numeric" maxLength={3} aria-label="Editor font size in pixels" value={draft === null ? `${fontSize}px` : draft}
+                        onFocus={event => {
+                            const value = String(fontSize)
+                            pending.current = value
+                            // Select the digits before the browser can insert new input.
+                            event.currentTarget.value = value
+                            setDraft(value)
+                            event.currentTarget.select()
+                        }}
+                        onChange={event => { pending.current = event.target.value.replace(/\D/g, ""); setDraft(pending.current) }}
+                        onBlur={commit}
+                        onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); commit(); event.currentTarget.blur() } }} />
                     <div className="zoom-slider-row">
                         <span className="zoom-limit">10</span>
                         <input className="zoom-slider" type="range" min="10" max="24" step="1" value={fontSize} aria-label="Editor font size" onChange={event => onFontSizeChange(Number(event.target.value))} />

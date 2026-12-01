@@ -16,13 +16,16 @@ entry; Save explicitly updates its name/source in place without adding
 another row. Autosave restores the draft only, so saved output stays unchanged
 until Save is used. The link survives refresh; New Work or deleting the
 linked entry clears it. Save remains available for both new and opened work.
-Duplicate names are allowed; each compact row and Current Work show their last-edited date/time.
-Saved rows are numbered from persisted array order. Current Work shows the linked
-saved row number beside its name; it follows reorder changes and stays independent
-of search filtering. Unlinked/new work and deleted links show no row number. Filtering retains global numbers.
+Duplicate names are allowed. Saved rows and Current Work show their save timestamps.
+Saved Projects rows are numbered from persisted array order. Filtering retains the
+global numbers. The linked saved row is highlighted. Renaming Current Work
+changes its draft name until Save is used to update the linked project.
 A top-right Reorder toggle exposes draggable tiles and keyboard up/down buttons;
 search and reorder are mutually exclusive to avoid reordering only a hidden subset.
 Reordering persists without changing IDs, draft linkage or edit timestamps.
+The Saved Projects trash button starts selection mode. Select rows and confirm to
+delete them together. Deleting the linked row keeps the current draft and clears
+its link.
 
 Source storage is separate from persisted layout preferences. Editor language,
 CSS/JS switches, device and zoom remain transient. Layout drag/pointer architecture
@@ -32,7 +35,7 @@ snapshot handoff; it does not create a saved project.
 No Templates, export/import, portable share links, cloud or other visualizers.
 
 The library has no count-based limit. Capacity is the whole-record bound below;
-more/larger saved source copies reach it sooner. Saved Work uses a thin, subdued scrollbar near the right border within remaining
+more/larger saved source copies reach it sooner. Saved Projects uses a thin, subdued scrollbar near the right border within remaining
 Sidebar space while Templates retains its requested height and resize behavior.
 
 ## Storage design
@@ -49,9 +52,9 @@ schedule writes. Page hiding, pagehide and workspace cleanup flush pending edits
 these lifecycle events are best effort, so allow the 300ms autosave delay before closing
 when possible. Undo/selection history stays in memory and resets on reload/open.
 Saved copies include ID, name, timestamp and all three source documents. Drafts
-also retain a savedId link and their own edit timestamp. Older local drafts without that optional link load
-as unlinked, preserving their source; invalid links are rejected. Missing legacy
-draft edit timestamps display “No edits yet” until edited; no date is invented.
+also retain a savedId link, their own timestamp, and whether the last draft save
+was automatic. Older drafts without a link load as unlinked and preserve their
+source. Invalid links are rejected. A draft with no timestamp shows “Not saved yet.”
 
 The reader validates structure and rejects malformed or unknown-version records
 without replacing them. There is no prior project schema to migrate; a future
@@ -89,7 +92,7 @@ Use `/frontend` at the development server URL, then refresh to load this phase.
 4. Delete one copy: cancel first and confirm it remains; then confirm deletion.
    Current Work and the other copy remain, including after refresh.
 5. Choose New work: cancel retains everything; confirm produces empty Untitled
-   documents. Refresh confirms they stay empty and Saved Work remains.
+   documents. Refresh confirms they stay empty and Saved Projects remains.
 6. Collapse Sidebar/Editor, edit, resize and switch themes. Expand Sidebar and
    refresh: data remains and controls are readable at narrow widths.
 7. Open a second workspace tab. Edit the first and pause briefly for autosave. The
@@ -108,11 +111,12 @@ selection and list/control refinements. Dedicated screen-reader and touch testin
 were not separately confirmed. The checkpoint was committed as 690a35e; merge and
 deployment need separate approval.
 
-Timestamp review: edit Current Work and wait for autosave; its edit time changes
-while the saved row's timestamp remains unchanged. Save updates the linked saved
-version's time. Both times survive refresh and use your browser's local date/time.
+Timestamp review: edit Current Work and wait for “Auto-saved” to appear while
+the saved row's timestamp stays the same. Save switches the draft to “Saved” and
+updates both timestamps. The status and times survive refresh and use the
+browser's local date and time.
 
-List/resize review: save enough entries to overflow, scroll the Saved Work list,
+List/resize review: save enough entries to overflow, scroll the Saved Projects list,
 and enlarge/shrink Templates by dragging and keyboard. Templates should retain
 its size and all saved rows should remain reachable. Use the top-right Reorder
 button, drag tiles or use up/down buttons, finish and refresh: order and sequential

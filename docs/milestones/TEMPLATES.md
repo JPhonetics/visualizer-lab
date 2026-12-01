@@ -2,8 +2,8 @@
 
 ## Scope and acceptance
 
-Provide sixteen bundled starters through a Templates button above Current Work. Saved Work search sits directly above Saved Work. The button opens a native modal dialog with a responsive grid and its own
-search over template names/descriptions. Sidebar search filters Saved Work only.
+Provide sixteen bundled starters through a Templates button above Current Work. Saved Projects search sits directly above Saved Projects. The button opens a native modal dialog with a responsive grid and its own
+search over template names/descriptions. Sidebar search filters Saved Projects only.
 
 - Opening focuses template search. Close and Escape dismiss the dialog and restore
   focus to its launcher. Keyboard navigation stays in the modal content; long lists
@@ -12,14 +12,14 @@ search over template names/descriptions. Sidebar search filters Saved Work only.
   Cancel leaves text, names, saved link and history unchanged and keeps the picker open.
 - Successful loading closes the picker, replaces all three documents together,
   sets the starter name, clears the saved-copy link and starts fresh undo history.
-  Pending Current Work rename/Save As forms close. Saved Work remains intact.
+  Pending Current Work rename/Save As forms close. Saved Projects remains intact.
 - Persist the new draft before switching the editor. Failed writes retain the
   original session/library, keep the picker open and show an accessible error.
 - Refresh restores the loaded draft. Save creates a new entry rather than
   overwriting the saved project that was open before loading a template.
 - Preview uses the existing document builder and sandbox. CSS/JS controls, Reload,
   device sizing and zoom retain their behavior.
-- Saved Work remains collapsible with a persisted preference. Sidebar-width and
+- Saved Projects remains collapsible with a persisted preference. Sidebar-width and
   editor/Preview resizing retain pointer capture, rAF updates and end-of-drag writes.
 - No external assets, new dependencies, imports, export/sharing, cloud or new visualizers.
 
@@ -66,7 +66,7 @@ code-point counting. Theme changes affect only the example inside Preview.
 
 1. Open Templates. Search a name or description; check a nonmatch, then clear it.
    Close with Escape and verify focus returns. Reopen: search should be empty.
-   Confirm that Saved Work search is independent.
+   Confirm that Saved Projects search is independent.
 2. Save a copy of current work. Choose HTML basics and cancel: edits remain and the
    picker stays open. Confirm next: picker closes, all documents change, Current Work
    gets the starter name without a saved row number, and Undo cannot restore old work.
@@ -77,7 +77,7 @@ code-point counting. Theme changes affect only the example inside Preview.
    calculator operations/division by zero, converter blank input, Text counter Clear,
    and Theme switcher/Reload. Profile email links may be restricted by the sandbox.
 5. Check both themes, narrow windows, list scrolling and keyboard navigation in the
-   picker. Saved Work collapse/expand should persist without affecting the launcher.
+   picker. Saved Projects collapse/expand should persist without affecting the launcher.
 
 Human acceptance was recorded November 30, 2026. Initial review confirmed tab
 switching, draft refresh, Preview controls and collapsed-panel retention, while

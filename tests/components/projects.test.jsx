@@ -8,7 +8,7 @@ import { PROJECTS_KEY } from "../../src/features/projects/projectStorage.js"
 
 function SearchableProjects({ projects }) {
     const [search, setSearch] = useState("")
-    return <ProjectControls projects={projects} search={search} onSearchChange={setSearch} />
+    return <ProjectControls projects={projects} renderHeader={actions => actions} search={search} onSearchChange={setSearch} />
 }
 
 it("supports rename validation and canceling destructive actions", () => {
@@ -24,10 +24,10 @@ it("supports rename validation and canceling destructive actions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" , exact: true }))
     expect(screen.getByRole("button", { name: "Open Named" })).toBeInTheDocument()
     vi.spyOn(window, "confirm").mockReturnValue(false)
-    fireEvent.click(screen.getByRole("button", { name: "New work" }))
+    fireEvent.click(screen.getByRole("button", { name: "Start a new project" }))
     expect(within(screen.getByRole("region", { name: "Current Work" })).getByRole("button", { name: "Rename current work" })).toHaveTextContent("Named")
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "absent" } })
-    expect(screen.getByText("No matching saved work.")).toBeInTheDocument()
+    expect(screen.getByText("No matching saved projects.")).toBeInTheDocument()
 })
 
 it("announces blocked data without offering an ineffective retry", () => {

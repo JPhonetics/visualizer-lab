@@ -27,20 +27,30 @@ function Sidebar({
         onResizeStart(event)
     }
 
-    return (
-        <aside className={`sidebar ${isExpanded ? "sidebar-expanded" : "sidebar-collapsed"}`}>
+    function renderHeader(projectActions) {
+        return (
             <div className="sidebar-header">
                 {isExpanded && <strong>Workspace</strong>}
+                {isExpanded && <div className="workspace-header-actions">
+                    {projectActions}
+                    <TemplatePicker projects={projects} />
+                </div>}
                 <Button
-                    className="sidebar-toggle"
+                    className="panel-collapse-button"
                     title={isExpanded ? "Collapse Workspace" : "Expand Workspace"}
                     aria-label={isExpanded ? "Collapse Workspace" : "Expand Workspace"}
                     aria-expanded={isExpanded}
                     onClick={onToggle}
                 >
-                    ☰
+                    {isExpanded ? "‹" : "›"}
                 </Button>
             </div>
+        )
+    }
+
+    return (
+        <aside className={`sidebar ${isExpanded ? "sidebar-expanded" : "sidebar-collapsed"}`}>
+            {!isExpanded && renderHeader()}
             {!isExpanded && (
                 <div className="collapsed-sidebar-label" aria-hidden="true">
                     {"Workspace".split("").map((character, index) => (
@@ -52,15 +62,12 @@ function Sidebar({
                 <div className="sidebar-main">
                     <ProjectControls
                         projects={projects}
+                        renderHeader={renderHeader}
                         search={search}
                         onSearchChange={setSearch}
                         savedWorkExpanded={savedWorkExpanded}
                         onToggleSavedWork={() => setSavedWorkExpanded(value => !value)}
-                    >
-                        <div className="template-picker-launcher">
-                            <TemplatePicker projects={projects} />
-                        </div>
-                    </ProjectControls>
+                    />
                 </div>
             )}
             {isExpanded && (

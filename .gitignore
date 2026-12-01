@@ -139,3 +139,4 @@ __pypackages__/
 # Playwright reports and traces
 playwright-report/
 test-results/
+test-results-pages/

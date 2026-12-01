@@ -117,6 +117,44 @@
     transform: translateX(-50%);
 }
 
+.visualized-control-dock.expanded .visualized-dock-header {
+    display: grid;
+    grid-template-columns: 28px auto 28px;
+    align-items: center;
+    gap: var(--workspace-control-gap);
+}
+
+.visualized-dock-header .visualized-tab {
+    grid-column: 2;
+}
+
+.visualized-dock-header .visualized-dock-grip {
+    grid-column: 3;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+}
+
+.visualized-control-dock :is(.visualized-tab, .visualized-toolbar-shell) {
+    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+}
+
+.visualized-dock-header :is(.visualized-tab, .visualized-dock-grip),
+.visualized-toolbar-shell {
+    cursor: grab;
+    touch-action: none;
+}
+
+.visualized-dock-header :is(.visualized-tab, .visualized-dock-grip):active,
+.visualized-toolbar-shell:active {
+    cursor: grabbing;
+}
+
+.visualized-control-dock[data-zoom-below] .visualized-toolbar-shell .zoom-popup {
+    top: calc(100% + var(--popup-gap));
+    bottom: auto;
+}
+
 
 /* ============================================================
    VISUALIZED TAB
@@ -151,8 +189,6 @@
     justify-content: center;
 
     gap: 1px;
-
-    padding: 6px 14px;
 
     border: 1px solid var(--color-border);
     border-radius: 10px 10px 0 0;
@@ -209,8 +245,6 @@
     );
 
     margin-top: -1px;
-
-    padding: 6px 8px;
 
     border: 1px solid var(--color-border);
     border-radius: 10px;
@@ -307,12 +341,6 @@
    ============================================================ */
 
 .visualized-toolbar-shell
-.panel-controls {
-    gap: 4px;
-}
-
-
-.visualized-toolbar-shell
 .button.preview-toggle {
     min-width: 34px;
 
@@ -346,7 +374,7 @@
 .visualized-toolbar-shell
 .zoom-popup {
     top: auto;
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + var(--popup-gap));
 }
 
 
@@ -363,8 +391,6 @@
 
     .visualized-toolbar-shell {
         width: calc(100vw - 20px);
-
-        padding: 5px 6px;
     }
 
 
