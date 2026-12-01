@@ -8,13 +8,15 @@
 }
 
 .editor-command-bar {
+    box-sizing: border-box;
+    min-height: var(--workspace-header-height, 40px);
     display: flex;
     flex: 0 0 auto;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 4px 8px;
+    gap: var(--workspace-control-gap, 3px);
+    padding: 4px var(--workspace-header-inset, 4px);
     border-bottom: 1px solid var(--color-border-soft);
     background-color: var(--color-surface);
 }
