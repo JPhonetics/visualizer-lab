@@ -29,7 +29,7 @@ export default function EditorHelp() {
                 <p>Preview updates after a short pause. Turn CSS or JS off to see what that layer contributes. Reload starts the Preview again from the current code.</p>
                 <h3>Formatting and keyboard shortcuts</h3>
                 <p><strong>Format code</strong> formats the active tab using four spaces per indentation level. Undo restores the original code in one step. Incomplete or invalid syntax can prevent formatting.</p>
-                <p><strong>Word wrap</strong> fits long lines to the editor width without editing the code. Click an arrow beside a line number to fold or unfold a block.</p>
+                <p><strong>Word wrap</strong> fits long lines to the editor width without editing the code. Beside a line number, click <strong>−</strong> to fold a block or <strong>+</strong> to unfold it.</p>
                 <ul>
                     <li><kbd>Ctrl/Cmd + ]</kbd> indents selected lines by four spaces; <kbd>Ctrl/Cmd + [</kbd> outdents.</li>
                     <li><kbd>Tab</kbd> and <kbd>Shift + Tab</kbd> move focus out of the editor. Arrow keys switch language tabs when a tab is focused.</li>

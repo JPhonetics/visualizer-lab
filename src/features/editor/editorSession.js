@@ -39,7 +39,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 searchPanelLayout.of([]),
                 wordWrapLayout.of([]),
                 lineNumbers(),
-                foldGutter(),
+                foldGutter({ openText: "−", closedText: "+" }),
                 highlightActiveLine(),
                 highlightActiveLineGutter(),
                 drawSelection(),
