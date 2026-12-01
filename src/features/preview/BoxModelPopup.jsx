@@ -16,6 +16,11 @@ function placePopup(popup, x, y) {
     popup.style.top = `${Math.max(edge, Math.min(y, viewport.clientHeight - popup.offsetHeight - edge))}px`
 }
 
+function anchorPopup(popup, trigger) {
+    const button = trigger.getBoundingClientRect()
+    placePopup(popup, button.left + (button.width - popup.offsetWidth) / 2, button.bottom + getPopupGap())
+}
+
 export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, target, idSelector, selectorChoices, onSelectorChange, onAdjust, onApply, onReset }) {
     const titleId = useId()
     const controlsId = useId()
@@ -27,12 +32,10 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
     useLayoutEffect(() => {
         const popup = popupRef.current
         function position() {
-            const button = triggerRef.current.getBoundingClientRect()
-            const rect = popup.getBoundingClientRect()
-            placePopup(popup,
-                moved.current ? rect.left : button.left + (button.width - rect.width) / 2,
-                moved.current ? rect.top : button.bottom + getPopupGap(),
-            )
+            if (moved.current) {
+                const { left, top } = popup.getBoundingClientRect()
+                placePopup(popup, left, top)
+            } else anchorPopup(popup, triggerRef.current)
         }
         position()
         const observer = new ResizeObserver(position)
@@ -51,13 +54,18 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
         triggerRef.current?.focus()
     }
 
+    function resetPosition() {
+        moved.current = false
+        anchorPopup(popupRef.current, triggerRef.current)
+    }
+
     const px = value => Number(value.toFixed(2)) + " px"
     return (
         <section ref={popupRef} className="box-model-popup" role="dialog" aria-labelledby={titleId} onKeyDown={event => {
             if (event.key === "Escape") { event.preventDefault(); close() }
         }}>
             <header className="box-model-popup-header" onPointerDown={event => {
-                if (event.button !== 0 || event.target.closest(".box-model-close")) return
+                if (event.button !== 0 || event.target.closest(".box-model-header-actions")) return
                 const { left, top } = popupRef.current.getBoundingClientRect()
                 drag.current = { id: event.pointerId, x: event.clientX - left, y: event.clientY - top }
                 event.currentTarget.setPointerCapture(event.pointerId)
@@ -75,7 +83,14 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                         move(left + delta[0], top + delta[1])
                     }}><span id={titleId}>Box Model</span></button>
                 </h2>
-                <Button className="icon-button box-model-close" aria-label="Close Box Model" title="Close" onClick={close}><CloseIcon /></Button>
+                <div className="box-model-header-actions">
+                    <Button className="icon-button" aria-label="Reset Box Model position" title="Reset position" onClick={resetPosition}>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 5a5 5 0 1 1-.4 5.2M2.5 2.5v3h3" />
+                        </svg>
+                    </Button>
+                    <Button className="icon-button" aria-label="Close Box Model" title="Close" onClick={close}><CloseIcon /></Button>
+                </div>
             </header>
             <div className="box-model-readout" role="status" aria-label="Box Model measurements">
                 {measurements ? <>
@@ -140,10 +155,10 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                     </select>
                 </label>
             ))}
-            <div className="box-model-padding-actions">
+            {measurements && <div className="box-model-padding-actions">
                 <Button disabled={!canAdjust || !adjustmentDraft} onClick={onReset}>Reset</Button>
                 <Button disabled={!canAdjust || !adjustmentDraft || !target} onClick={onApply}>Apply to CSS</Button>
-            </div>
+            </div>}
         </section>
     )
 }

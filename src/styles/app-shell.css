@@ -1071,6 +1071,11 @@
     font-weight: 600;
 }
 
+.box-model-header-actions {
+    display: flex;
+    gap: var(--workspace-control-gap);
+}
+
 .box-model-grip {
     padding: 0;
     border: 0;
