@@ -109,7 +109,7 @@ function PreviewToolbar({
                             ? "active"
                             : ""
                     }`}
-                    title="Toggle the CSS editor stylesheet (HTML inline styles remain)"
+                    title={isCssEnabled ? "Turn editor CSS off" : "Turn editor CSS on"}
                     aria-pressed={isCssEnabled}
                     onClick={onCssToggle}
                 >
@@ -122,7 +122,7 @@ function PreviewToolbar({
                             ? "active"
                             : ""
                     }`}
-                    title="Toggle all Preview scripts"
+                    title={isJsEnabled ? "Turn JavaScript off" : "Turn JavaScript on"}
                     aria-pressed={isJsEnabled}
                     onClick={onJsToggle}
                 >

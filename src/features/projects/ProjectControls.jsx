@@ -57,7 +57,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                 <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
             </>)}
             <div className="sidebar-work-area">
-                <section className="sidebar-section project-controls" aria-labelledby="current-work-heading">
+                <section className="sidebar-section project-controls current-work-section" aria-labelledby="current-work-heading">
                     <h2 id="current-work-heading" className="screen-reader-only">Current Work</h2>
                     <input ref={importInput} type="file" accept=".json,application/json" aria-label="Project file" hidden onChange={importFile} />
                     <div className="current-project-row">
