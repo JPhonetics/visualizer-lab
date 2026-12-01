@@ -29,7 +29,7 @@ test("saved project notes stay before Open and survive reload and JSON transfer"
     expect(openBounds.x - noteBounds.x - noteBounds.width).toBe(3)
     await addNote.click()
     const dialog = page.getByRole("dialog", { name: "Note for Untitled" })
-    const field = dialog.getByRole("textbox", { name: "Project note" })
+    const field = dialog.getByRole("textbox", { name: "Note for Untitled" })
     const note = "Check mobile layout.\nTry the dark theme."
     await expect(field).toBeFocused()
     await field.fill(note)

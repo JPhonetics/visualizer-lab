@@ -130,10 +130,7 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                     if (projects.saveNote(noteProject.id, note)) noteDialog.current.close()
                     else setNoteError(true)
                 }}>
-                    <label>
-                        Project note
-                        <textarea rows={5} maxLength={MAX_PROJECT_NOTE_LENGTH} value={note} onChange={event => setNote(event.target.value)} />
-                    </label>
+                    <textarea aria-labelledby={noteHeadingId} rows={5} maxLength={MAX_PROJECT_NOTE_LENGTH} value={note} onChange={event => setNote(event.target.value)} />
                     {noteError && <p role="alert">The note could not be saved.</p>}
                     <div className="bulk-project-delete-actions">
                         <Button onClick={() => noteDialog.current.close()}>Cancel</Button>

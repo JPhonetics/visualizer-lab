@@ -2285,10 +2285,14 @@
     background-color: var(--color-surface-active);
 }
 
-.project-note-dialog label {
+.project-note-dialog form {
     display: grid;
-    gap: 4px;
+    gap: 12px;
     margin-top: 12px;
+}
+
+.project-note-dialog form p {
+    margin: 0;
 }
 
 .project-note-dialog textarea {
