@@ -130,7 +130,7 @@
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: var(--color-surface);
+    background: var(--color-popup);
     color: var(--color-text);
     box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
     font-size: 13px;
@@ -349,6 +349,24 @@
 .floating-editor-search-fields .cm-goto-line .cm-textfield {
     width: min(7ch, 100%);
     font-size: 13px;
+    text-align: center;
+}
+
+.floating-editor-search-fields .cm-goto-line .cm-button {
+    display: grid;
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    place-items: center;
+    font-size: 0;
+}
+
+.floating-editor-search-fields .cm-goto-line .cm-button::before {
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    clip-path: polygon(0 44%, 71% 44%, 44% 17%, 54% 7%, 97% 50%, 54% 93%, 44% 83%, 71% 56%, 0 56%);
+    content: "";
 }
 
 .floating-editor-search-fields .cm-goto-line .cm-dialog-close {

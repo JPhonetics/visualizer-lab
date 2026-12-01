@@ -1230,7 +1230,7 @@
     border: 1px solid var(--color-border);
     border-radius: 8px;
 
-    background-color: var(--color-background);
+    background-color: var(--color-popup);
 }
 
 
@@ -2265,16 +2265,17 @@
     grid-row: 1 / span 2;
     align-self: center;
     display: grid;
-    width: var(--workspace-icon-button-size);
+    width: calc(2 * var(--workspace-icon-button-size) + var(--workspace-control-gap));
     height: var(--workspace-icon-button-size);
-    place-items: center;
+    align-items: center;
+    justify-items: end;
     cursor: pointer;
 }
 
 .project-bulk-check input {
     width: 16px;
     height: 16px;
-    margin: 0;
+    margin: 0 calc((var(--workspace-icon-button-size) - 16px) / 2) 0 0;
     accent-color: var(--color-accent);
 }
 

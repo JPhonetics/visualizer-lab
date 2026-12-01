@@ -84,7 +84,7 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                             <div className="saved-project-details">
                                 <div className="numbered-project-name">
                                     <span className="project-order-number">{index + 1}.</span>
-                                    {reordering || bulkSelection ? <span className="project-name" title={project.name}>{project.name}</span> : <ProjectName name={project.name} label={`Rename ${project.name}`} onRename={name => projects.renameSaved(project.id, name)} />}
+                                    {reordering ? <span className="project-name" title={project.name}>{project.name}</span> : <ProjectName name={project.name} label={`Rename ${project.name}`} onRename={name => projects.renameSaved(project.id, name)} />}
                                 </div>
                                 <ProjectEditTime value={project.updatedAt} showStatus={false} />
                             </div>

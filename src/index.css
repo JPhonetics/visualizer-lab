@@ -54,6 +54,7 @@ These values are the default theme.
     --color-background: #ffffff;
 
     --color-surface: #f8fafc;
+    --color-popup: var(--color-surface);
     --color-surface-hover: #f1f5f9;
     --color-surface-active: #e2e8f0;
 

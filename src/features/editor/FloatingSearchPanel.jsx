@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
+import { closeGoToLine, openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
 
 const margin = 6
 const keyMoves = {
@@ -22,18 +23,22 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
     useEffect(() => {
         const panel = panelRef.current
         const observer = new ResizeObserver(() => {
-            if (!panel.offsetWidth) return
+            if (!panel.offsetWidth) {
+                position.current = null
+                return
+            }
             if (position.current) {
                 movePanel(panel, ...position.current)
             } else {
-                const editor = editorRef.current.getBoundingClientRect()
-                movePanel(panel, editor.right - panel.offsetWidth - margin, editor.top + margin)
+                const trigger = editorRef.current.closest(".editor-panel").querySelector(`[data-editor-popup="${kind}"]`)
+                const anchor = trigger.getBoundingClientRect()
+                movePanel(panel, anchor.left + (anchor.width - panel.offsetWidth) / 2, anchor.bottom + margin)
             }
         })
         observer.observe(document.documentElement)
         observer.observe(panel)
         return () => observer.disconnect()
-    }, [editorRef])
+    }, [editorRef, kind])
 
     function movePanel(panel, x, y) {
         const viewport = document.documentElement
@@ -49,16 +54,26 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
         const view = viewRef.current
         if (!view) return
         if (kind === "search") closeSearchPanel(view)
-        else panelContainerRef.current.querySelector(".cm-dialog-close")?.click()
+        else closeGoToLine(view)
         view.focus()
     }
 
     // Escape workspace clipping so the panel can cross into Preview or the sidebar.
     return createPortal(
         <section ref={panelRef} className="floating-editor-search" data-kind={kind} aria-label={label} onKeyDown={event => {
+            const macOrControl = event.metaKey || event.ctrlKey
+            const view = viewRef.current
             if (event.key === "Escape" && !event.defaultPrevented) {
                 event.preventDefault()
                 close()
+            } else if (view && macOrControl && !event.defaultPrevented) {
+                if (kind === "line" && event.key.toLowerCase() === "f" && !event.altKey) {
+                    event.preventDefault()
+                    openFindAndReplace(view)
+                } else if (kind === "search" && event.key.toLowerCase() === "g" && event.altKey) {
+                    event.preventDefault()
+                    openGoToLine(view)
+                }
             }
         }}>
             <header className="floating-editor-search-header">
@@ -81,10 +96,8 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
                 }}>
                     {kind === "search" ? "Find & Replace" : label}
                 </button>
-                {kind === "line" && <>
-                    <div className="floating-editor-search-fields" ref={panelContainerRef} />
-                    <Button className="icon-button" aria-label={`Close ${label}`} title={`Close ${label}`} onClick={close}>×</Button>
-                </>}
+                {kind === "line" && <div className="floating-editor-search-fields" ref={panelContainerRef} />}
+                <Button className="icon-button" aria-label={`Close ${label}`} title={`Close ${label}`} onClick={close}>×</Button>
             </header>
             {kind === "search" && <div className="floating-editor-search-fields" ref={panelContainerRef} />}
         </section>,

@@ -3,12 +3,13 @@ import { css } from "@codemirror/lang-css"
 import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
 import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
-import { search, searchKeymap } from "@codemirror/search"
+import { search } from "@codemirror/search"
 import { Compartment, EditorState } from "@codemirror/state"
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
 
 import createSearchPanel from "./createSearchPanel.js"
+import { editorSearchKeymap } from "./editorPopupCommands.js"
 
 const LANGUAGES = { html, css, javascript }
 const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
@@ -45,7 +46,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 EditorState.tabSize.of(4),
                 syntaxHighlighting(highlighting),
                 // Tab intentionally remains available for keyboard focus traversal.
-                keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+                keymap.of([...defaultKeymap, ...historyKeymap, ...editorSearchKeymap]),
                 EditorView.contentAttributes.of({
                     "aria-label": `${LABELS[language]} code editor`,
                 }),

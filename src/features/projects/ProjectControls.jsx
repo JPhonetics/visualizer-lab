@@ -104,7 +104,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                         <h2 id="saved-work-heading"><Button ref={savedHeading} className="section-heading-toggle" aria-expanded={savedWorkExpanded} aria-controls="saved-work-content" onClick={() => { setReordering(false); setBulkSelection(null); onToggleSavedWork() }}>Saved Projects</Button></h2>
                         <div className="project-actions">
                             {savedWorkExpanded && (bulkSelection ? <>
-                                <Button className="project-icon-button project-delete-button" aria-label="Delete selected projects" title="Delete selected projects" disabled={selectedIds.length === 0} aria-haspopup="dialog" onClick={() => bulkConfirm.current.showModal()}><ProjectIcon type="delete" /></Button>
+                                <Button className="project-icon-button project-delete-button" aria-label="Delete selected projects" title={`Delete selected projects (${selectedIds.length})`} disabled={selectedIds.length === 0} aria-haspopup="dialog" onClick={() => bulkConfirm.current.showModal()}><ProjectIcon type="delete" /></Button>
                                 <Button ref={bulkCancel} className="project-icon-button" aria-label="Cancel selection" title="Cancel selection" onClick={exitBulkSelection}><ProjectIcon type="cancel" /></Button>
                             </> : <>
                                 <Button className="project-icon-button" aria-label="Reorder saved projects" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved projects" : reordering ? "Finish reordering" : "Reorder"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>
@@ -117,7 +117,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                     </div>
                     <div id="saved-work-content" className="saved-work-content" hidden={!savedWorkExpanded}>
                     {saved.length === 0 && <p className="sidebar-placeholder">{state.saved.length ? "No matching saved projects." : "No saved projects yet."}</p>}
-                    {bulkSelection && <p className="project-reorder-help" role="status" aria-label="Project selection">{selectedIds.length} selected</p>}
+                    {bulkSelection && <p className="screen-reader-only" role="status" aria-label="Project selection">{selectedIds.length} selected</p>}
                     <SavedProjects projects={projects} saved={saved} allSaved={state.saved} activeId={state.draft.savedId} reordering={reordering} bulkSelection={bulkSelection} onToggleSelection={toggleProjectSelection} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
                     </div>
                     <dialog ref={bulkConfirm} className="workspace-info-dialog" role="alertdialog" aria-labelledby="bulk-project-delete-title" aria-describedby="bulk-project-delete-description">

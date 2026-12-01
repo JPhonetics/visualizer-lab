@@ -1,4 +1,4 @@
-import { closeSearchPanel, findNext, findPrevious, getSearchQuery, replaceAll, replaceNext, SearchQuery, setSearchQuery } from "@codemirror/search"
+import { findNext, findPrevious, getSearchQuery, replaceAll, replaceNext, SearchQuery, setSearchQuery } from "@codemirror/search"
 import { runScopeHandlers } from "@codemirror/view"
 
 const MATCH_LIMIT = 1000
@@ -39,7 +39,6 @@ export default function createSearchPanel(view) {
             <button type="button" name="replace-one">Replace</button>
             <button type="button" name="replace-all">Replace all</button>
             <button type="button" name="reset">Reset</button>
-            <button type="button" name="close">Close</button>
         </div>
     `
     const fields = {
@@ -78,7 +77,6 @@ export default function createSearchPanel(view) {
         next: findNext,
         "replace-one": replaceNext,
         "replace-all": replaceAll,
-        close: closeSearchPanel,
         reset: () => {
             view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: "" })) })
             fields.search.focus()
