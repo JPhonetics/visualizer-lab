@@ -212,10 +212,32 @@ function VisualizedPage() {
     const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
     const dockRef = useRef(null)
     const dragOffset = useRef(null)
+    const suppressDockClick = useRef(false)
     const [dockPosition, setDockPosition] = useState(null)
 
     function moveDock(left, top) {
         setDockPosition(clampDockPosition(dockRef.current, { left, top }))
+    }
+
+    function beginDockDrag(event) {
+        if (event.button !== 0 || dragOffset.current) return
+        suppressDockClick.current = false
+        if (event.target.closest(".zoom-popup, input, select, textarea, a, button:not(.visualized-tab, .visualized-dock-grip)")) return
+        const { left, top } = dockRef.current.getBoundingClientRect()
+        const { pointerId, clientX, clientY } = event
+        dragOffset.current = { pointerId, clientX, clientY, left, top }
+        const handle = event.target.closest(".visualized-tab, .visualized-dock-grip") ?? event.currentTarget
+        handle.setPointerCapture(pointerId)
+    }
+
+    function dragDock(event) {
+        const start = dragOffset.current
+        if (start?.pointerId !== event.pointerId) return
+        const x = event.clientX - start.clientX
+        const y = event.clientY - start.clientY
+        if (!suppressDockClick.current && Math.hypot(x, y) < 4) return
+        suppressDockClick.current = true
+        moveDock(start.left + x, start.top + y)
     }
 
     useEffect(() => {
@@ -274,6 +296,9 @@ function VisualizedPage() {
                 ref={dockRef}
                 style={dockPosition ? { ...dockPosition, bottom: "auto", transform: "none" } : undefined}
                 data-zoom-below={dockPosition?.top < 160 || undefined}
+                onPointerDown={beginDockDrag}
+                onPointerMove={dragDock}
+                onLostPointerCapture={() => { dragOffset.current = null }}
                 className={`visualized-control-dock ${
                     isControlsExpanded
                         ? "expanded"
@@ -300,7 +325,9 @@ function VisualizedPage() {
                         className="visualized-tab"
                         type="button"
                         aria-expanded={isControlsExpanded}
-                        onClick={handleControlsToggle}
+                        onClick={event => {
+                            if (event.detail === 0 || !suppressDockClick.current) handleControlsToggle()
+                        }}
                     >
                         <span className="visualized-tab-title">
                             Visualized
@@ -319,17 +346,6 @@ function VisualizedPage() {
                         type="button"
                         title="Drag to move toolbar"
                         aria-label="Move toolbar with the arrow keys"
-                        onPointerDown={event => {
-                            if (event.button !== 0 || dragOffset.current) return
-                            const { left, top } = dockRef.current.getBoundingClientRect()
-                            dragOffset.current = { id: event.pointerId, x: event.clientX - left, y: event.clientY - top }
-                            event.currentTarget.setPointerCapture(event.pointerId)
-                        }}
-                        onPointerMove={event => {
-                            const offset = dragOffset.current
-                            if (offset?.id === event.pointerId) moveDock(event.clientX - offset.x, event.clientY - offset.y)
-                        }}
-                        onLostPointerCapture={() => { dragOffset.current = null }}
                         onKeyDown={event => {
                             const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
                             const direction = directions[event.key]
