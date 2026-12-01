@@ -2496,9 +2496,8 @@
 .saved-project-count {
     flex-shrink: 0;
     margin: auto 0 0;
-    padding: 6px 8px;
+    padding-top: 4px;
     border-top: 1px solid var(--color-border-soft);
-    background-color: var(--color-background);
     color: var(--color-text-muted);
     font-size: 11px;
     text-align: center;
