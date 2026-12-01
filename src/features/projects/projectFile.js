@@ -1,10 +1,10 @@
-import { MAX_RECORD_LENGTH, validName, validSources } from "./projectStorage.js"
+import { MAX_RECORD_LENGTH, validName, validProjectNote, validSources } from "./projectStorage.js"
 
 export const MAX_PROJECT_FILE_BYTES = MAX_RECORD_LENGTH * 3
 const FILE_FORMAT = "visualizer-lab-project"
 
-function projectContents({ name, sources: { html, css, javascript } }) {
-    return { name, sources: { html, css, javascript } }
+function projectContents({ name, note, sources: { html, css, javascript } }) {
+    return { name, ...(note?.trim() ? { note } : {}), sources: { html, css, javascript } }
 }
 
 export function parseProjectFile(text) {
@@ -20,6 +20,7 @@ export function parseProjectFile(text) {
     if (!validName(file.project?.name) || !validSources(file.project?.sources)) {
         throw new Error("The project needs a valid name and HTML, CSS, and JavaScript text.")
     }
+    if (!validProjectNote(file.project.note)) throw new Error("The project note is invalid or too long.")
     return projectContents(file.project)
 }
 

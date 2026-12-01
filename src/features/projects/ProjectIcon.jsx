@@ -14,6 +14,7 @@ export default function ProjectIcon({ type }) {
         more: <><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></>,
         approve: <path d="m5 12 4 4L19 6" />,
         open: <path d="M3 7V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2M3 7h6l2 2h10l-3 11H3Z" />,
+        note: <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2ZM7 8h10M7 12h7" />,
         save: <><path d="M4 3h13l4 4v14H3V3ZM7 3v6h10V3M7 21v-8h10v8" /></>,
         saveAs: <><path d="M3 3h13l3 3v5M3 3v18h7M7 3v6h8V3M7 21v-8h4M13 18h8M17 14v8" /></>,
         new: <><path d="M13 2H4v20h16V9ZM13 2v7h7M8 15h8M12 11v8" /></>,

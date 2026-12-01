@@ -2,9 +2,11 @@
 // preferences remain in their existing keys. Future schemas must migrate explicitly.
 export const PROJECTS_KEY = "visualizerLab.projects.v1"
 export const MAX_RECORD_LENGTH = 1_000_000
+export const MAX_PROJECT_NOTE_LENGTH = 2000
 export const emptySources = () => ({ html: "", css: "", javascript: "" })
 export const emptyProjectRecord = () => ({ version: 1, draft: { name: "Untitled", savedId: null, updatedAt: null, sources: emptySources() }, saved: [] })
 export const validName = (name) => typeof name === "string" && name.trim().length > 0 && name.length <= 100
+export const validProjectNote = (note) => note === undefined || (typeof note === "string" && note.length <= MAX_PROJECT_NOTE_LENGTH)
 export const validSources = (sources) => sources && ["html", "css", "javascript"].every(key => typeof sources[key] === "string")
 
 export function parseProjectRecord(raw) {
@@ -13,9 +15,9 @@ export function parseProjectRecord(raw) {
     let value
     try { value = JSON.parse(raw) } catch { throw new Error("Project data could not be read. Stored data was preserved.") }
     if (value?.version !== 1) throw new Error("This project storage version is unsupported. Stored data was preserved.")
-    if (!validName(value.draft?.name) || !validSources(value.draft?.sources) || !Array.isArray(value.saved) || value.saved.some(project =>
+    if (!validName(value.draft?.name) || !validSources(value.draft?.sources) || !validProjectNote(value.draft?.note) || !Array.isArray(value.saved) || value.saved.some(project =>
         !project || typeof project.id !== "string" || !project.id || !validName(project.name) || !validSources(project.sources)
-        || typeof project.updatedAt !== "string" || !Number.isFinite(Date.parse(project.updatedAt)),
+        || !validProjectNote(project.note) || typeof project.updatedAt !== "string" || !Number.isFinite(Date.parse(project.updatedAt)),
     ) || new Set(value.saved.map(project => project.id)).size !== value.saved.length) {
         throw new Error("Project data is invalid. Stored data was preserved.")
     }

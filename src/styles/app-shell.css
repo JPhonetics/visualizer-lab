@@ -2257,11 +2257,38 @@
 
 .project-bulk-check {
     display: grid;
-    width: calc(2 * var(--workspace-icon-button-size) + var(--workspace-control-gap));
+    width: calc(3 * var(--workspace-icon-button-size) + 2 * var(--workspace-control-gap));
     height: var(--workspace-icon-button-size);
     align-items: center;
     justify-items: end;
     cursor: pointer;
+}
+
+.saved-projects .button.project-note-present {
+    color: var(--color-accent, #1d4ed8);
+    background-color: var(--color-accent-surface, #dbeafe);
+}
+
+.saved-projects .button.project-note-present:hover {
+    background-color: var(--color-surface-active);
+}
+
+.project-note-dialog label {
+    display: grid;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.project-note-dialog textarea {
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    padding: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-input);
+    color: var(--color-text);
+    font: inherit;
 }
 
 .project-bulk-check input {

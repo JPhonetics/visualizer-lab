@@ -1,7 +1,7 @@
 import createUuid from "../../utils/createUuid.js"
 import createEditorSession from "../editor/editorSession.js"
 import { findTemplate } from "../templates/templateCatalog.js"
-import { emptyProjectRecord, parseProjectRecord, PROJECTS_KEY, validName, writeProjectRecord } from "./projectStorage.js"
+import { emptyProjectRecord, parseProjectRecord, PROJECTS_KEY, validName, validProjectNote, writeProjectRecord } from "./projectStorage.js"
 
 // Owns persisted text and session replacement, independently of Sidebar collapse.
 // Undo history stays in memory; opening/new work starts a fresh editor history.
@@ -68,6 +68,10 @@ export default function createProjectWorkspace({ getStorage = () => window.local
     const api = {
         getSnapshot: () => snapshot,
         getSession: () => session,
+        getDraftNote() {
+            const { savedId, note } = record.draft
+            return savedId ? record.saved.find(project => project.id === savedId)?.note : note
+        },
         subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
         connect() {
             connected = true
@@ -115,8 +119,8 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             try {
                 const id = createUuid()
                 if (!id) throw new Error("UUID generation is unavailable")
-                const project = { name: name.trim(), sources: record.draft.sources, id, updatedAt: new Date().toISOString() }
-                return persist({ ...record, draft: { ...record.draft, name: project.name, savedId: project.id, updatedAt: project.updatedAt, autoSaved: false }, saved: [project, ...record.saved] })
+                const project = { name: name.trim(), sources: record.draft.sources, note: api.getDraftNote(), id, updatedAt: new Date().toISOString() }
+                return persist({ ...record, draft: { ...record.draft, note: undefined, name: project.name, savedId: project.id, updatedAt: project.updatedAt, autoSaved: false }, saved: [project, ...record.saved] })
             } catch {
                 emit({ error: true, canRetry: false, message: "Could not create a saved copy in this browser. Current Work remains available." })
                 return false
@@ -146,6 +150,13 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             return replaceDraft({ ...project, savedId: null, updatedAt: new Date().toISOString() })
         },
         newWork() { return replaceDraft(emptyProjectRecord().draft) },
+        saveNote(id, note) {
+            if (!validProjectNote(note) || !record.saved.some(project => project.id === id)) return false
+            capture()
+            return persist({ ...record, saved: record.saved.map(project =>
+                project.id === id ? { ...project, note: note?.trim() ? note : undefined } : project,
+            ) })
+        },
         renameSaved(id, name) {
             if (!validName(name)) return false
             capture()

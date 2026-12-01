@@ -4,6 +4,7 @@ import Button from "../../components/ui/Button.jsx"
 import ProjectEditTime from "./ProjectEditTime.jsx"
 import ProjectIcon from "./ProjectIcon.jsx"
 import ProjectName from "./ProjectName.jsx"
+import { MAX_PROJECT_NOTE_LENGTH } from "./projectStorage.js"
 
 function positionActions(event) {
     const trigger = event.currentTarget
@@ -32,7 +33,18 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
     const [dropId, setDropId] = useState(null)
     const [movedId, setMovedId] = useState(null)
     const actionsPrefix = useId()
+    const noteDialog = useRef(null)
+    const noteHeadingId = useId()
+    const [noteProject, setNoteProject] = useState(null)
+    const [note, setNote] = useState("")
+    const [noteError, setNoteError] = useState(false)
     const rows = useRef(new Map())
+    function openNote(project) {
+        setNoteProject(project)
+        setNote(project.note ?? "")
+        setNoteError(false)
+        noteDialog.current.showModal()
+    }
     function clearDrag() {
         draggedId.current = null
         setDraggingId(null)
@@ -65,6 +77,8 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                         : null
                     const rowClass = reordering ? [draggingId === project.id && "is-dragging", movedId === project.id && "is-moved", dropSide && `is-drop-${dropSide}`].filter(Boolean).join(" ") : ""
                     const actionsId = `${actionsPrefix}-${index}`
+                    const hasNote = Boolean(project.note?.trim())
+                    const noteAction = hasNote ? "Edit note" : "Add note"
                     return (
                         <li key={project.id} ref={node => { if (node) rows.current.set(project.id, node); else rows.current.delete(project.id) }} className={rowClass} aria-current={project.id === activeId || undefined} tabIndex={reordering ? 0 : undefined} aria-label={reordering ? project.name : undefined} draggable={reordering} onPointerDownCapture={event => { pressedControl.current = !!event.target.closest("button") }} onDragStart={event => {
                             // Arrow buttons retain their own interaction inside a draggable tile.
@@ -96,6 +110,7 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} up`} title="Move up" disabled={index === 0} onClick={() => move(project, allSaved[index - 1])}><ProjectIcon type="up" /></Button>
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} down`} title="Move down" disabled={index === allSaved.length - 1} onClick={() => move(project, allSaved[index + 1])}><ProjectIcon type="down" /></Button>
                                 </> : <>
+                                    <Button className={`project-icon-button${hasNote ? " project-note-present" : ""}`} title={noteAction} aria-label={`${noteAction} for ${project.name}`} aria-haspopup="dialog" onClick={() => openNote(project)}><ProjectIcon type="note" /></Button>
                                     <Button className="project-icon-button" title={`Open ${project.name}`} aria-label={`Open ${project.name}`} onClick={() => onOpen(project.id)}><ProjectIcon type="open" /></Button>
                                     <Button className="project-icon-button" title="More project actions" aria-label={`More actions for ${project.name}`} popoverTarget={actionsId} onClick={positionActions}><ProjectIcon type="more" /></Button>
                                     <div id={actionsId} popover="auto" className="saved-project-extra-actions" aria-label={`Actions for ${project.name}`} role="group">
@@ -108,6 +123,24 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                     )
                 })}
             </ol>
+            <dialog ref={noteDialog} className="workspace-info-dialog project-note-dialog" aria-labelledby={noteHeadingId}>
+                <h2 id={noteHeadingId}>Note for {noteProject?.name}</h2>
+                <form onSubmit={event => {
+                    event.preventDefault()
+                    if (projects.saveNote(noteProject.id, note)) noteDialog.current.close()
+                    else setNoteError(true)
+                }}>
+                    <label>
+                        Project note
+                        <textarea rows={5} maxLength={MAX_PROJECT_NOTE_LENGTH} value={note} onChange={event => setNote(event.target.value)} />
+                    </label>
+                    {noteError && <p role="alert">The note could not be saved.</p>}
+                    <div className="bulk-project-delete-actions">
+                        <Button onClick={() => noteDialog.current.close()}>Cancel</Button>
+                        <Button type="submit">Save note</Button>
+                    </div>
+                </form>
+            </dialog>
         </>
     )
 }

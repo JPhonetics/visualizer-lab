@@ -77,7 +77,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
             {renderHeader?.(<>
                 <Button className="project-icon-button" aria-label="Start a new project" title="Start a new project" onClick={() => { if (confirmReplace() && projects.newWork()) setSavingAs(null) }}><ProjectIcon type="new" /></Button>
                 <Button className="project-icon-button" aria-label="Import JSON" title="Import a Visualizer Lab project (.json)" disabled={readingFile} onClick={() => importInput.current.click()}><ProjectIcon type="import" /></Button>
-                <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
+                <Button className="project-icon-button" aria-label="Export JSON" title="Export the current project (.json)" onClick={() => exportProject({ name: state.draft.name, note: projects.getDraftNote(), sources: projects.getSession().getSnapshot() })}><ProjectIcon type="export" /></Button>
             </>)}
             <div className="sidebar-work-area">
                 <section className="sidebar-section project-controls current-work-section" aria-labelledby="current-work-heading">
