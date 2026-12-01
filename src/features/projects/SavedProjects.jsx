@@ -24,7 +24,7 @@ function closeActions(event) {
 
 // Stored array order defines display numbers. Reordering never changes project IDs
 // or edit timestamps. Native drag/drop and explicit keyboard buttons share a move.
-export default function SavedProjects({ projects, saved, allSaved, activeId, reordering, onOpen, onDelete, onExport }) {
+export default function SavedProjects({ projects, saved, allSaved, activeId, reordering, bulkSelection, onToggleSelection, onOpen, onDelete, onExport }) {
     const draggedId = useRef(null)
     const pressedControl = useRef(false)
     const [announcement, setAnnouncement] = useState("")
@@ -84,11 +84,13 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                             <div className="saved-project-details">
                                 <div className="numbered-project-name">
                                     <span className="project-order-number">{index + 1}.</span>
-                                    {reordering ? <span className="project-name" title={project.name}>{project.name}</span> : <ProjectName name={project.name} label={`Rename ${project.name}`} onRename={name => projects.renameSaved(project.id, name)} />}
+                                    {reordering || bulkSelection ? <span className="project-name" title={project.name}>{project.name}</span> : <ProjectName name={project.name} label={`Rename ${project.name}`} onRename={name => projects.renameSaved(project.id, name)} />}
                                 </div>
                                 <ProjectEditTime value={project.updatedAt} showStatus={false} />
                             </div>
-                            <div className="project-actions">
+                            {bulkSelection ? <label className="project-bulk-check">
+                                <input type="checkbox" aria-label={`Select ${project.name}`} checked={bulkSelection.has(project.id)} onChange={() => onToggleSelection(project.id)} />
+                            </label> : <div className="project-actions">
                                 {reordering ? <>
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} to top`} title="Move to top" disabled={index === 0} onClick={() => move(project, allSaved[0])}><ProjectIcon type="top" /></Button>
                                     <Button className="project-icon-button" aria-label={`Move ${project.name} up`} title="Move up" disabled={index === 0} onClick={() => move(project, allSaved[index - 1])}><ProjectIcon type="up" /></Button>
@@ -101,7 +103,7 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                                         <Button className="project-icon-button project-delete-button" aria-label={`Delete ${project.name}`} title="Delete this saved project" onClick={event => { closeActions(event); onDelete(project) }}><ProjectIcon type="delete" /></Button>
                                     </div>
                                 </>}
-                            </div>
+                            </div>}
                         </li>
                     )
                 })}

@@ -10,29 +10,41 @@
 .editor-command-bar {
     box-sizing: border-box;
     min-height: var(--workspace-header-height, 40px);
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     flex: 0 0 auto;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: var(--workspace-control-gap, 3px);
     padding: 4px var(--workspace-header-inset, 4px);
     border-bottom: 1px solid var(--color-border-soft);
     background-color: var(--color-surface);
 }
 
-.editor-document-stats {
+.editor-command-buttons {
+    grid-column: 2;
     display: flex;
-    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--workspace-control-gap, 3px);
+}
+
+.editor-document-stats {
+    grid-column: 3;
+    display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 4px 12px;
-    padding: 4px var(--workspace-header-inset, 10px);
-    border-top: 1px solid var(--color-border-soft);
-    background: var(--color-surface);
+    gap: 2px 8px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: 11px;
     font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 410px) {
+    .editor-command-buttons,
+    .editor-document-stats {
+        grid-column: 1 / -1;
+    }
 }
 
 .editor-language-panel {
@@ -207,6 +219,31 @@
     min-width: 0;
 }
 
+.project-search-find {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 4px;
+    padding-inline-end: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background: var(--color-input);
+}
+
+.floating-editor-search-fields .project-search-find input[type="text"] {
+    border: 0;
+    background: transparent;
+}
+
+.project-search-find:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+}
+
+.floating-editor-search-fields .project-search-find input[type="text"]:focus-visible {
+    outline: none;
+}
+
 .floating-editor-search-fields button:disabled {
     opacity: 0.55;
 }
@@ -231,31 +268,87 @@
     font-variant-numeric: tabular-nums;
 }
 
-.project-search-panel details,
 .project-search-actions {
     border-top: 1px solid var(--color-border-soft);
     padding-top: 8px;
 }
 
-.project-search-panel summary {
-    cursor: pointer;
-    color: var(--color-text-muted);
+.project-search-options {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
 }
 
-.project-search-options {
-    margin-top: 8px;
+.project-search-options label {
+    position: relative;
+}
+
+.project-search-options input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.project-search-options span {
+    display: grid;
+    min-width: 24px;
+    min-height: 24px;
+    place-items: center;
+    border-radius: 3px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+.project-search-options input:checked + span {
+    background-color: var(--color-accent-surface);
+    color: var(--color-accent);
+}
+
+.project-search-options input:focus-visible + span {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
 }
 
 .project-search-actions button {
     flex: 1 0 auto;
 }
 
-.floating-editor-search-fields .cm-goto-line {
-    padding: 10px;
+.floating-editor-search[data-kind="line"] .floating-editor-search-grip {
+    flex: 0 0 auto;
+}
+
+.floating-editor-search[data-kind="line"] .floating-editor-search-header {
+    gap: 4px;
+    padding: 4px;
+    border-bottom: 0;
+}
+
+.floating-editor-search[data-kind="line"] .floating-editor-search-fields {
+    flex: 1;
+}
+
+.floating-editor-search-fields .cm-panel.cm-goto-line {
+    padding: 0;
+}
+
+.floating-editor-search-fields .cm-goto-line form {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.floating-editor-search-fields .cm-goto-line label {
+    flex: 1;
+    text-align: center;
+    font-size: 0;
 }
 
 .floating-editor-search-fields .cm-goto-line .cm-textfield {
-    width: 7ch;
+    width: min(7ch, 100%);
+    font-size: 13px;
 }
 
 .floating-editor-search-fields .cm-goto-line .cm-dialog-close {

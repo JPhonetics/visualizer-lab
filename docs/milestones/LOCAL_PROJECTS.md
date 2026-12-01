@@ -23,6 +23,9 @@ changes its draft name until Save is used to update the linked project.
 A top-right Reorder toggle exposes draggable tiles and keyboard up/down buttons;
 search and reorder are mutually exclusive to avoid reordering only a hidden subset.
 Reordering persists without changing IDs, draft linkage or edit timestamps.
+The Saved Projects trash button starts selection mode. Select rows and confirm to
+delete them together. Deleting the linked row keeps the current draft and clears
+its link.
 
 Source storage is separate from persisted layout preferences. Editor language,
 CSS/JS switches, device and zoom remain transient. Layout drag/pointer architecture

@@ -2,6 +2,7 @@ import { indentLess, indentMore, redo, toggleComment, undo } from "@codemirror/c
 import { gotoLine, openSearchPanel } from "@codemirror/search"
 
 import Button from "../../components/ui/Button.jsx"
+import { EditorTextSize } from "./EditorTools.jsx"
 
 const commands = [
     { label: "Undo", run: undo, path: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" },
@@ -13,22 +14,26 @@ const commands = [
     { label: "Go to line", run: gotoLine, focusEditor: false, path: "M4 5h16M4 12h7m-3-3 3 3-3 3M14 12h6M4 19h16" },
 ]
 
-export default function EditorCommandBar({ viewRef }) {
+export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, documentStats }) {
     return (
-        <div className="editor-command-bar" role="group" aria-label="Editor commands">
-            {commands.map(({ label, run, path, focusEditor = true }) => (
-                <Button key={label} className="icon-button" aria-label={label} title={label} onClick={() => {
-                    const view = viewRef.current
-                    if (!view) return
-                    // Keep editing at the selection the command just acted on.
-                    run(view)
-                    if (focusEditor) view.focus()
-                }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d={path} />
-                    </svg>
-                </Button>
-            ))}
+        <div className="editor-command-bar">
+            <div className="editor-command-buttons" role="group" aria-label="Editor commands">
+                <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
+                {commands.map(({ label, run, path, focusEditor = true }) => (
+                    <Button key={label} className="icon-button" aria-label={label} title={label} onClick={() => {
+                        const view = viewRef.current
+                        if (!view) return
+                        // Keep editing at the selection the command just acted on.
+                        run(view)
+                        if (focusEditor) view.focus()
+                    }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d={path} />
+                        </svg>
+                    </Button>
+                ))}
+            </div>
+            {documentStats}
         </div>
     )
 }

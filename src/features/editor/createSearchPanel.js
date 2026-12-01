@@ -21,21 +21,20 @@ export default function createSearchPanel(view) {
     const dom = document.createElement("div")
     dom.className = "cm-search project-search-panel"
     dom.innerHTML = `
-        <input type="text" name="find" placeholder="Find" aria-label="Find" main-field>
+        <div class="project-search-find">
+            <input type="text" name="find" placeholder="Find" aria-label="Find" main-field>
+            <div class="project-search-options" role="group" aria-label="Find options">
+                <label title="Match case"><input type="checkbox" name="case" aria-label="Match case"><span aria-hidden="true">Aa</span></label>
+                <label title="Match whole word"><input type="checkbox" name="word" aria-label="Match whole word"><span aria-hidden="true">W</span></label>
+                <label title="Use regular expressions"><input type="checkbox" name="regexp" aria-label="Use regular expressions"><span aria-hidden="true">.*</span></label>
+            </div>
+        </div>
         <input type="text" name="replace" placeholder="Replace" aria-label="Replace">
         <div class="project-search-navigation">
             <span role="status"></span>
             <button type="button" name="previous" aria-label="Previous match" title="Previous match">↑</button>
             <button type="button" name="next" aria-label="Next match" title="Next match">↓</button>
         </div>
-        <details>
-            <summary>Advanced options</summary>
-            <div class="project-search-options">
-                <label><input type="checkbox" name="case"> Match case</label>
-                <label><input type="checkbox" name="word"> Whole word</label>
-                <label><input type="checkbox" name="regexp"> Regular expression</label>
-            </div>
-        </details>
         <div class="project-search-actions">
             <button type="button" name="replace-one">Replace</button>
             <button type="button" name="replace-all">Replace all</button>

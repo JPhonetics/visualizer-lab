@@ -15,7 +15,8 @@
 - Add static route/404 entries, Pages-style browser checks, a custom-domain target guard and manual-only publication workflow.
 
 ### Added
-- Show active-document line and character counts in the editor footer.
+- Show active-document line and character counts in the editor command bar.
+- Delete multiple saved projects together after confirmation while preserving Current Work.
 - Add editor toolbar buttons for undo, redo, indent, outdent, commenting whole lines, find and replace, and jumping to a line in the active language.
 - Export Current Work or individual saved projects as versioned JSON files and import them into Current Work with confirmation.
 - Sixteen bundled starters spanning layouts, typography, tables, calculator/converter and native/JavaScript interactions; persisted Saved Projects collapse control.

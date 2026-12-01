@@ -166,10 +166,16 @@ export default function createProjectWorkspace({ getStorage = () => window.local
             return persist({ ...record, saved })
         },
         remove(id) {
+            return api.removeMany([id])
+        },
+        removeMany(ids) {
+            const selected = new Set(ids)
+            const saved = record.saved.filter(project => !selected.has(project.id))
+            if (saved.length === record.saved.length) return false
             capture()
             return persist({ ...record,
-                draft: record.draft.savedId === id ? { ...record.draft, savedId: null } : record.draft,
-                saved: record.saved.filter(project => project.id !== id),
+                draft: selected.has(record.draft.savedId) ? { ...record.draft, savedId: null } : record.draft,
+                saved,
             })
         },
     }

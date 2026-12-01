@@ -14,12 +14,35 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
     const [savingAs, setSavingAs] = useState(null)
     const saveAsButton = useRef(null)
     const [reordering, setReordering] = useState(false)
+    const [bulkSelection, setBulkSelection] = useState(null)
+    const bulkConfirm = useRef(null)
+    const bulkCancel = useRef(null)
     const savedHeading = useRef(null)
     const importInput = useRef(null)
     const [readingFile, setReadingFile] = useState(false)
     const [fileError, setFileError] = useState("")
     const saved = state.saved.filter(project => project.name.toLowerCase().includes(search.trim().toLowerCase()))
+    const selectedIds = state.saved.filter(project => bulkSelection?.has(project.id)).map(project => project.id)
     const confirmReplace = (prompt = "Replace Current Work?") => window.confirm(`${prompt} Use Save or Save As first if you want to keep it. This also resets undo history.`)
+
+    function toggleProjectSelection(id) {
+        setBulkSelection(previous => {
+            const next = new Set(previous)
+            if (next.has(id)) next.delete(id)
+            else next.add(id)
+            return next
+        })
+    }
+
+    function exitBulkSelection() {
+        setBulkSelection(null)
+        savedHeading.current?.focus()
+    }
+
+    function deleteSelected() {
+        bulkConfirm.current.close()
+        if (projects.removeMany(selectedIds)) exitBulkSelection()
+    }
 
     async function importFile(event) {
         const input = event.currentTarget
@@ -78,16 +101,33 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                 </div>
                 <section className={`sidebar-section project-controls saved-work-section${savedWorkExpanded ? "" : " saved-work-collapsed"}`} aria-labelledby="saved-work-heading">
                     <div className="project-section-heading">
-                        <h2 id="saved-work-heading"><Button ref={savedHeading} className="section-heading-toggle" aria-expanded={savedWorkExpanded} aria-controls="saved-work-content" onClick={() => { setReordering(false); onToggleSavedWork() }}>Saved Projects</Button></h2>
+                        <h2 id="saved-work-heading"><Button ref={savedHeading} className="section-heading-toggle" aria-expanded={savedWorkExpanded} aria-controls="saved-work-content" onClick={() => { setReordering(false); setBulkSelection(null); onToggleSavedWork() }}>Saved Projects</Button></h2>
                         <div className="project-actions">
-                        {savedWorkExpanded && <Button className="project-icon-button" aria-label="Reorder saved projects" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved projects" : reordering ? "Finish reordering" : "Reorder"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>}
-
+                            {savedWorkExpanded && (bulkSelection ? <>
+                                <Button className="project-icon-button project-delete-button" aria-label="Delete selected projects" title="Delete selected projects" disabled={selectedIds.length === 0} aria-haspopup="dialog" onClick={() => bulkConfirm.current.showModal()}><ProjectIcon type="delete" /></Button>
+                                <Button ref={bulkCancel} className="project-icon-button" aria-label="Cancel selection" title="Cancel selection" onClick={exitBulkSelection}><ProjectIcon type="cancel" /></Button>
+                            </> : <>
+                                <Button className="project-icon-button" aria-label="Reorder saved projects" aria-pressed={reordering} disabled={!!search || state.saved.length < 2} title={search ? "Clear search to reorder all saved projects" : reordering ? "Finish reordering" : "Reorder"} onClick={() => setReordering(value => !value)}><ProjectIcon type="reorder" /></Button>
+                                <Button className="project-icon-button project-delete-button" aria-label="Select projects to delete" title="Select projects to delete" disabled={reordering || state.saved.length === 0} onClick={() => {
+                                    setBulkSelection(new Set())
+                                    requestAnimationFrame(() => bulkCancel.current?.focus())
+                                }}><ProjectIcon type="delete" /></Button>
+                            </>)}
                         </div>
                     </div>
                     <div id="saved-work-content" className="saved-work-content" hidden={!savedWorkExpanded}>
                     {saved.length === 0 && <p className="sidebar-placeholder">{state.saved.length ? "No matching saved projects." : "No saved projects yet."}</p>}
-                    <SavedProjects projects={projects} saved={saved} allSaved={state.saved} activeId={state.draft.savedId} reordering={reordering} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
+                    {bulkSelection && <p className="project-reorder-help" role="status" aria-label="Project selection">{selectedIds.length} selected</p>}
+                    <SavedProjects projects={projects} saved={saved} allSaved={state.saved} activeId={state.draft.savedId} reordering={reordering} bulkSelection={bulkSelection} onToggleSelection={toggleProjectSelection} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
                     </div>
+                    <dialog ref={bulkConfirm} className="workspace-info-dialog" role="alertdialog" aria-labelledby="bulk-project-delete-title" aria-describedby="bulk-project-delete-description">
+                        <h2 id="bulk-project-delete-title">Delete selected projects?</h2>
+                        <p id="bulk-project-delete-description">Permanently delete {selectedIds.length} saved {selectedIds.length === 1 ? "project" : "projects"}? Current Work will be kept.</p>
+                        <div className="bulk-project-delete-actions">
+                            <Button onClick={() => bulkConfirm.current.close()}>Cancel</Button>
+                            <Button className="project-delete-button" onClick={deleteSelected}>Delete selected projects</Button>
+                        </div>
+                    </dialog>
                 </section>
             </div>
         </>
