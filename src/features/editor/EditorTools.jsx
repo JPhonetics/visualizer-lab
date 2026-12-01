@@ -51,7 +51,7 @@ export default function EditorTools({ fontSize, onFontSizeChange }) {
                     <p>Current Work autosaves in this browser after a short pause. Save updates its linked saved copy, or creates one the first time. Save As creates another named copy.</p>
                     <p>Work is local to this browser and site. Clearing site data removes it. The whole library is limited to about 2 MB of text. Another workspace tab can pause saving to prevent overwrites; copy unsaved code before refreshing a conflicted tab.</p>
                     <h3>Preview and templates</h3>
-                    <p>Preview updates after typing. Reload Preview reruns your code without clearing the editor. CSS toggles the CSS editor layer; JS off blocks all Preview scripts.</p>
+                    <p>Preview updates after typing. Reload reruns your code without clearing the editor. CSS toggles the CSS editor layer; JS off blocks all Preview scripts.</p>
                     <p>Templates replace Current Work after confirmation and preserve saved copies. Standalone Preview is a fixed snapshot; refreshing it needs the original workspace to stay open and unrefreshed.</p>
                     <p>Text size changes only the editor, and is remembered in this browser. Format code is not available yet.</p>
                 </>

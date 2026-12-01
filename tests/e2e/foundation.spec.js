@@ -31,7 +31,7 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     await expect(page.getByRole("button", { name: "CSS", exact: true })).toHaveCSS("font-size", tabSize)
     await expect(page.getByRole("button", { name: "JS", exact: true })).toHaveCSS("font-size", tabSize)
     await expect(page.getByRole("button", { name: "Editor text size", exact: true })).toHaveCSS("width", "28px")
-    await expect(page.getByRole("button", { name: "Reload preview", exact: true })).toHaveCSS("width", "28px")
+    await expect(page.getByRole("button", { name: "Reload", exact: true })).toHaveCSS("width", "28px")
     await expect(page.getByRole("button", { name: /^Theme:/ })).toHaveCSS("width", "28px")
     expect(await title.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(titleBounds.width + 1)
     const actionNames = ["Start a new project", "Import JSON", "Export JSON", "Templates"]
@@ -81,8 +81,8 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
 
 test("Preview transfers settings to standalone and workspace controls reset", async ({ page }) => {
     await page.goto("/frontend")
-    await page.getByRole("button", { name: /Desktop preview/ }).click()
-    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Tablet preview selected")
+    await page.getByRole("button", { name: /Desktop\. Change device/ }).click()
+    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await expect(page.locator(".preview-viewport")).toHaveCSS("max-width", "768px")
     await page.getByRole("button", { name: "CSS", exact: true }).click()
     const popupPromise = page.waitForEvent("popup")
@@ -90,12 +90,12 @@ test("Preview transfers settings to standalone and workspace controls reset", as
     const popup = await popupPromise
     await popup.waitForLoadState()
     await expect(popup).toHaveTitle("Visualized - Visualizer Lab")
-    await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet preview selected")
+    await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await expect(popup.getByRole("button", { name: "CSS", exact: true })).toHaveAttribute("aria-pressed", "false")
     await popup.reload()
-    await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet preview selected")
+    await expect(popup.getByRole("status", { name: "Preview device" })).toContainText("Tablet selected")
     await page.reload()
-    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Desktop preview selected")
+    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Desktop selected")
     await expect(page.getByRole("button", { name: "CSS", exact: true })).toHaveAttribute("aria-pressed", "true")
 })
 
@@ -108,7 +108,7 @@ test("direct routes and stale saved visualizer resolve intentionally", async ({ 
     }
     await page.goto("/frontend/visualized?device=phone&zoom=125")
     await expect(page).toHaveTitle("Visualized - Visualizer Lab")
-    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Phone preview selected")
+    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Phone selected")
     await page.reload()
-    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Phone preview selected")
+    await expect(page.getByRole("status", { name: "Preview device" })).toContainText("Phone selected")
 })

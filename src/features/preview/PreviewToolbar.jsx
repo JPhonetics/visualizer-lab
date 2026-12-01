@@ -131,8 +131,8 @@ function PreviewToolbar({
 
                 <Button
                     className="icon-button"
-                    title="Reload preview"
-                    aria-label="Reload preview"
+                    title="Reload"
+                    aria-label="Reload"
                     onClick={onReload}
                 >
                     ↻
@@ -173,7 +173,7 @@ function PreviewToolbar({
 
             {/* Announce device changes independently of continuously measured sizes. */}
             <span className="screen-reader-only" role="status" aria-label="Preview device" aria-atomic="true">
-                {currentDevice.label} preview selected.
+                {currentDevice.label} selected.
                 {currentDevice.width
                     ? ` Width capped at ${currentDevice.width} CSS pixels.`
                     : " Width follows available space."}
@@ -183,8 +183,8 @@ function PreviewToolbar({
 
                 <Button
                     className="icon-button"
-                    title={`${currentDevice.label} preview`}
-                    aria-label={`${currentDevice.label} preview. Click to change device.`}
+                    title={currentDevice.label}
+                    aria-label={`${currentDevice.label}. Change device.`}
                     onClick={onDeviceChange}
                 >
                     <DeviceIcon deviceId={currentDevice.id} />

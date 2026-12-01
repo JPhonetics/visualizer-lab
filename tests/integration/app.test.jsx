@@ -24,14 +24,14 @@ describe("workspace integration", () => {
         await user.keyboard("{End}")
         expect(width).toHaveAttribute("aria-valuenow", "360")
         await user.click(screen.getByRole("tab", { name: "CSS" }))
-        await user.click(screen.getByRole("button", { name: /Desktop preview/ }))
-        expect(screen.getByRole("status", { name: "Preview device" })).toHaveTextContent("Tablet preview selected")
+        await user.click(screen.getByRole("button", { name: /Desktop\. Change device/ }))
+        expect(screen.getByRole("status", { name: "Preview device" })).toHaveTextContent("Tablet selected")
         first.unmount()
         render(<App />)
         await screen.findByRole("tab", { name: "HTML" })
         expect(screen.getByRole("separator", { name: "Workspace sidebar width" })).toHaveAttribute("aria-valuenow", "360")
         expect(screen.getByRole("tab", { name: "HTML" })).toHaveAttribute("aria-selected", "true")
-        expect(screen.getByRole("status", { name: "Preview device" })).toHaveTextContent("Desktop preview selected")
+        expect(screen.getByRole("status", { name: "Preview device" })).toHaveTextContent("Desktop selected")
     })
 
     it("keeps at least one panel open and disables the divider when collapsed", async () => {
@@ -43,7 +43,7 @@ describe("workspace integration", () => {
         expect(screen.getByRole("separator", { name: "Editor width" })).toHaveAttribute("tabindex", "-1")
         await user.click(screen.getByRole("button", { name: "Collapse Preview" }))
         expect(screen.getByRole("tablist")).toBeVisible()
-        expect(screen.queryByRole("button", { name: /Desktop preview/ })).not.toBeInTheDocument()
+        expect(screen.queryByRole("button", { name: /Desktop\. Change device/ })).not.toBeInTheDocument()
     })
 
     it("recovers malformed preferences and stays usable when persistence fails", () => {

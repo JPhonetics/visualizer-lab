@@ -24,7 +24,7 @@ test("renders editor layers, reloads scripts and keeps execution inside the ifra
     expect(await page.locator("body").getAttribute("data-preview-escaped")).toBeNull()
     await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "allow-scripts")
     await frame.locator("#result").evaluate(el => { el.textContent = "mutated" })
-    await page.getByRole("button", { name: "Reload preview" }).click()
+    await page.getByRole("button", { name: "Reload" }).click()
     await expect(frame.locator("#result")).toHaveText("JS ran")
     await page.getByRole("button", { name: "JS", exact: true }).click()
     await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "")
