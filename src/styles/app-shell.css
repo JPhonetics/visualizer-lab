@@ -1218,7 +1218,7 @@
 .zoom-popup {
     position: absolute;
 
-    top: calc(100% + 8px);
+    top: calc(100% + var(--popup-gap));
     right: 0;
 
     z-index: 20;
@@ -1917,7 +1917,7 @@
 */
 .visualized-toolbar-shell .zoom-popup {
     top: auto;
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + var(--popup-gap));
 }
 
 

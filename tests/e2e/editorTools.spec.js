@@ -230,13 +230,13 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     const lineTrigger = page.getByRole("button", { name: "Go to line", exact: true })
     const search = page.getByRole("region", { name: "Find and Replace", exact: true })
     const line = page.getByRole("region", { name: "Go to line", exact: true })
-    async function expectAnchored(trigger, popup) {
+    async function expectAnchored(trigger, popup, centered = true) {
         await expect(popup).toBeVisible()
         const button = await trigger.boundingBox()
         await expect.poll(async () => {
             const bounds = await popup.boundingBox()
-            return Math.abs(bounds.x + bounds.width / 2 - button.x - button.width / 2)
-                + Math.abs(bounds.y - button.y - button.height - 6)
+            const centerOffset = centered ? Math.abs(bounds.x + bounds.width / 2 - button.x - button.width / 2) : 0
+            return centerOffset + Math.abs(bounds.y - button.y - button.height - 8)
         }).toBeLessThan(2)
     }
     await lineTrigger.click()
@@ -248,6 +248,15 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     const go = line.getByRole("button", { name: "go", exact: true })
     await expect(go).toHaveCSS("width", "28px")
     await expect(go).toHaveCSS("height", "28px")
+    const header = await line.locator(".floating-editor-search-header").boundingBox()
+    const startX = header.x + header.width - 3
+    const startY = header.y + header.height / 2
+    const originalY = (await line.boundingBox()).y
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    await page.mouse.move(startX + 20, startY + 35)
+    await page.mouse.up()
+    await expect.poll(async () => Math.abs((await line.boundingBox()).y - originalY - 35)).toBeLessThan(1)
     await searchTrigger.click()
     await expect(line).toHaveCount(0)
     await expectAnchored(searchTrigger, search)
@@ -260,10 +269,16 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     await expectAnchored(lineTrigger, line)
     await line.getByRole("button", { name: "Close Go to line" }).click()
     await expect(line).toHaveCount(0)
-    await page.getByRole("button", { name: "Zoom", exact: true }).click()
-    await expect(page.locator(".zoom-popup")).toHaveCSS("background-color", popupColor)
-    await page.getByRole("button", { name: "Editor text size", exact: true }).click()
-    await expect(page.getByRole("dialog", { name: "Editor text size", exact: true })).toHaveCSS("background-color", popupColor)
+    const zoomTrigger = page.getByRole("button", { name: "Zoom", exact: true })
+    const zoom = page.locator(".zoom-control .zoom-popup")
+    await zoomTrigger.click()
+    await expectAnchored(zoomTrigger, zoom, false)
+    await expect(zoom).toHaveCSS("background-color", popupColor)
+    const textSizeTrigger = page.getByRole("button", { name: "Editor text size", exact: true })
+    const textSize = page.getByRole("dialog", { name: "Editor text size", exact: true })
+    await textSizeTrigger.click()
+    await expectAnchored(textSizeTrigger, textSize, false)
+    await expect(textSize).toHaveCSS("background-color", popupColor)
 })
 
 

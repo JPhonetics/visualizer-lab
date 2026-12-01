@@ -4,6 +4,7 @@ import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
+import { getPopupGap } from "../../components/ui/popupSpacing.js"
 import { closeGoToLine, openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
 
 const margin = 6
@@ -33,7 +34,7 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
             } else {
                 const trigger = editorRef.current.closest(".editor-panel").querySelector(`[data-editor-popup="${kind}"]`)
                 const anchor = trigger.getBoundingClientRect()
-                movePanel(panel, anchor.left + (anchor.width - panel.offsetWidth) / 2, anchor.bottom + margin)
+                movePanel(panel, anchor.left + (anchor.width - panel.offsetWidth) / 2, anchor.bottom + getPopupGap())
             }
         })
         observer.observe(document.documentElement)
@@ -59,6 +60,19 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
         view.focus()
     }
 
+    function startDrag(event) {
+        if (event.button !== 0 || event.target.closest("input, button:not(.floating-editor-search-grip)")) return
+        const panel = panelRef.current
+        drag.current = { id: event.pointerId, x: event.clientX - panel.offsetLeft, y: event.clientY - panel.offsetTop }
+        event.currentTarget.setPointerCapture(event.pointerId)
+        event.preventDefault()
+    }
+
+    function moveDrag(event) {
+        if (drag.current?.id !== event.pointerId) return
+        movePanel(panelRef.current, event.clientX - drag.current.x, event.clientY - drag.current.y)
+    }
+
     // Escape workspace clipping so the panel can cross into Preview or the sidebar.
     return createPortal(
         <section ref={panelRef} className="floating-editor-search" data-kind={kind} aria-label={label} onKeyDown={event => {
@@ -77,17 +91,8 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
                 }
             }
         }}>
-            <header className="floating-editor-search-header">
-                <button type="button" className="floating-editor-search-grip" aria-label={`Move ${label} with the arrow keys`} title={`Drag to move ${label}`} onPointerDown={event => {
-                    if (event.button !== 0) return
-                    const panel = panelRef.current
-                    drag.current = { id: event.pointerId, x: event.clientX - panel.offsetLeft, y: event.clientY - panel.offsetTop }
-                    event.currentTarget.setPointerCapture(event.pointerId)
-                    event.preventDefault()
-                }} onPointerMove={event => {
-                    if (drag.current?.id !== event.pointerId) return
-                    movePanel(panelRef.current, event.clientX - drag.current.x, event.clientY - drag.current.y)
-                }} onLostPointerCapture={() => { drag.current = null }} onKeyDown={event => {
+            <header className="floating-editor-search-header" onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null }}>
+                <button type="button" className="floating-editor-search-grip" aria-label={`Move ${label} with the arrow keys`} title={`Drag to move ${label}`} onKeyDown={event => {
                     const movement = keyMoves[event.key]
                     if (!movement) return
                     event.preventDefault()

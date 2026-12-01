@@ -152,6 +152,8 @@
     align-items: center;
     padding-inline-end: 10px;
     border-bottom: 1px solid var(--color-border-soft);
+    cursor: grab;
+    touch-action: none;
 }
 
 .floating-editor-search-header .button.icon-button {
@@ -178,7 +180,7 @@
     touch-action: none;
 }
 
-.floating-editor-search-grip:active {
+.floating-editor-search-header:active {
     cursor: grabbing;
 }
 
