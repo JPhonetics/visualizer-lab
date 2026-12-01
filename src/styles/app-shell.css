@@ -2285,6 +2285,10 @@
     background-color: var(--color-surface-active);
 }
 
+.project-note-dialog h2 {
+    text-align: center;
+}
+
 .project-note-dialog form {
     display: grid;
     gap: 12px;
@@ -2487,6 +2491,17 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
+}
+
+.saved-project-count {
+    flex-shrink: 0;
+    margin: auto 0 0;
+    padding: 6px 8px;
+    border-top: 1px solid var(--color-border-soft);
+    background-color: var(--color-background);
+    color: var(--color-text-muted);
+    font-size: 11px;
+    text-align: center;
 }
 
 .sidebar-work-area > .saved-work-collapsed {

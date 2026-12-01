@@ -134,7 +134,7 @@ export default function SavedProjects({ projects, saved, allSaved, activeId, reo
                     {noteError && <p role="alert">The note could not be saved.</p>}
                     <div className="bulk-project-delete-actions">
                         <Button onClick={() => noteDialog.current.close()}>Cancel</Button>
-                        <Button type="submit">Save note</Button>
+                        <Button type="submit">Save</Button>
                     </div>
                 </form>
             </dialog>

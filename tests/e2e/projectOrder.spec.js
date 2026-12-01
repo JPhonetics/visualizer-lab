@@ -15,11 +15,18 @@ async function seed(page, count) {
 test("many saved entries scroll while the Templates launcher remains reachable", async ({ page }) => {
     await seed(page, 25)
     const list = page.getByRole("list", { name: "Saved projects list" })
+    const count = page.getByText("25 saved projects", { exact: true })
+    await expect(count).toBeInViewport()
+    await expect(count).toHaveCSS("text-align", "center")
+    await expect(count).toHaveCSS("border-top-width", "1px")
+    const beforeScroll = await count.boundingBox()
     expect(await list.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
     await list.evaluate(el => { el.scrollTop = el.scrollHeight })
     await expect(page.getByRole("button", { name: "Open Example 25", exact: true })).toBeInViewport()
+    expect(await count.boundingBox()).toEqual(beforeScroll)
     await expect(page.getByRole("button", { name: "Templates", exact: true })).toBeInViewport()
     await page.setViewportSize({ width: 800, height: 500 })
+    await expect(count).toBeInViewport()
     await expect(page.getByRole("button", { name: "Templates", exact: true })).toBeInViewport()
 })
 

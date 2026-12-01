@@ -119,6 +119,7 @@ export default function ProjectControls({ projects, renderHeader, search = "", o
                     {saved.length === 0 && <p className="sidebar-placeholder">{state.saved.length ? "No matching saved projects." : "No saved projects yet."}</p>}
                     {bulkSelection && <p className="screen-reader-only" role="status" aria-label="Project selection">{selectedIds.length} selected</p>}
                     <SavedProjects projects={projects} saved={saved} allSaved={state.saved} activeId={state.draft.savedId} reordering={reordering} bulkSelection={bulkSelection} onToggleSelection={toggleProjectSelection} onExport={exportProject} onOpen={id => { if (confirmReplace() && projects.open(id)) setSavingAs(null) }} onDelete={project => { if (window.confirm(`Delete saved copy “${project.name}”? Current Work is kept.`) && projects.remove(project.id)) savedHeading.current?.focus() }} />
+                        <footer className="saved-project-count">{state.saved.length} saved {state.saved.length === 1 ? "project" : "projects"}</footer>
                     </div>
                     <dialog ref={bulkConfirm} className="workspace-info-dialog" role="alertdialog" aria-labelledby="bulk-project-delete-title" aria-describedby="bulk-project-delete-description">
                         <h2 id="bulk-project-delete-title">Delete selected projects?</h2>
