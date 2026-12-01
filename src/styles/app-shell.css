@@ -1099,9 +1099,18 @@
 }
 
 .box-model-readout .box-model-identity {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
     margin-top: 0;
     padding-bottom: 6px;
     border-bottom: 1px solid var(--color-border-soft);
+}
+
+.box-model-identity .box-model-measurement {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: inherit;
 }
 
 .box-model-readout .box-model-side-order {

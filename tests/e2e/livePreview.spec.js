@@ -29,6 +29,12 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     await expect(measurements.locator(".box-model-identity")).toContainText("HTML tag")
     await expect(measurements.locator(".box-model-identity")).toContainText("CSS selector")
     await expect(measurements.locator(".box-model-identity code")).toHaveText(["<button>", "button#sample.card.is\\:wide"])
+    const labelLineCounts = await measurements.locator(".box-model-identity dt").evaluateAll(labels => labels.map(label => {
+        const text = document.createRange()
+        text.selectNodeContents(label)
+        return text.getClientRects().length
+    }))
+    expect(labelLineCounts).toEqual([1, 1])
     await expect(measurements.locator('[data-layer="padding"]')).toHaveText("8 px · 12 px · 8 px · 12 px")
     await expect(measurements.locator('[data-layer="border"]')).toHaveText("2 px · 2 px · 2 px · 2 px")
     await expect(measurements.locator('[data-layer="margin"]')).toHaveText("4 px · 4 px · 4 px · 4 px")
