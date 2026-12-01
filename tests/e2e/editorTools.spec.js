@@ -88,7 +88,7 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await expect(commands).toHaveCSS("background-color", headerColor)
     const barBounds = await commands.boundingBox()
     const first = await commands.getByRole("button", { name: "Undo", exact: true }).boundingBox()
-    const last = await commands.getByRole("button", { name: "Find and replace", exact: true }).boundingBox()
+    const last = await commands.getByRole("button", { name: "Go to line", exact: true }).boundingBox()
     expect(Math.abs((first.x + last.x + last.width) / 2 - (barBounds.x + barBounds.width / 2))).toBeLessThan(1)
     const html = page.getByRole("textbox", { name: "HTML code editor" })
     await html.fill("<p>Hello</p>")
@@ -126,7 +126,16 @@ test("editor command bar edits the active language and aligns tabs to the gutter
     await expect(js).toHaveText("const value = 1")
 
     const initialGutterWidth = (await gutter.boundingBox()).width
-    await js.fill("// Line\n".repeat(110))
+    await js.fill("// Line\n".repeat(999) + "// Target")
+    expect((await gutter.boundingBox()).width).toBeCloseTo(initialGutterWidth, 1)
+    await commands.getByRole("button", { name: "Go to line", exact: true }).click()
+    const line = page.getByRole("textbox", { name: "Go to line:" })
+    await expect(line).toBeFocused()
+    await line.fill("500")
+    await line.press("Enter")
+    await expect(gutter.locator(".cm-activeLineGutter")).toHaveText("500")
+
+    await js.fill("// Line\n".repeat(9999) + "// Target")
     await expect.poll(async () => (await gutter.boundingBox()).width).toBeGreaterThan(initialGutterWidth)
     await expect.poll(gapAtDivider).toBeLessThan(1)
 })

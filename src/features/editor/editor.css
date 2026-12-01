@@ -86,6 +86,27 @@
     border-right: 1px solid var(--color-border-soft);
 }
 
+/* Reserve room for four digits. Longer line numbers can still grow the gutter. */
+.code-editor .cm-lineNumbers {
+    min-width: calc(4ch + 8px);
+}
+
+.code-editor .cm-panels:has(.cm-goto-line) {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border-soft);
+}
+
+.code-editor .cm-goto-line :is(.cm-textfield, .cm-button) {
+    background: var(--color-background);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
+.code-editor .cm-goto-line .cm-textfield {
+    width: 6ch;
+}
+
 .floating-editor-search {
     position: fixed;
     z-index: 40;
@@ -113,7 +134,7 @@
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    padding-inline-end: 4px;
+    padding-inline-end: 10px;
     border-bottom: 1px solid var(--color-border-soft);
 }
 
@@ -239,55 +260,6 @@
     border-left-color: var(--color-text);
 }
 
-
-.editor-tools-dialog {
-    box-sizing: border-box;
-    width: min(520px, calc(100vw - 24px));
-    max-height: calc(100dvh - 32px);
-    overflow: auto;
-    padding: 18px;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    color: var(--color-text);
-    background: var(--color-surface);
-    font: inherit;
-    line-height: 1.5;
-}
-
-.editor-tools-dialog::backdrop {
-    background: rgb(0 0 0 / 45%);
-}
-
-.editor-tools-dialog-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-.editor-tools-dialog h2 {
-    font-size: 18px;
-    margin: 0;
-}
-
-.editor-tools-dialog h3 {
-    font-size: 14px;
-    margin: 18px 0 6px;
-}
-
-.editor-tools-dialog p,
-.editor-tools-dialog li {
-    font-size: 13px;
-}
-
-.editor-tools-dialog ul {
-    padding-left: 20px;
-}
-
-.editor-tools-dialog kbd {
-    font: inherit;
-    font-weight: 600;
-}
 
 .font-size-popup {
     position: fixed;
