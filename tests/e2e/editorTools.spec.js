@@ -244,19 +244,24 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     const lineClose = line.getByRole("button", { name: "Close Go to line", exact: true })
     await expect(lineClose.locator("svg")).toHaveCSS("width", "16px")
     await expect(lineClose.locator("svg")).toHaveCSS("height", "16px")
-    await expect(line.getByRole("textbox", { name: "Go to line:" })).toHaveCSS("text-align", "center")
+    const lineInput = line.getByRole("textbox", { name: "Go to line:" })
+    await expect(lineInput).toHaveCSS("text-align", "center")
     const go = line.getByRole("button", { name: "go", exact: true })
     await expect(go).toHaveCSS("width", "28px")
     await expect(go).toHaveCSS("height", "28px")
-    const header = await line.locator(".floating-editor-search-header").boundingBox()
-    const startX = header.x + header.width - 3
-    const startY = header.y + header.height / 2
-    const originalY = (await line.boundingBox()).y
-    await page.mouse.move(startX, startY)
-    await page.mouse.down()
-    await page.mouse.move(startX + 20, startY + 35)
-    await page.mouse.up()
-    await expect.poll(async () => Math.abs((await line.boundingBox()).y - originalY - 35)).toBeLessThan(1)
+    for (const edge of ["left", "right"]) {
+        const input = await lineInput.boundingBox()
+        const startX = edge === "left" ? input.x - 5 : input.x + input.width + 5
+        const startY = input.y + input.height / 2
+        const originalY = (await line.boundingBox()).y
+        await page.mouse.move(startX, startY)
+        await page.mouse.down()
+        await page.mouse.move(startX + 20, startY + 35)
+        await page.mouse.up()
+        await expect.poll(async () => Math.abs((await line.boundingBox()).y - originalY - 35)).toBeLessThan(1)
+    }
+    await lineInput.click()
+    await expect(lineInput).toBeFocused()
     await searchTrigger.click()
     await expect(line).toHaveCount(0)
     await expectAnchored(searchTrigger, search)
