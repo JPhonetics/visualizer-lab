@@ -3,39 +3,52 @@ import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
-import { getPopupGap } from "../../components/ui/popupSpacing.js"
-import { colorCodes, colorNames, cssColor, wheelColor, wheelPoint } from "./colorPicker.js"
+import { getPopupGap, placePopup } from "../../components/ui/popupSpacing.js"
+import { colorCodes, colorNames, cssColor, cssColorNames, wheelColor, wheelPoint } from "./colorPicker.js"
 
 const channels = ["Red", "Green", "Blue"]
+const moves = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }
 
 export default function ColorPicker() {
     const [open, setOpen] = useState(false)
-    const [color, setColor] = useState([105, 217, 187, 1])
+    const [color, setColor] = useState([255, 255, 255, 1])
+    const [chosenName, setChosenName] = useState("")
     const [draft, setDraft] = useState(null)
     const trigger = useRef(null)
     const popup = useRef(null)
-    const input = useRef(null)
+    const dropdown = useRef(null)
+    const drag = useRef(null)
+    const moved = useRef(false)
     const popupId = useId()
     const titleId = useId()
     const { hex, rgb } = colorCodes(color)
     const names = open ? colorNames(color) : []
+    const name = names.includes(chosenName) ? chosenName : names[0] ?? ""
     const [x, y] = wheelPoint(color)
 
     useLayoutEffect(() => {
         if (!open) return
         function position() {
+            if (moved.current) {
+                const { left, top } = popup.current.getBoundingClientRect()
+                placePopup(popup.current, left, top)
+                return
+            }
             const { left, right, top, bottom } = trigger.current.getBoundingClientRect()
             const { width, height } = popup.current.getBoundingClientRect()
             const gap = getPopupGap()
-            popup.current.style.left = `${Math.max(gap, Math.min((left + right - width) / 2, window.innerWidth - width - gap))}px`
             const below = bottom + gap
             const above = top - gap - height
-            popup.current.style.top = `${below + height <= window.innerHeight - gap ? below : Math.max(gap, above)}px`
+            placePopup(popup.current, (left + right - width) / 2,
+                below + height <= document.documentElement.clientHeight - gap ? below : above)
         }
+        moved.current = false
         position()
-        input.current.focus()
-        window.addEventListener("resize", position)
-        return () => window.removeEventListener("resize", position)
+        dropdown.current.focus()
+        const observer = new ResizeObserver(position)
+        observer.observe(document.documentElement)
+        observer.observe(popup.current)
+        return () => observer.disconnect()
     }, [open])
 
     useEffect(() => {
@@ -63,7 +76,16 @@ export default function ColorPicker() {
         setDraft(null)
     }
 
-    const invalid = draft !== null && !cssColor(draft)
+    function move(x, y) {
+        moved.current = true
+        placePopup(popup.current, x, y)
+    }
+
+    function updateCode(field, text) {
+        const next = field === "hex" && !text.trim().startsWith("#") ? null : cssColor(text)
+        setDraft({ field, text, valid: Boolean(next) })
+        if (next) setColor(next)
+    }
     return (
         <>
             <Button ref={trigger} className="icon-button" aria-label="Color picker" title="Color picker" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popupId : undefined}
@@ -79,20 +101,38 @@ export default function ColorPicker() {
                         event.stopPropagation()
                         close()
                     }}>
-                    <header>
-                        <h2 id={titleId}>Color picker</h2>
+                    <header onPointerDown={event => {
+                        if (event.button !== 0 || event.target.closest(".icon-button")) return
+                        const { left, top } = popup.current.getBoundingClientRect()
+                        drag.current = { id: event.pointerId, x: event.clientX - left, y: event.clientY - top }
+                        event.currentTarget.setPointerCapture(event.pointerId)
+                        event.preventDefault()
+                    }} onPointerMove={event => {
+                        const offset = drag.current
+                        if (offset?.id === event.pointerId) move(event.clientX - offset.x, event.clientY - offset.y)
+                    }} onLostPointerCapture={() => { drag.current = null }}>
+                        <h2><button className="editor-color-grip" type="button" aria-label="Move Color picker with the arrow keys" title="Drag to move Color picker" onKeyDown={event => {
+                            const delta = moves[event.key]
+                            if (!delta) return
+                            event.preventDefault()
+                            const { left, top } = popup.current.getBoundingClientRect()
+                            move(left + delta[0], top + delta[1])
+                        }}><span id={titleId}>Color picker</span></button></h2>
                         <Button className="icon-button" aria-label="Close color picker" onClick={close}><CloseIcon /></Button>
                     </header>
                     <div className="editor-color-fields">
-                        <label>CSS color
-                            <input ref={input} value={draft ?? hex} aria-invalid={invalid || undefined} autoComplete="off" spellCheck={false}
-                                placeholder="Hex, RGB, HSL or name"
-                                onChange={event => {
-                                    const text = event.currentTarget.value
-                                    setDraft(text)
-                                    const next = cssColor(text)
-                                    if (next) setColor(next)
-                                }} />
+                        <label>Color name
+                            <select ref={dropdown} value={name} onChange={event => {
+                                const value = event.target.value
+                                const next = cssColor(value)
+                                if (!next) return
+                                setChosenName(value)
+                                setColor(next)
+                                setDraft(null)
+                            }}>
+                                <option value="" disabled>Custom color</option>
+                                {cssColorNames.map(value => <option key={value} value={value}>{value}</option>)}
+                            </select>
                         </label>
                         <div className="editor-color-palette">
                             <div className="editor-color-wheel" aria-hidden="true" onPointerDown={event => {
@@ -117,9 +157,16 @@ export default function ColorPicker() {
                                 ))}
                             </div>
                         </div>
-                        <label>Hex<input readOnly value={hex} onFocus={event => event.currentTarget.select()} /></label>
-                        <label>RGB<input readOnly value={rgb} onFocus={event => event.currentTarget.select()} /></label>
-                        <output className="editor-color-name" aria-label="CSS color name">{names.join(", ") || "No exact CSS color name"}</output>
+                        {Object.entries({ hex, rgb }).map(([field, value]) => (
+                            <label key={field}>{field === "hex" ? "Hex" : "RGB"}
+                                <input value={draft?.field === field ? draft.text : value}
+                                    aria-invalid={draft?.field === field && !draft.valid || undefined}
+                                    autoComplete="off" spellCheck={false}
+                                    onFocus={event => event.currentTarget.select()}
+                                    onBlur={() => setDraft(null)}
+                                    onChange={event => updateCode(field, event.target.value)} />
+                            </label>
+                        ))}
                     </div>
                 </section>, document.body,
             )}

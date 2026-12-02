@@ -2,18 +2,11 @@ import { useId, useLayoutEffect, useRef, useState } from "react"
 
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
-import { getPopupGap } from "../../components/ui/popupSpacing.js"
+import { getPopupGap, placePopup } from "../../components/ui/popupSpacing.js"
 import { boxModelAxes } from "./usePreviewBoxModel.js"
 
-const edge = 8
 const moves = {
     ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12],
-}
-
-function placePopup(popup, x, y) {
-    const viewport = document.documentElement
-    popup.style.left = `${Math.max(edge, Math.min(x, viewport.clientWidth - popup.offsetWidth - edge))}px`
-    popup.style.top = `${Math.max(edge, Math.min(y, viewport.clientHeight - popup.offsetHeight - edge))}px`
 }
 
 function anchorPopup(popup, trigger) {

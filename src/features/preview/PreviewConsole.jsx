@@ -4,14 +4,58 @@ import Button from "../../components/ui/Button.jsx"
 
 const levels = new Set(["log", "info", "warn", "error", "debug"])
 const maxEntries = 200
+const minSize = 10
+const maxSize = 40
+const clampSize = value => Math.max(minSize, Math.min(maxSize, Math.round(value)))
 
 export default function PreviewConsole({ frameRef, isJsEnabled }) {
     const [expanded, setExpanded] = useState(false)
+    const [size, setSize] = useState(100 / 3)
     const [entries, setEntries] = useState([])
     const listId = useId()
     const nextId = useRef(0)
     const outputRef = useRef(null)
     const followOutput = useRef(true)
+    const consoleRef = useRef(null)
+    const resize = useRef(null)
+
+    useLayoutEffect(() => () => {
+        if (resize.current) cancelAnimationFrame(resize.current.frame)
+    }, [])
+
+    function startResize(event) {
+        if (event.button !== 0 || resize.current) return
+        const height = consoleRef.current.parentElement.clientHeight
+        if (!height) return
+        resize.current = { id: event.pointerId, height, startY: event.clientY, next: size, frame: 0 }
+        event.currentTarget.setPointerCapture(event.pointerId)
+    }
+
+    function moveResize(event) {
+        const drag = resize.current
+        if (drag?.id !== event.pointerId) return
+        drag.next = clampSize(size + (drag.startY - event.clientY) / drag.height * 100)
+        if (drag.frame) return
+        const handle = event.currentTarget
+        drag.frame = requestAnimationFrame(() => {
+            drag.frame = 0
+            displaySize(handle, drag.next)
+        })
+    }
+
+    function displaySize(handle, value) {
+        consoleRef.current.style.setProperty("--preview-console-size", `${value}%`)
+        handle.setAttribute("aria-valuenow", Math.round(value))
+    }
+
+    function finishResize(event) {
+        const drag = resize.current
+        if (drag?.id !== event.pointerId) return
+        cancelAnimationFrame(drag.frame)
+        resize.current = null
+        displaySize(event.currentTarget, drag.next)
+        setSize(drag.next)
+    }
 
     useLayoutEffect(() => {
         if (!isJsEnabled) return
@@ -29,11 +73,21 @@ export default function PreviewConsole({ frameRef, isJsEnabled }) {
     useLayoutEffect(() => {
         const output = outputRef.current
         if (expanded && followOutput.current) output.scrollTop = output.scrollHeight
-    }, [entries, expanded])
+    }, [entries, expanded, size])
 
     const errorCount = entries.filter(entry => entry.level === "error").length
     return (
-        <section className="preview-console" aria-label="Preview console" data-expanded={expanded || undefined}>
+        <section ref={consoleRef} className="preview-console" aria-label="Preview console" data-expanded={expanded || undefined}
+            style={{ "--preview-console-size": `${size}%` }}>
+            {expanded && <div className="preview-console-resize" role="separator" aria-label="Resize Preview console"
+                aria-orientation="horizontal" aria-controls={listId} aria-valuemin={minSize} aria-valuemax={maxSize} aria-valuenow={Math.round(size)} tabIndex={0}
+                onPointerDown={startResize} onPointerMove={moveResize} onLostPointerCapture={finishResize}
+                onKeyDown={event => {
+                    const next = { ArrowUp: size + 1, ArrowDown: size - 1, Home: minSize, End: maxSize }[event.key]
+                    if (next === undefined) return
+                    event.preventDefault()
+                    setSize(clampSize(next))
+                }} />}
             <div className="preview-console-header">
                 <Button className="preview-console-toggle" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(value => !value)}>
                     <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>

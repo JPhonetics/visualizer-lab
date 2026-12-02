@@ -19,8 +19,8 @@
 - Toggle word wrap and fold code blocks from the editor gutter.
 - Inspect and try 1 px box-model adjustments in Preview without changing the CSS editor.
 - Link Box Model selections across Preview, full HTML elements, and matching CSS rules.
-- Show console messages and JavaScript errors in a collapsible panel that opens to one-third of Preview.
-- Add an editor color picker with a color wheel, RGB sliders, CSS color conversion, and exact color names.
+- Show console messages and JavaScript errors in a collapsible panel that opens to one-third of Preview and resizes up to 40%.
+- Add a movable editor color picker with a color wheel, RGB sliders, editable color codes, and a named-color dropdown.
 - Show active-document line and character counts in the editor command bar.
 - Delete multiple saved projects together after confirmation while preserving Current Work.
 - Add editor toolbar buttons for undo, redo, indent, outdent, commenting whole lines, find and replace, and jumping to a line in the active language.

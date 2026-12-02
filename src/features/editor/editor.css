@@ -497,12 +497,27 @@
     justify-content: space-between;
     padding: var(--popup-row-padding-block) var(--popup-padding-inline);
     border-bottom: 1px solid var(--color-border-soft);
+    cursor: grab;
+    touch-action: none;
+}
+
+.editor-color-popup header:active {
+    cursor: grabbing;
 }
 
 .editor-color-popup h2 {
     margin: 0;
     font: inherit;
     font-weight: 600;
+}
+
+.editor-color-grip {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: inherit;
 }
 
 .editor-color-fields {
@@ -518,11 +533,11 @@
     gap: var(--popup-padding-inline);
 }
 
-.editor-color-fields input:not([type="range"]) {
+.editor-color-fields :is(input:not([type="range"]), select) {
     box-sizing: border-box;
     min-width: 0;
     min-height: var(--workspace-icon-button-size);
-    padding: 0 8px;
+    padding-inline: var(--popup-section-padding-block);
     border: 1px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-input);
@@ -583,9 +598,4 @@
 
 .editor-color-channels output {
     font-variant-numeric: tabular-nums;
-}
-
-.editor-color-name {
-    color: var(--color-text-muted);
-    text-align: center;
 }
