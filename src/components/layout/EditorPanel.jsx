@@ -1,8 +1,8 @@
 import { isolateHistory } from "@codemirror/commands"
-import { useId, useRef, useState, useSyncExternalStore } from "react"
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
-import EditorCommandBar from "../../features/editor/EditorCommandBar.jsx"
+import EditorCommandBar, { editorCommandCount } from "../../features/editor/EditorCommandBar.jsx"
 import formatEditorSource from "../../features/editor/formatEditorSource.js"
 import useLocalStorageState from "../../hooks/useLocalStorageState.js"
 import Button from "../ui/Button.jsx"
@@ -64,6 +64,27 @@ import Panel from "./Panel.jsx"
 
 const LANGUAGES = ["html", "css", "javascript"]
 
+function useCompactEditorTools(headerRef) {
+    const [compact, setCompact] = useState(false)
+    useLayoutEffect(() => {
+        const element = headerRef.current
+        function update() {
+            if (!element.clientWidth) return
+            const style = getComputedStyle(element)
+            const button = parseFloat(style.getPropertyValue("--workspace-icon-button-size"))
+            const gap = parseFloat(style.getPropertyValue("--workspace-control-gap"))
+            const available = element.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)
+            const count = editorCommandCount
+            setCompact(available < count * button + (count - 1) * gap)
+        }
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [headerRef])
+    return compact
+}
+
 function EditorDocumentStats({ session, language }) {
     const document = useSyncExternalStore(session.subscribe, () => session.getState(language).doc)
     return (
@@ -110,6 +131,8 @@ function EditorPanel({
     const [wordWrap, setWordWrap] = useState(false)
     const [toolsOpen, setToolsOpen] = useState(true)
     const toolsId = `${tabsId}-tools`
+    const headerRef = useRef(null)
+    const compactTools = useCompactEditorTools(headerRef)
     const [formatting, setFormatting] = useState(false)
     const [formatStatus, setFormatStatus] = useState(null)
 
@@ -183,8 +206,15 @@ function EditorPanel({
     // EDITOR HEADER
     // ==============================
 
+    const toolsProps = { viewRef, fontSize, onFontSizeChange: setFontSize, wordWrap,
+        onWordWrapToggle: () => setWordWrap(value => !value), onFormat: handleFormat, formatting }
+    const wrench = (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3 17.5 9l4-4A6 6 0 0 1 14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10a6 6 0 0 1 8-7.5l-4.3 3.8Z" />
+        </svg>
+    )
     const editorHeader = (
-        <div className="editor-header-layout">
+        <div ref={headerRef} className="editor-header-layout">
 
             {/* ==============================
                 LANGUAGE TABS
@@ -222,12 +252,10 @@ function EditorPanel({
 
             <div className="panel-controls editor-header-actions">
 
-                <Button className="icon-button editor-tools-toggle" aria-label="Editor tools" title={toolsOpen ? "Hide editor tools" : "Show editor tools"} aria-expanded={toolsOpen}
-                    aria-controls={toolsOpen ? toolsId : undefined} onClick={() => setToolsOpen(open => !open)}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M14.7 6.3 17.5 9l4-4A6 6 0 0 1 14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10a6 6 0 0 1 8-7.5l-4.3 3.8Z" />
-                    </svg>
-                </Button>
+                {compactTools ? <EditorCommandBar compact triggerIcon={wrench} {...toolsProps} /> : (
+                    <Button className="icon-button editor-tools-toggle" aria-label="Editor tools" title={toolsOpen ? "Hide editor tools" : "Show editor tools"} aria-expanded={toolsOpen}
+                        aria-controls={toolsOpen ? toolsId : undefined} onClick={() => setToolsOpen(open => !open)}>{wrench}</Button>
+                )}
 
                 {/*
                     Editor collapses toward the left side of the
@@ -262,8 +290,7 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
-            {toolsOpen && <EditorCommandBar id={toolsId} viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} wordWrap={wordWrap}
-                onWordWrapToggle={() => setWordWrap(value => !value)} onFormat={handleFormat} formatting={formatting} />}
+            {!compactTools && toolsOpen && <EditorCommandBar id={toolsId} {...toolsProps} />}
             {formatStatus?.language === activeLanguage && <p className="editor-format-status" role="status">{formatStatus.message}</p>}
             {LANGUAGES.map((language) => (
                 <div

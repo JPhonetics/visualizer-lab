@@ -27,11 +27,7 @@
     gap: var(--workspace-control-gap, 3px);
 }
 
-.editor-command-bar[data-compact] {
-    justify-content: flex-end;
-}
-
-.editor-command-buttons .editor-wrap-toggle[aria-pressed="true"] {
+.editor-panel .editor-wrap-toggle[aria-pressed="true"] {
     color: var(--color-accent, #1d4ed8);
     background-color: var(--color-accent-surface, #dbeafe);
 }

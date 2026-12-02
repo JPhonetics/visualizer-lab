@@ -1087,7 +1087,10 @@
     content: "";
 }
 
-.button.editor-tools-toggle[aria-expanded="true"],
+.button.editor-tools-toggle[aria-expanded="true"] {
+    color: var(--color-accent, #1d4ed8);
+}
+
 .preview-header-layout .preview-box-model-button[aria-pressed="true"] {
     color: var(--color-accent, #1d4ed8);
     background-color: var(--color-accent-surface, #dbeafe);
