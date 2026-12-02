@@ -259,7 +259,7 @@ export default function ColorPicker() {
                                             onKeyDown={event => {
                                                 if (event.key === "Enter") {
                                                     event.preventDefault()
-                                                    if (channelDraft?.index === index) commitChannel()
+                                                    if (channelDraft?.index === index) event.currentTarget.blur()
                                                     else {
                                                         setChannelDraft({ index, text: String(color[index]) })
                                                         event.currentTarget.select()
@@ -294,7 +294,7 @@ export default function ColorPicker() {
                                         if (!success) popup.current?.querySelector(`input[id="${popupId}-${field}"]`)?.select()
                                     }}>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                            {copied ? <path d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}
+                                            {copied ? <path className="editor-color-copy-check" d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}
                                         </svg>
                                     </Button>
                                 </div>

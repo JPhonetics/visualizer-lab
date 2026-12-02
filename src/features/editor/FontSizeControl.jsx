@@ -61,7 +61,7 @@ export default function FontSizeControl({ children, fontSize, onFontSizeChange }
                 if (open) { commit(); close(); return }
                 const bounds = trigger.current.getBoundingClientRect()
                 const gap = getPopupGap()
-                const editor = trigger.current.closest("[popover]") && trigger.current.closest(".editor-panel")
+                const editor = trigger.current.closest(".editor-panel")
                 const leftInset = Math.max(0, editor ? editor.getBoundingClientRect().left : 0) + gap
                 const width = Math.min(220, window.innerWidth - leftInset - gap)
                 setPosition({

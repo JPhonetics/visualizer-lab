@@ -640,6 +640,14 @@
     overflow: hidden;
 }
 
+.editor-color-copy-check {
+    color: #15803d;
+}
+
+:root[data-theme="dark"] .editor-color-copy-check {
+    color: #4ade80;
+}
+
 .editor-color-fields :is(input:not([type="range"], .editor-color-channel-value), select) {
     box-sizing: border-box;
     min-width: 0;
