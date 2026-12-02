@@ -315,12 +315,6 @@ function TopBar() {
                             {activeVisualizer.label}
                         </span>
 
-                        <span
-                            className="visualizer-select-arrow"
-                            aria-hidden="true"
-                        >
-                            ▼
-                        </span>
                     </Button>
 
 

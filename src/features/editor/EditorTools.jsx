@@ -17,9 +17,9 @@ export function EditorTextSize({ fontSize, onFontSizeChange }) {
     )
 }
 
-export default function EditorTools() {
+export default function FormatCodeButton({ onFormat, formatting }) {
     return (
-        <Button className="icon-button editor-tool-button" aria-label="Format code (coming later)" title="Format code — coming later" disabled>
+        <Button className="icon-button editor-tool-button" aria-label="Format code" title="Format the active language" disabled={formatting} onClick={onFormat}>
             <ToolIcon path="M10 5h11M10 10h8M10 15h11M10 20h8M3 6l-2 6 2 6M6 6l2 6-2 6" />
         </Button>
     )

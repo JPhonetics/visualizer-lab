@@ -15,6 +15,16 @@
 - Add static route/404 entries, Pages-style browser checks, a custom-domain target guard and manual-only publication workflow.
 
 ### Added
+- Format the active HTML, CSS, or JavaScript tab with one-step undo. Editor Help explains how the three layers work together in Preview.
+- Toggle word wrap and fold code blocks from the editor gutter.
+- Inspect and try 1 px box-model adjustments in Preview without changing the CSS editor.
+- Link Box Model selections across Preview, full HTML elements, and matching CSS rules.
+- Open the resizable Console from the Preview toolbar to see logs and JavaScript errors.
+- Keep both Preview toolbar groups accessible from overflow menus when the pane gets narrow.
+- Toggle the editor command bar from the editor header and format code from the command bar.
+- Move editor commands into the header wrench menu when the editor gets narrow, preserving toolbar visibility when it widens.
+- Keep Box Model and Console available when user JavaScript is disabled in Preview.
+- Add a movable editor color picker with a color wheel, RGB sliders, copyable color codes, and a named-color dropdown with swatches.
 - Show active-document line and character counts in the editor command bar.
 - Delete multiple saved projects together after confirmation while preserving Current Work.
 - Add editor toolbar buttons for undo, redo, indent, outdent, commenting whole lines, find and replace, and jumping to a line in the active language.

@@ -998,26 +998,13 @@ function AppShell() {
                     PREVIEW
                     ============================== */}
 
-                {collapsedPanel === "preview"
-                    ? (
-                        <CollapsedPanelRail
-                            expandDirection="left"
-                            label="Preview"
-                            onExpand={
-                                handlePanelRestore
-                            }
-                        />
-                    )
-                    : (
-                        <PreviewPanel
-                            editorSession={editorSession}
-                            snapshots={previewSnapshots}
-                            onCollapse={
-                                handlePreviewCollapse
-                            }
-                        />
-                    )
-                }
+                {collapsedPanel === "preview" ? (
+                    <CollapsedPanelRail expandDirection="left" label="Preview" onExpand={handlePanelRestore} />
+                ) : <PreviewPanel
+                    editorSession={editorSession}
+                    snapshots={previewSnapshots}
+                    onCollapse={handlePreviewCollapse}
+                />}
 
             </main>
 

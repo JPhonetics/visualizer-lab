@@ -1,7 +1,8 @@
 # Visualizer Lab — Roadmap
 
-Active work is Phase 7 project files. Foundation through Templates are merged
-and deployed to visualizerlab.dev from commit `935587b`.
+Active work is Phase 8 frontend learning features. Foundation through project
+file import and export are deployed to visualizerlab.dev from commit `84f00ae`.
+Compact share links remain optional.
 
 ## Phase 1 — Frontend Foundation
 Shell, Sidebar, Editor/Preview layout, resize/collapse behavior, theme, Preview controls, Visualized page, routing, selector, SPA fallback, UI cleanup, lint/build.
@@ -34,6 +35,10 @@ Export/import, versioned project format, compact share URL where practical, vali
 
 ## Phase 8 — Frontend Learning Features
 Richer Help/Format behavior and visual explanations of HTML/CSS/JavaScript relationships.
+
+- Provide editor Help with a small example that connects all three tabs to Preview.
+- Format the active document on demand. Keep formatting in the editor's undo history and preserve the original source when formatting fails.
+- Inspect a rendered element's box model in workspace Preview and update the measurements after CSS edits without changing the source.
 
 ## Phase 9 — JavaScript Visualizer
 Editor/runtime, Run/Step/Reset, console, variable state, arrays/objects, scope, call stack, function calls, visual sharing/export.

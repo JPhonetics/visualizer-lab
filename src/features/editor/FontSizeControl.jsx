@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
-import { getPopupGap } from "../../components/ui/popupSpacing.js"
+import { getPopupGap, getPopupInlineBounds } from "../../components/ui/popupSpacing.js"
 
 // Reuse Preview zoom's value/slider/reset styling and commit-on-blur behavior.
 // A fixed portal keeps the small popover outside the editor panel's clipping box.
@@ -60,7 +60,15 @@ export default function FontSizeControl({ children, fontSize, onFontSizeChange }
             <Button ref={trigger} className="icon-button editor-tool-button" aria-label="Editor text size" title={`Editor text size: ${fontSize}px`} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popupId : undefined} onClick={() => {
                 if (open) { commit(); close(); return }
                 const bounds = trigger.current.getBoundingClientRect()
-                setPosition({ left: Math.max(8, Math.min(bounds.right - 220, window.innerWidth - 228)), top: Math.max(8, Math.min(bounds.bottom + getPopupGap(), window.innerHeight - 150)) })
+                const gap = getPopupGap()
+                const editor = trigger.current.closest(".editor-panel")
+                const { left, right } = getPopupInlineBounds(editor)
+                const width = Math.min(220, Math.max(0, right - left))
+                setPosition({
+                    left: Math.max(left, Math.min(bounds.right - width, right - width)),
+                    top: Math.max(gap, Math.min(bounds.bottom + gap, window.innerHeight - 150)),
+                    width,
+                })
             }}>{children}</Button>
             {open && createPortal(
                 <div ref={popup} id={popupId} role="dialog" aria-label="Editor text size" className="zoom-popup font-size-popup" style={position}>

@@ -67,7 +67,10 @@ import PreviewFrame from "./PreviewFrame.jsx"
 function PreviewViewport({
     currentDevice,
     isJsEnabled = true,
+    hasTrustedTools = false,
     documentContent,
+    frameRef,
+    onFrameLoad,
     previewReloadKey,
     previewViewportRef,
     zoom,
@@ -192,7 +195,9 @@ function PreviewViewport({
                         */}
                         <PreviewFrame
                             key={`${previewReloadKey}-${isJsEnabled}`}
-                            isJsEnabled={isJsEnabled}
+                            allowScripts={isJsEnabled || hasTrustedTools}
+                            frameRef={frameRef}
+                            onLoad={onFrameLoad}
                             documentContent={
                                 documentContent
                             }

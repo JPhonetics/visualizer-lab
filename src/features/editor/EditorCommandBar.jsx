@@ -1,8 +1,10 @@
 import { indentLess, indentMore, redo, toggleComment, undo } from "@codemirror/commands"
 
 import Button from "../../components/ui/Button.jsx"
+import ToolbarControlGroup from "../../components/ui/ToolbarControlGroup.jsx"
+import ColorPicker from "./ColorPicker.jsx"
 import { openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
-import { EditorTextSize } from "./EditorTools.jsx"
+import FormatCodeButton, { EditorTextSize } from "./EditorTools.jsx"
 
 const commands = [
     { label: "Undo", run: undo, path: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" },
@@ -14,26 +16,41 @@ const commands = [
     { label: "Go to line", run: openGoToLine, popup: "line", path: "M4 5h16M4 12h7m-3-3 3 3-3 3M14 12h6M4 19h16" },
 ]
 
-export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, documentStats }) {
+export const editorCommandCount = 11
+
+export default function EditorCommandBar({ id, compact = false, triggerIcon, viewRef, fontSize, onFontSizeChange, wordWrap, onWordWrapToggle, onFormat, formatting }) {
+    const controls = (
+        <ToolbarControlGroup compact={compact} triggerIcon={triggerIcon} label="Editor tools" align="end" boundarySelector=".editor-panel" keepOpenOn={'[aria-haspopup="dialog"]'}>
+            <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
+            <Button className="icon-button editor-wrap-toggle" aria-label="Word wrap" aria-pressed={wordWrap} title={wordWrap ? "Turn word wrap off" : "Turn word wrap on"} onClick={onWordWrapToggle}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 5h18M3 11h14a4 4 0 0 1 0 8h-5m3-3-3 3 3 3M3 17h4" />
+                </svg>
+            </Button>
+            {commands.map(({ label, run, path, popup }) => (
+                <Button key={label} className="icon-button" aria-label={label} title={label} data-editor-popup={popup} onClick={() => {
+                    const view = viewRef.current
+                    if (!view) return
+                    // Keep editing at the selection the command just acted on.
+                    run(view)
+                    if (!popup) view.focus()
+                }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d={path} />
+                    </svg>
+                </Button>
+            ))}
+            <FormatCodeButton onFormat={onFormat} formatting={formatting} />
+            <ColorPicker />
+        </ToolbarControlGroup>
+    )
+    if (compact) return controls
+
     return (
-        <div className="editor-command-bar">
+        <div className="editor-command-bar" id={id}>
             <div className="editor-command-buttons" role="group" aria-label="Editor commands">
-                <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
-                {commands.map(({ label, run, path, popup }) => (
-                    <Button key={label} className="icon-button" aria-label={label} title={label} data-editor-popup={popup} onClick={() => {
-                        const view = viewRef.current
-                        if (!view) return
-                        // Keep editing at the selection the command just acted on.
-                        run(view)
-                        if (!popup) view.focus()
-                    }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d={path} />
-                        </svg>
-                    </Button>
-                ))}
+                {controls}
             </div>
-            {documentStats}
         </div>
     )
 }

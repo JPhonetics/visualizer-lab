@@ -46,14 +46,18 @@
 
 function PreviewFrame({
     documentContent,
-    isJsEnabled = true,
+    frameRef,
+    allowScripts = true,
+    onLoad,
 }) {
     return (
         <iframe
+            ref={frameRef}
             className="preview-frame"
             title="Visualizer Lab Preview"
-            sandbox={isJsEnabled ? "allow-scripts" : ""}
+            sandbox={allowScripts ? "allow-scripts" : ""}
             srcDoc={documentContent}
+            onLoad={onLoad}
         />
     )
 }

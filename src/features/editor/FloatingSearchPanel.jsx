@@ -4,7 +4,7 @@ import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
-import { getPopupGap } from "../../components/ui/popupSpacing.js"
+import { getPopupGap, placePopup } from "../../components/ui/popupSpacing.js"
 import { closeGoToLine, openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
 
 const margin = 6
@@ -32,9 +32,13 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
             if (position.current) {
                 movePanel(panel, ...position.current)
             } else {
-                const trigger = editorRef.current.closest(".editor-panel").querySelector(`[data-editor-popup="${kind}"]`)
-                const anchor = trigger.getBoundingClientRect()
-                movePanel(panel, anchor.left + (anchor.width - panel.offsetWidth) / 2, anchor.bottom + getPopupGap())
+                const editor = editorRef.current.closest(".editor-panel")
+                const trigger = editor.querySelector(`[data-editor-popup="${kind}"]:not([popover] *)`)
+                    ?? editor.querySelector(".editor-header-layout [popovertarget]")
+                const anchor = (trigger ?? editorRef.current).getBoundingClientRect()
+                panel.style.right = "auto"
+                placePopup(panel, anchor.left + (anchor.width - panel.offsetWidth) / 2, (trigger ? anchor.bottom : anchor.top) + getPopupGap(), editor)
+                position.current = [parseFloat(panel.style.left), parseFloat(panel.style.top)]
             }
         })
         observer.observe(document.documentElement)

@@ -10,18 +10,16 @@
 .editor-command-bar {
     box-sizing: border-box;
     min-height: var(--workspace-header-height, 40px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: var(--workspace-control-gap, 3px);
+    justify-content: center;
     padding: 4px var(--workspace-header-inset, 4px);
     border-bottom: 1px solid var(--color-border-soft);
     background-color: var(--color-surface);
 }
 
 .editor-command-buttons {
-    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -29,22 +27,31 @@
     gap: var(--workspace-control-gap, 3px);
 }
 
+.editor-panel .editor-wrap-toggle[aria-pressed="true"] {
+    color: var(--color-accent, #1d4ed8);
+    background-color: var(--color-accent-surface, #dbeafe);
+}
+
+.editor-count-footer {
+    flex-shrink: 0;
+    padding-inline: var(--workspace-header-inset);
+    padding-block-end: var(--workspace-section-inset);
+    background-color: var(--color-surface);
+}
+
 .editor-document-stats {
-    grid-column: 3;
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 2px 8px;
-    color: var(--color-text-muted);
-    font-size: 11px;
     font-variant-numeric: tabular-nums;
 }
 
-@container (max-width: 410px) {
-    .editor-command-buttons,
-    .editor-document-stats {
-        grid-column: 1 / -1;
-    }
+.editor-format-status {
+    margin: 0;
+    padding: 4px var(--workspace-header-inset, 10px);
+    color: var(--color-text-muted);
+    font-size: 12px;
 }
 
 .editor-language-panel {
@@ -117,6 +124,17 @@
     min-width: calc(4ch + 8px);
 }
 
+.code-editor .cm-foldGutter .cm-gutterElement > span,
+.code-editor .cm-foldPlaceholder {
+    cursor: pointer;
+}
+
+.code-editor .cm-gutters .editor-folded-gutter-line {
+    background-color: var(--color-accent-surface, #dbeafe);
+    color: var(--color-accent, #1d4ed8);
+    font-weight: 700;
+}
+
 .floating-editor-search {
     position: fixed;
     z-index: 40;
@@ -171,7 +189,7 @@
 
 .floating-editor-search-grip {
     flex: 1;
-    padding: 8px var(--popup-padding-inline);
+    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
     border: 0;
     background: transparent;
     color: inherit;
@@ -369,17 +387,24 @@
 }
 
 .floating-editor-search-fields .cm-goto-line label {
+    position: relative;
     flex: 1;
-    text-align: center;
-    font-size: 0;
+    min-height: var(--workspace-icon-button-size);
+    text-indent: -9999px;
+    white-space: nowrap;
     /* Only the input should receive pointer events inside the full-width label. */
     pointer-events: none;
 }
 
 .floating-editor-search-fields .cm-goto-line .cm-textfield {
+    position: absolute;
+    top: 0;
+    left: 50%;
     width: min(7ch, 100%);
     font-size: 13px;
     text-align: center;
+    text-indent: 0;
+    transform: translateX(-50%);
     pointer-events: auto;
 }
 
@@ -389,7 +414,8 @@
     height: 28px;
     min-height: 28px;
     padding: 0;
-    font-size: 0;
+    overflow: hidden;
+    text-indent: -9999px;
 }
 
 .floating-editor-search-fields :is(.project-search-panel .project-search-navigation button, .cm-goto-line form .cm-button):not(:focus-visible) {
@@ -448,4 +474,275 @@
     max-height: calc(100dvh - 16px);
     overflow: auto;
     z-index: 30;
+}
+.editor-tab[data-box-model-match] {
+    box-shadow: inset 0 -2px var(--color-focus);
+}
+
+.code-editor .editor-box-model-match {
+    background-color: var(--color-accent-surface, #dbeafe);
+    box-shadow: inset 0 -1px var(--color-focus);
+}
+
+.editor-color-popup {
+    position: fixed;
+    z-index: 40;
+    box-sizing: border-box;
+    width: min(286px, calc(100vw - 2 * var(--popup-gap)));
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-popup);
+    color: var(--color-text);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+    font-size: 13px;
+}
+
+.editor-color-popup header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+    border-bottom: 1px solid var(--color-border-soft);
+    cursor: grab;
+    touch-action: none;
+}
+
+.editor-color-popup header:active {
+    cursor: grabbing;
+}
+
+.editor-color-popup h2 {
+    margin: 0;
+    font: inherit;
+    font-weight: 600;
+}
+
+.editor-color-grip {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: inherit;
+}
+
+.editor-color-fields > :is(.editor-color-selection, .editor-color-palette, .editor-color-codes) {
+    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
+}
+
+.editor-color-fields > :is(.editor-color-palette, .editor-color-codes) {
+    border-top: 1px solid var(--color-border-soft);
+}
+
+.editor-color-codes {
+    display: grid;
+    gap: var(--popup-section-padding-block);
+}
+
+.editor-color-popup .icon-button {
+    width: var(--workspace-icon-button-size);
+    min-width: var(--workspace-icon-button-size);
+    height: var(--workspace-icon-button-size);
+    padding: 0;
+}
+
+.editor-color-popup .icon-button svg {
+    width: var(--workspace-icon-size);
+    height: var(--workspace-icon-size);
+}
+
+.editor-color-selection,
+.editor-color-code {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--popup-padding-inline);
+}
+
+.editor-color-code {
+    grid-template-columns: calc(32px + var(--popup-padding-inline) - var(--workspace-control-gap)) minmax(0, 1fr) var(--workspace-icon-button-size);
+    column-gap: var(--workspace-control-gap);
+}
+
+.editor-color-select {
+    position: relative;
+    min-width: 0;
+}
+
+.editor-color-select input {
+    width: 100%;
+}
+
+:is(.editor-color-select, .editor-color-options [role="option"])::before {
+    box-sizing: border-box;
+    flex: 0 0 12px;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    background: var(--swatch);
+    content: "";
+}
+
+.editor-color-select::before {
+    position: absolute;
+    inset-inline-start: var(--popup-section-padding-block);
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.editor-color-select::after {
+    position: absolute;
+    inset-inline-end: var(--popup-padding-inline);
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+    content: "";
+}
+
+.editor-color-options {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + var(--popup-gap)) 0 auto;
+    max-height: 160px;
+    overflow: auto;
+    padding: var(--popup-row-padding-block) 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-popup);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+}
+
+.editor-color-options :is([role="option"], [role="status"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--popup-section-padding-block);
+    min-height: var(--workspace-icon-button-size);
+    padding-inline: var(--popup-padding-inline);
+}
+
+.editor-color-options [role="option"] {
+    cursor: pointer;
+}
+
+.editor-color-options [aria-selected="true"] {
+    background: var(--color-surface-active);
+}
+
+.editor-color-options [role="option"]:is(:hover, [data-active]) {
+    outline: 1px solid var(--color-focus);
+    outline-offset: -1px;
+}
+
+.editor-color-copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+
+.editor-color-copy-check {
+    color: #15803d;
+}
+
+:root[data-theme="dark"] .editor-color-copy-check {
+    color: #4ade80;
+}
+
+.editor-color-fields :is(input:not([type="range"], .editor-color-channel-value), select) {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: var(--workspace-icon-button-size);
+    padding-inline: var(--popup-section-padding-block);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-input);
+    color: inherit;
+    font: inherit;
+}
+
+.editor-color-fields .editor-color-select input {
+    padding-inline-start: calc(var(--popup-section-padding-block) * 2 + 12px);
+    padding-inline-end: calc(var(--popup-padding-inline) * 2 + 6px);
+}
+
+.editor-color-fields input[aria-invalid="true"] {
+    border-color: var(--color-focus);
+    border-style: dashed;
+}
+
+.editor-color-palette {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--popup-padding-inline);
+}
+
+.editor-color-wheel {
+    position: relative;
+    width: min(104px, calc(100% - 12px));
+    aspect-ratio: 1;
+    justify-self: center;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, white, transparent), conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.editor-color-wheel span {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px black;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.editor-color-channels,
+.editor-color-channel {
+    display: grid;
+    gap: var(--workspace-control-gap);
+}
+
+.editor-color-channels {
+    gap: var(--popup-section-padding-block);
+}
+
+.editor-color-channel {
+    grid-template-columns: 1fr auto;
+}
+
+.editor-color-channels input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    accent-color: var(--color-focus);
+}
+
+.editor-color-channel-value {
+    box-sizing: border-box;
+    width: 3ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--color-input);
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.editor-color-channel-value:read-only {
+    background: transparent;
+    cursor: text;
 }

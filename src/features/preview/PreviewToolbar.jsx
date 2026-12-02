@@ -1,4 +1,7 @@
+import { useLayoutEffect, useRef, useState } from "react"
+
 import Button from "../../components/ui/Button.jsx"
+import ToolbarControlGroup from "../../components/ui/ToolbarControlGroup.jsx"
 import DeviceIcon from "./DeviceIcon.jsx"
 import ZoomControl from "./ZoomControl.jsx"
 
@@ -63,11 +66,18 @@ import ZoomControl from "./ZoomControl.jsx"
 
 
 function PreviewToolbar({
+    boxModelEnabled,
+    boxModelTriggerRef,
+    consoleId,
+    consoleOpen,
+    consoleTriggerRef,
     currentDevice,
     isCssEnabled,
     isFullscreen,
     isJsEnabled,
     onCollapse,
+    onConsoleToggle,
+    onBoxModelToggle,
     onCssToggle,
     onDeviceChange,
     onFullscreenToggle,
@@ -83,27 +93,36 @@ function PreviewToolbar({
     variant = "panel",
     zoom,
 }) {
+    const toolbar = useRef(null)
+    const [compact, setCompact] = useState(false)
+    useLayoutEffect(() => {
+        if (variant !== "panel") return
+        const element = toolbar.current
+        const update = () => {
+            const width = element.clientWidth
+            if (width) setCompact(width < 470)
+        }
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [variant])
+
+    const collapseButton = showCollapse && (
+        <Button className="panel-collapse-button" title="Collapse Preview" aria-label="Collapse Preview" onClick={onCollapse}>›</Button>
+    )
+
     return (
         <div
-            className={`preview-header-layout preview-toolbar-${variant}`}
+            ref={toolbar}
+            className={`preview-header-layout preview-toolbar-${variant}${compact ? " preview-toolbar-compact" : ""}`}
         >
 
             {/* ==============================
                 RENDER CONTROLS
                 ============================== */}
 
-            <div className="panel-controls">
-
-                {showCollapse && (
-                    <Button
-                        className="panel-collapse-button"
-                        title="Collapse Preview"
-                        aria-label="Collapse Preview"
-                        onClick={onCollapse}
-                    >
-                        ›
-                    </Button>
-                )}
+            <ToolbarControlGroup compact={compact} label="Preview source controls" leading={collapseButton} triggerRef={compact ? consoleTriggerRef : undefined}>
 
                 <Button
                     className={`preview-toggle ${
@@ -140,7 +159,16 @@ function PreviewToolbar({
                     ↻
                 </Button>
 
-            </div>
+                {onConsoleToggle && (
+                    <Button ref={compact ? undefined : consoleTriggerRef} className="icon-button preview-console-button" title="Console" aria-label="Console" aria-expanded={consoleOpen} aria-controls={consoleId} aria-describedby={`${consoleId}-errors`} onClick={onConsoleToggle}>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+                            <path d="m4 6 2 2-2 2m4 0h4" />
+                        </svg>
+                    </Button>
+                )}
+
+            </ToolbarControlGroup>
 
 
             {/* ==============================
@@ -181,7 +209,24 @@ function PreviewToolbar({
                     : " Width follows available space."}
             </span>
 
-            <div className="panel-controls">
+            <ToolbarControlGroup compact={compact} label="Preview view controls" align="end" triggerRef={compact ? boxModelTriggerRef : undefined}>
+
+                {onBoxModelToggle && (
+                    <Button
+                        className="icon-button preview-box-model-button"
+                        ref={compact ? undefined : boxModelTriggerRef}
+                        aria-label="Box Model"
+                        aria-haspopup="dialog"
+                        aria-pressed={boxModelEnabled}
+                        title="Box Model"
+                        onClick={onBoxModelToggle}
+                    >
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+                            <rect x="1.5" y="1.5" width="13" height="13" rx="1.5" />
+                            <rect x="5" y="5" width="6" height="6" rx="0.5" />
+                        </svg>
+                    </Button>
+                )}
 
                 <Button
                     className="icon-button"
@@ -221,7 +266,7 @@ function PreviewToolbar({
                     </Button>
                 )}
 
-            </div>
+            </ToolbarControlGroup>
 
         </div>
     )

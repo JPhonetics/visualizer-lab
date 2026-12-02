@@ -1,11 +1,14 @@
-import { useMemo, useState, useSyncExternalStore } from "react"
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useHref } from "react-router-dom"
 
 import Panel from "./Panel.jsx"
+import BoxModelPopup from "../../features/preview/BoxModelPopup.jsx"
 import createPreviewDocument from "../../features/preview/previewDocument.js"
+import PreviewConsole from "../../features/preview/PreviewConsole.jsx"
 import PreviewToolbar from "../../features/preview/PreviewToolbar.jsx"
 import PreviewViewport from "../../features/preview/PreviewViewport.jsx"
 import useDebouncedSources from "../../features/preview/useDebouncedSources.js"
+import usePreviewBoxModel from "../../features/preview/usePreviewBoxModel.js"
 import usePreviewControls from "../../features/preview/usePreviewControls.js"
 import usePreviewFullscreen from "../../features/preview/usePreviewFullscreen.js"
 import usePreviewSize from "../../features/preview/usePreviewSize.js"
@@ -97,13 +100,21 @@ function PreviewPanel({
 
 
     const [standaloneError, setStandaloneError] = useState("")
+    const [consoleOpen, setConsoleOpen] = useState(false)
+    const consoleId = useId()
+    const consoleTrigger = useRef(null)
     const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
     const sources = useSyncExternalStore(editorSession.subscribe, editorSession.getSnapshot)
     const [debouncedSources, flushSources] = useDebouncedSources(sources)
+    const boxModel = usePreviewBoxModel(debouncedSources, editorSession, isCssEnabled)
+    const boxModelTrigger = useRef(null)
     const documentContent = useMemo(() => createPreviewDocument(debouncedSources, {
         isCssEnabled,
         isJsEnabled,
-    }), [debouncedSources, isCssEnabled, isJsEnabled])
+        inspectBoxModel: boxModel.enabled,
+        boxModelSourceMap: boxModel.sourceMap,
+        captureConsole: true,
+    }), [debouncedSources, isCssEnabled, isJsEnabled, boxModel.enabled, boxModel.sourceMap])
 
     function handleReload() {
         flushSources()
@@ -207,11 +218,18 @@ function PreviewPanel({
 
     const previewHeader = (
         <PreviewToolbar
+            boxModelEnabled={boxModel.enabled}
+            boxModelTriggerRef={boxModelTrigger}
+            consoleId={consoleId}
+            consoleOpen={consoleOpen}
+            consoleTriggerRef={consoleTrigger}
             currentDevice={currentDevice}
             isCssEnabled={isCssEnabled}
             isFullscreen={isFullscreen}
             isJsEnabled={isJsEnabled}
             onCollapse={onCollapse}
+            onBoxModelToggle={boxModel.toggle}
+            onConsoleToggle={() => setConsoleOpen(open => !open)}
             onCssToggle={handleCssToggle}
             onDeviceChange={handleDeviceChange}
             onFullscreenToggle={onFullscreenToggle}
@@ -234,18 +252,37 @@ function PreviewPanel({
         >
             <PreviewViewport
                 currentDevice={currentDevice}
+                frameRef={boxModel.frameRef}
                 isJsEnabled={isJsEnabled}
+                hasTrustedTools
                 documentContent={
                     documentContent
                 }
                 previewReloadKey={
                     previewReloadKey
                 }
+                onFrameLoad={boxModel.restoreSelection}
                 previewViewportRef={
                     previewViewportRef
                 }
                 zoom={zoom}
             />
+            <PreviewConsole expanded={consoleOpen} frameRef={boxModel.frameRef} id={consoleId} isJsEnabled={isJsEnabled} onClose={() => {
+                setConsoleOpen(false)
+                consoleTrigger.current?.focus()
+            }} />
+            {boxModel.enabled && <BoxModelPopup
+                triggerRef={boxModelTrigger}
+                measurements={boxModel.measurements}
+                onClose={boxModel.toggle}
+                canAdjust={isCssEnabled && sources === debouncedSources}
+                adjustmentDraft={boxModel.adjustmentDraft}
+                scope={boxModel.scope}
+                onScopeChange={boxModel.changeScope}
+                onAdjust={boxModel.adjust}
+                onReset={boxModel.resetAdjustments}
+                onResetSelection={boxModel.resetSelection}
+            />}
             {(fullscreenError || standaloneError) && <p className="preview-source-error" role="alert">{fullscreenError || standaloneError}</p>}
         </Panel>
     )

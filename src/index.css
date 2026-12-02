@@ -57,6 +57,7 @@ These values are the default theme.
     --color-popup: var(--color-surface);
     --popup-gap: 8px;
     --popup-row-padding-block: 4px;
+    --popup-section-padding-block: 8px;
     --popup-padding-inline: 10px;
     --workspace-icon-button-size: 28px;
     --workspace-icon-size: 16px;
