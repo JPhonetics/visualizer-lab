@@ -13,7 +13,15 @@ function positionMenu(button, align, boundary) {
             ? Math.min(bounds.right, limits.right - gap, window.innerWidth - gap)
             : Math.min(window.innerWidth - gap, Math.max(bounds.right, 180))
         menu.style.right = `${window.innerWidth - end}px`
-        menu.style.maxWidth = `${end - Math.max(0, limits?.left ?? 0) - gap}px`
+        if (limits) {
+            const start = Math.max(0, limits.left) + gap
+            menu.style.left = `${start}px`
+            menu.style.right = "auto"
+            menu.style.width = "max-content"
+            menu.style.maxWidth = `${window.innerWidth - start - gap}px`
+        } else {
+            menu.style.maxWidth = `${end - gap}px`
+        }
     } else {
         menu.style.left = `${Math.max(gap, Math.min(bounds.left, window.innerWidth - 180))}px`
     }
