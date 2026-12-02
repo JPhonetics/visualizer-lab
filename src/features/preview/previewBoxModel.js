@@ -122,9 +122,13 @@ function runBoxModelInspector() {
             return
         }
         if (event.data?.type === "visualizer-box-model-draft") {
-            if (!selected?.isConnected || typeof event.data.rule !== "string") return
-            draftStyle.textContent = event.data.rule
-            document.head.append(draftStyle)
+            const { declarations, scope, selector } = event.data
+            if (!selected?.isConnected || typeof declarations !== "string" || typeof selector !== "string") return
+            if (declarations) {
+                const target = scope === "selector" ? describeSelector(selected) : selector
+                draftStyle.textContent = target + " {\n" + declarations + "\n}"
+                document.head.append(draftStyle)
+            } else draftStyle.remove()
             draw()
             return
         }

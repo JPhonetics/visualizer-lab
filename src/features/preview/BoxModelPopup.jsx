@@ -21,7 +21,7 @@ function anchorPopup(popup, trigger) {
     placePopup(popup, button.left + (button.width - popup.offsetWidth) / 2, button.bottom + getPopupGap())
 }
 
-export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, onAdjust, onReset, onResetSelection }) {
+export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, onAdjust, onReset, onResetSelection, scope, onScopeChange }) {
     const titleId = useId()
     const controlsId = useId()
     const [activeLayer, setActiveLayer] = useState(null)
@@ -142,6 +142,13 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                 </fieldset>
             </div>}
             {measurements && <div className="box-model-padding-actions">
+                <label className="box-model-scope">
+                    Preview scope
+                    <select value={scope} onChange={event => onScopeChange(event.target.value)}>
+                        <option value="element">Selected element only</option>
+                        <option value="selector">All matching elements</option>
+                    </select>
+                </label>
                 <Button disabled={!canAdjust || !adjustmentDraft} onClick={onReset}>Reset</Button>
             </div>}
         </section>

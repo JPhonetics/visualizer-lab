@@ -265,6 +265,8 @@ function PreviewPanel({
                 onClose={boxModel.toggle}
                 canAdjust={isCssEnabled && sources === debouncedSources}
                 adjustmentDraft={boxModel.adjustmentDraft}
+                scope={boxModel.scope}
+                onScopeChange={boxModel.changeScope}
                 onAdjust={boxModel.adjust}
                 onReset={boxModel.resetAdjustments}
                 onResetSelection={boxModel.resetSelection}

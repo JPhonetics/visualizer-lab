@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
-import { adjustmentRule, sides } from "./boxModelCss.js"
+import { adjustmentDeclarations, sides } from "./boxModelCss.js"
 export const boxModelAxes = { margin: sides, border: sides, padding: sides, content: ["width", "height"] }
 
 function positionalSelector(path) {
@@ -21,6 +21,7 @@ export default function usePreviewBoxModel(html) {
     const [enabled, setEnabled] = useState(false)
     const [measurements, setMeasurements] = useState(null)
     const [adjustmentDraft, setAdjustmentDraft] = useState(null)
+    const [scope, setScope] = useState("element")
     const frameRef = useRef(null)
     const selectedPath = useRef(null)
 
@@ -52,6 +53,7 @@ export default function usePreviewBoxModel(html) {
             if (indexes.every(index => Number.isSafeInteger(index) && index >= 0 && index <= 0xffffffff)) {
                 selectedPath.current = indexes
                 setAdjustmentDraft(null)
+                setScope("element")
             }
         }
         window.addEventListener("message", receiveSelection)
@@ -74,6 +76,7 @@ export default function usePreviewBoxModel(html) {
         selectedPath.current = null
         setMeasurements(null)
         setAdjustmentDraft(null)
+        setScope("element")
     }
 
     function resetSelection() {
@@ -99,13 +102,27 @@ export default function usePreviewBoxModel(html) {
             next[`border-${axis}-style`] = "solid"
         }
         setAdjustmentDraft(next)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(positionalSelector(path), next, true) }, "*")
+        previewDraft(path, next, scope)
+    }
+
+    function previewDraft(path, draft, nextScope) {
+        frameRef.current?.contentWindow?.postMessage({
+            type: "visualizer-box-model-draft",
+            selector: positionalSelector(path),
+            scope: nextScope,
+            declarations: draft ? adjustmentDeclarations(draft) : "",
+        }, "*")
+    }
+
+    function changeScope(nextScope) {
+        setScope(nextScope)
+        if (adjustmentDraft && selectedPath.current) previewDraft(selectedPath.current, adjustmentDraft, nextScope)
     }
 
     function resetAdjustments() {
         setAdjustmentDraft(null)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: "" }, "*")
+        if (selectedPath.current) previewDraft(selectedPath.current, null, scope)
     }
 
-    return { enabled, frameRef, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, resetAdjustments }
+    return { enabled, frameRef, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, resetAdjustments, scope, changeScope }
 }
