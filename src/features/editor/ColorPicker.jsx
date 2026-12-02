@@ -34,6 +34,65 @@ async function copyCode(value) {
     }
 }
 
+function ColorNameField({ inputRef, name, rgb, onSelect }) {
+    const listId = useId()
+    const inputId = `${listId}-input`
+    const [query, setQuery] = useState(null)
+    const [active, setActive] = useState(-1)
+    const shown = query !== null
+    const matches = shown ? cssColorNames.filter(value => value.includes(query.trim().toLowerCase())) : []
+    const activeId = matches[active] ? `${listId}-${matches[active]}` : undefined
+
+    useEffect(() => {
+        if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" })
+    }, [activeId])
+
+    function close() {
+        setQuery(null)
+        setActive(-1)
+    }
+
+    function select(value) {
+        onSelect(value)
+        close()
+    }
+
+    return (
+        <div className="editor-color-selection">
+            <label htmlFor={inputId}>Color</label>
+            <span className="editor-color-select" style={{ "--swatch": rgb }}>
+                <input id={inputId} ref={inputRef} role="combobox" aria-autocomplete="list" aria-expanded={shown} aria-controls={shown ? listId : undefined}
+                    aria-activedescendant={activeId} autoComplete="off" spellCheck={false}
+                    value={query ?? (name || "Custom color")} placeholder={name || "Custom color"}
+                    onFocus={event => event.currentTarget.select()} onClick={() => { if (!shown) setQuery("") }}
+                    onChange={event => { setQuery(event.target.value); setActive(0) }} onBlur={close}
+                    onKeyDown={event => {
+                        if (event.key === "Escape" && shown) {
+                            event.stopPropagation()
+                            close()
+                        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                            event.preventDefault()
+                            const count = shown ? matches.length : cssColorNames.length
+                            if (!shown) setQuery("")
+                            const step = event.key === "ArrowDown" ? 1 : -1
+                            const next = active < 0 ? (step === 1 ? 0 : count - 1) : active + step
+                            setActive(count ? (next + count) % count : -1)
+                        } else if (event.key === "Enter" && shown && matches.length) {
+                            event.preventDefault()
+                            select(matches[active] ?? matches[0])
+                        }
+                    }} />
+                {shown && <span id={listId} className="editor-color-options" role="listbox" aria-label="Colors">
+                    {matches.map((value, index) => <span key={value} id={`${listId}-${value}`} role="option" aria-selected={value === name}
+                        data-active={index === active || undefined} style={{ "--swatch": value }}
+                        onMouseDown={event => event.preventDefault()} onClick={() => select(value)}>{value}</span>)}
+                    {!matches.length && <span role="status">No matching colors</span>}
+                </span>}
+            </span>
+        </div>
+    )
+}
+
 export default function ColorPicker() {
     const [open, setOpen] = useState(false)
     const [color, setColor] = useState([255, 255, 255, 1])
@@ -144,7 +203,6 @@ export default function ColorPicker() {
                 <section ref={popup} id={popupId} className="editor-color-popup" role="dialog" aria-labelledby={titleId}
                     onKeyDown={event => {
                         if (event.key !== "Escape") return
-                        if (CSS.supports("selector(:open)") && dropdown.current.matches(":open")) return
                         event.stopPropagation()
                         close()
                     }}>
@@ -168,21 +226,13 @@ export default function ColorPicker() {
                         <Button className="icon-button" aria-label="Close color picker" onClick={close}><CloseIcon /></Button>
                     </header>
                     <div className="editor-color-fields">
-                        <label className="editor-color-selection">Color
-                            <span className="editor-color-select" style={{ "--swatch": rgb }}>
-                                <select ref={dropdown} value={name} onChange={event => {
-                                    const value = event.target.value
-                                    const next = cssColor(value)
-                                    if (!next) return
-                                    setChosenName(value)
-                                    setColor(next)
-                                    setDraft(null)
-                                }}>
-                                    <option value="" disabled>Custom color</option>
-                                    {cssColorNames.map(value => <option key={value} value={value} style={{ "--swatch": value }}>{value}</option>)}
-                                </select>
-                            </span>
-                        </label>
+                        <ColorNameField inputRef={dropdown} name={name} rgb={rgb} onSelect={value => {
+                            const next = cssColor(value)
+                            if (!next) return
+                            setChosenName(value)
+                            setColor(next)
+                            setDraft(null)
+                        }} />
                         <div className="editor-color-palette">
                             <div className="editor-color-wheel" aria-hidden="true" onPointerDown={event => {
                                 if (event.button !== 0) return

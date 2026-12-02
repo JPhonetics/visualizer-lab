@@ -543,7 +543,7 @@
     height: var(--workspace-icon-size);
 }
 
-.editor-color-fields > label,
+.editor-color-selection,
 .editor-color-code {
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);
@@ -561,11 +561,11 @@
     min-width: 0;
 }
 
-.editor-color-select select {
+.editor-color-select input {
     width: 100%;
 }
 
-:is(.editor-color-select, .editor-color-select select:open option)::before {
+:is(.editor-color-select, .editor-color-options [role="option"])::before {
     box-sizing: border-box;
     flex: 0 0 12px;
     width: 12px;
@@ -585,39 +585,51 @@
     pointer-events: none;
 }
 
-@supports (appearance: base-select) {
-    .editor-color-select select,
-    .editor-color-select select::picker(select) {
-        appearance: base-select;
-    }
+.editor-color-select::after {
+    position: absolute;
+    inset-inline-end: var(--popup-padding-inline);
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+    content: "";
+}
 
-    .editor-color-select select::picker(select) {
-        max-height: min(240px, 45dvh);
-        overflow: auto;
-        border: 1px solid var(--color-border);
-        border-radius: 6px;
-        background: var(--color-popup);
-        color: var(--color-text);
-    }
+.editor-color-options {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + var(--popup-gap)) 0 auto;
+    max-height: 160px;
+    overflow: auto;
+    padding: var(--popup-row-padding-block) 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-popup);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+}
 
-    .editor-color-select option {
-        align-items: center;
-        gap: var(--popup-section-padding-block);
-        min-height: var(--workspace-icon-button-size);
-        padding: var(--popup-row-padding-block) var(--popup-padding-inline);
-    }
+.editor-color-options :is([role="option"], [role="status"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--popup-section-padding-block);
+    min-height: var(--workspace-icon-button-size);
+    padding-inline: var(--popup-padding-inline);
+}
 
-    .editor-color-select option::checkmark {
-        display: none;
-    }
+.editor-color-options [role="option"] {
+    cursor: pointer;
+}
 
-    .editor-color-select option:checked {
-        background-color: var(--color-surface-active);
-    }
+.editor-color-options [aria-selected="true"] {
+    background: var(--color-surface-active);
+}
 
-    .editor-color-select option:disabled::before {
-        visibility: hidden;
-    }
+.editor-color-options [role="option"]:is(:hover, [data-active]) {
+    outline: 1px solid var(--color-focus);
+    outline-offset: -1px;
 }
 
 .editor-color-copy-status {
@@ -640,8 +652,9 @@
     font: inherit;
 }
 
-.editor-color-fields .editor-color-select select {
+.editor-color-fields .editor-color-select input {
     padding-inline-start: calc(var(--popup-section-padding-block) * 2 + 12px);
+    padding-inline-end: calc(var(--popup-padding-inline) * 2 + 6px);
 }
 
 .editor-color-fields input[aria-invalid="true"] {
