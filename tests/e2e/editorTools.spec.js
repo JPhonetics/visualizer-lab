@@ -90,6 +90,12 @@ test("the color picker converts CSS colors, identifies names, and supports wheel
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
     await expect(editor).toHaveText("<p>Example</p>")
+    await page.setViewportSize({ width: 900, height: 320 })
+    await trigger.click()
+    await expect(dialog).toHaveCSS("overflow-y", "visible")
+    const shortWindow = await dialog.boundingBox()
+    expect(shortWindow.y).toBeGreaterThanOrEqual(8)
+    expect(shortWindow.y + shortWindow.height).toBeLessThanOrEqual(312)
 })
 
 test("editor text size persists without replacing documents or undo history", async ({ page }) => {

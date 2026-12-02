@@ -135,8 +135,9 @@ export default function ColorPicker() {
         <>
             <Button ref={trigger} className="icon-button" aria-label="Color picker" title="Color picker" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popupId : undefined}
                 onClick={() => open ? close() : setOpen(true)}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" /><circle cx="12" cy="7" r="1" /><circle cx="8" cy="14" r="1" /><circle cx="16" cy="14" r="1" />
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3a9 9 0 1 0 0 18h1a1.8 1.8 0 0 0 1.4-2.9A1.8 1.8 0 0 1 15.8 15H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z" />
+                    <path fill="currentColor" stroke="none" d="M8.6 12a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Zm2-4a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Zm4.6-.8a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Zm3.3 3a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0Z" />
                 </svg>
             </Button>
             {open && createPortal(

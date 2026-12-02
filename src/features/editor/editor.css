@@ -481,8 +481,6 @@
     z-index: 40;
     box-sizing: border-box;
     width: min(286px, calc(100vw - 2 * var(--popup-gap)));
-    max-height: calc(100dvh - 2 * var(--popup-gap));
-    overflow: auto;
     border: 1px solid var(--color-border);
     border-radius: 8px;
     background: var(--color-popup);
@@ -660,7 +658,7 @@
 
 .editor-color-wheel {
     position: relative;
-    width: calc(100% - 12px);
+    width: min(104px, calc(100% - 12px));
     aspect-ratio: 1;
     justify-self: center;
     border-radius: 50%;
