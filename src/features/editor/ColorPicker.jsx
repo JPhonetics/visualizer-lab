@@ -167,7 +167,7 @@ export default function ColorPicker() {
                         <Button className="icon-button" aria-label="Close color picker" onClick={close}><CloseIcon /></Button>
                     </header>
                     <div className="editor-color-fields">
-                        <label>Color
+                        <label className="editor-color-selection">Color
                             <span className="editor-color-select" style={{ "--swatch": rgb }}>
                                 <select ref={dropdown} value={name} onChange={event => {
                                     const value = event.target.value
@@ -225,28 +225,30 @@ export default function ColorPicker() {
                                 ))}
                             </div>
                         </div>
-                        {Object.entries(codes).map(([field, value]) => {
-                            const label = field === "hex" ? "Hex" : "RGB"
-                            const copied = feedback?.field === field && feedback.copied
-                            return <div key={field} className="editor-color-code">
-                                <label htmlFor={`${popupId}-${field}`}>{label}</label>
-                                <input id={`${popupId}-${field}`} value={draft?.field === field ? draft.text : value}
-                                    aria-invalid={draft?.field === field && !draft.valid || undefined}
-                                    autoComplete="off" spellCheck={false}
-                                    onFocus={event => event.currentTarget.select()}
-                                    onBlur={() => setDraft(null)}
-                                    onChange={event => updateCode(field, event.target.value)} />
-                                <Button className="icon-button" aria-label={`Copy ${label}`} title={`Copy ${label}`} onClick={async () => {
-                                    const success = await copyCode(value)
-                                    setCopyFeedback({ field, value, copied: success })
-                                    if (!success) popup.current?.querySelector(`input[id="${popupId}-${field}"]`)?.select()
-                                }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        {copied ? <path d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}
-                                    </svg>
-                                </Button>
-                            </div>
-                        })}
+                        <div className="editor-color-codes">
+                            {Object.entries(codes).map(([field, value]) => {
+                                const label = field === "hex" ? "Hex" : "RGB"
+                                const copied = feedback?.field === field && feedback.copied
+                                return <div key={field} className="editor-color-code">
+                                    <label htmlFor={`${popupId}-${field}`}>{label}</label>
+                                    <input id={`${popupId}-${field}`} value={draft?.field === field ? draft.text : value}
+                                        aria-invalid={draft?.field === field && !draft.valid || undefined}
+                                        autoComplete="off" spellCheck={false}
+                                        onFocus={event => event.currentTarget.select()}
+                                        onBlur={() => setDraft(null)}
+                                        onChange={event => updateCode(field, event.target.value)} />
+                                    <Button className="icon-button" aria-label={`Copy ${label}`} title={`Copy ${label}`} onClick={async () => {
+                                        const success = await copyCode(value)
+                                        setCopyFeedback({ field, value, copied: success })
+                                        if (!success) popup.current?.querySelector(`input[id="${popupId}-${field}"]`)?.select()
+                                    }}>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            {copied ? <path d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}
+                                        </svg>
+                                    </Button>
+                                </div>
+                            })}
+                        </div>
                         <span className="editor-color-copy-status" role="status">
                             {feedback && (feedback.copied ? `${feedback.field.toUpperCase()} copied` : "Copy unavailable. Press Ctrl+C or Command+C.")}
                         </span>

@@ -520,10 +520,29 @@
     cursor: inherit;
 }
 
-.editor-color-fields {
+.editor-color-fields > :is(.editor-color-selection, .editor-color-palette, .editor-color-codes) {
+    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
+}
+
+.editor-color-fields > :is(.editor-color-palette, .editor-color-codes) {
+    border-top: 1px solid var(--color-border-soft);
+}
+
+.editor-color-codes {
     display: grid;
     gap: var(--popup-section-padding-block);
-    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
+}
+
+.editor-color-popup .icon-button {
+    width: var(--workspace-icon-button-size);
+    min-width: var(--workspace-icon-button-size);
+    height: var(--workspace-icon-button-size);
+    padding: 0;
+}
+
+.editor-color-popup .icon-button svg {
+    width: var(--workspace-icon-size);
+    height: var(--workspace-icon-size);
 }
 
 .editor-color-fields > label,
@@ -587,7 +606,7 @@
         align-items: center;
         gap: var(--popup-section-padding-block);
         min-height: var(--workspace-icon-button-size);
-        padding-inline: var(--popup-section-padding-block);
+        padding: var(--popup-row-padding-block) var(--popup-padding-inline);
     }
 
     .editor-color-select option::checkmark {
@@ -665,6 +684,10 @@
 .editor-color-channel {
     display: grid;
     gap: var(--workspace-control-gap);
+}
+
+.editor-color-channels {
+    gap: var(--popup-section-padding-block);
 }
 
 .editor-color-channel {

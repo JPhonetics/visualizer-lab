@@ -15,7 +15,15 @@ test("the color picker converts CSS colors, identifies names, and supports wheel
     await expect(name).toHaveCSS("padding-inline-start", "28px")
     await expect(hex).toHaveValue("#ffffff")
     await expect(dialog.locator("header")).toHaveCSS("padding", "4px 10px")
-    await expect(dialog.locator(".editor-color-fields")).toHaveCSS("padding", "8px 10px")
+    for (const section of [".editor-color-selection", ".editor-color-palette", ".editor-color-codes"]) {
+        await expect(dialog.locator(section)).toHaveCSS("padding", "8px 10px")
+    }
+    for (const label of ["Close color picker", "Copy Hex", "Copy RGB"]) {
+        const button = dialog.getByRole("button", { name: label, exact: true })
+        await expect(button).toHaveCSS("width", "28px")
+        await expect(button).toHaveCSS("height", "28px")
+        await expect(button.locator("svg")).toHaveCSS("width", "16px")
+    }
     const bounds = await dialog.boundingBox()
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 15)
     await page.mouse.down()

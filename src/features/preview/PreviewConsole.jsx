@@ -10,7 +10,7 @@ const clampSize = value => Math.max(minSize, Math.min(maxSize, Math.round(value)
 
 export default function PreviewConsole({ frameRef, isJsEnabled }) {
     const [expanded, setExpanded] = useState(false)
-    const [size, setSize] = useState(100 / 3)
+    const [size, setSize] = useState(25)
     const [entries, setEntries] = useState([])
     const listId = useId()
     const nextId = useRef(0)

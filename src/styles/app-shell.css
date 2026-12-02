@@ -1393,11 +1393,22 @@
 }
 
 .preview-console-header.pane-count .preview-console-toggle {
+    position: static;
     height: auto;
     padding: 0;
     border: 0;
     color: inherit;
     font: inherit;
+}
+
+.preview-console-header.pane-count .preview-console-toggle::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.preview-console-header.pane-count:has(.preview-console-toggle:hover) {
+    background-color: var(--color-surface-hover);
 }
 
 .button.preview-console-toggle,

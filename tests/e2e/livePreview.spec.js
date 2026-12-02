@@ -223,7 +223,7 @@ test("Preview console collects logs and JavaScript errors while collapsed", asyn
     await expect(consolePanel.getByText("2 errors", { exact: true })).toBeVisible()
     const stage = page.locator(".preview-panel .preview-stage")
     const collapsed = await stage.boundingBox()
-    await toggle.click()
+    await consolePanel.click({ position: { x: 3, y: 4 } })
     const output = consolePanel.getByRole("log", { name: "Console output" })
     await expect(output).toContainText("HTML script started")
     await expect(output).toContainText('Ready {"count":2}')
@@ -233,7 +233,7 @@ test("Preview console collects logs and JavaScript errors while collapsed", asyn
     expect((await stage.boundingBox()).height).toBeLessThan(collapsed.height)
     const previewBody = page.locator(".preview-panel .panel-content")
     const expandedHeight = (await consolePanel.boundingBox()).height
-    expect(expandedHeight).toBeCloseTo((await previewBody.boundingBox()).height / 3, 0)
+    expect(expandedHeight).toBeCloseTo((await previewBody.boundingBox()).height * 0.25, 0)
     expect(await output.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
     const resize = consolePanel.getByRole("separator", { name: "Resize Preview console" })
     const handle = await resize.boundingBox()
