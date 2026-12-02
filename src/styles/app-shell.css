@@ -1222,12 +1222,6 @@
 }
 
 .box-model-scope {
-    display: grid;
-    gap: var(--popup-row-padding-block);
-    min-width: 0;
-}
-
-.box-model-scope select {
     min-width: 0;
     height: 32px;
     padding-inline: 6px;

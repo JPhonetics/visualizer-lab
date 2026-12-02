@@ -142,13 +142,10 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                 </fieldset>
             </div>}
             {measurements && <div className="box-model-padding-actions">
-                <label className="box-model-scope">
-                    Preview scope
-                    <select value={scope} onChange={event => onScopeChange(event.target.value)}>
-                        <option value="element">Selected element only</option>
-                        <option value="selector">All matching elements</option>
-                    </select>
-                </label>
+                <select className="box-model-scope" aria-label="Preview scope" value={scope} onChange={event => onScopeChange(event.target.value)}>
+                    <option value="element">Selected element only</option>
+                    <option value="selector">All matching elements</option>
+                </select>
                 <Button disabled={!canAdjust || !adjustmentDraft} onClick={onReset}>Reset</Button>
             </div>}
         </section>
