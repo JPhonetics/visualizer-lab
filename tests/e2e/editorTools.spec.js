@@ -554,6 +554,8 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     const go = line.getByRole("button", { name: "go", exact: true })
     await expect(go).toHaveCSS("width", "28px")
     await expect(go).toHaveCSS("height", "28px")
+    await expect(go).not.toHaveCSS("font-size", "0px")
+    await expect(line.locator("label")).not.toHaveCSS("font-size", "0px")
     for (const edge of ["left", "right"]) {
         const input = await lineInput.boundingBox()
         const startX = edge === "left" ? input.x - 5 : input.x + input.width + 5

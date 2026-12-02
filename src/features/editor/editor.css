@@ -387,17 +387,24 @@
 }
 
 .floating-editor-search-fields .cm-goto-line label {
+    position: relative;
     flex: 1;
-    text-align: center;
-    font-size: 0;
+    min-height: var(--workspace-icon-button-size);
+    text-indent: -9999px;
+    white-space: nowrap;
     /* Only the input should receive pointer events inside the full-width label. */
     pointer-events: none;
 }
 
 .floating-editor-search-fields .cm-goto-line .cm-textfield {
+    position: absolute;
+    top: 0;
+    left: 50%;
     width: min(7ch, 100%);
     font-size: 13px;
     text-align: center;
+    text-indent: 0;
+    transform: translateX(-50%);
     pointer-events: auto;
 }
 
@@ -407,7 +414,8 @@
     height: 28px;
     min-height: 28px;
     padding: 0;
-    font-size: 0;
+    overflow: hidden;
+    text-indent: -9999px;
 }
 
 .floating-editor-search-fields :is(.project-search-panel .project-search-navigation button, .cm-goto-line form .cm-button):not(:focus-visible) {
