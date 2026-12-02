@@ -8,7 +8,17 @@ test("Box Model links Preview selections to HTML and CSS in both directions", as
     const css = page.getByRole("textbox", { name: "CSS code editor" })
     const frame = page.frameLocator(".preview-frame")
     const marks = page.locator(".editor-box-model-match")
-    await html.fill('<main>\n<table><tr><td class="item">Cell</td></tr></table>\n<button class="item">Button</button>\n</main>')
+    await html.fill([
+        "<main>",
+        "<h2>Heading</h2><p>Paragraph</p>",
+        '<table><tr><td class="item">Cell</td></tr></table>',
+        "<button",
+        '    class="item"',
+        ">",
+        "    Button",
+        "</button>",
+        "</main>",
+    ].join("\n"))
     await cssTab.click()
     await css.fill(".item { padding: 8px; }\ntd { color: red; }\nbutton { color: blue; }")
     await page.getByRole("button", { name: "Box Model", exact: true }).click()
@@ -22,10 +32,17 @@ test("Box Model links Preview selections to HTML and CSS in both directions", as
     await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe(".item { padding: 8px; }td { color: red; }")
 
     await htmlTab.click()
-    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe('<td class="item">')
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe('<td class="item">Cell</td>')
     await html.locator(".cm-line").filter({ hasText: "<button" }).click({ position: { x: 30, y: 9 } })
     await expect(identity).toContainText("button.item")
     await expect(frame.locator(".layer.content")).toBeVisible()
+    await expect.poll(() => marks.allTextContents().then(text => text.join("")))
+        .toBe('<button    class="item">    Button</button>')
+    await frame.getByRole("heading", { name: "Heading" }).click({ position: { x: 12, y: 8 } })
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe("<h2>Heading</h2>")
+    await frame.getByText("Paragraph", { exact: true }).click({ position: { x: 12, y: 8 } })
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe("<p>Paragraph</p>")
+    await frame.getByRole("button", { name: "Button" }).click()
 
     await cssTab.click()
     await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe(".item { padding: 8px; }button { color: blue; }")
@@ -195,6 +212,7 @@ test("Preview console collects logs and JavaScript errors while collapsed", asyn
     await page.getByRole("textbox", { name: "JavaScript code editor" }).fill([
         'console.log("Ready", { count: 2 })',
         'console.warn("Example warning")',
+        'for (let i = 0; i < 30; i++) console.debug("Detail", i)',
         'Promise.reject(new Error("Promise failed"))',
         'throw new Error("Script failed")',
     ].join("\n"))
@@ -209,6 +227,10 @@ test("Preview console collects logs and JavaScript errors while collapsed", asyn
     await expect(output).toContainText("Promise failed")
     await expect(output).toContainText("Script failed")
     expect((await stage.boundingBox()).height).toBeLessThan(collapsed.height)
+    const previewBody = page.locator(".preview-panel .panel-content")
+    const expandedHeight = (await consolePanel.boundingBox()).height
+    expect(expandedHeight).toBeCloseTo((await previewBody.boundingBox()).height / 3, 0)
+    expect(await output.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
     await toggle.click()
     await expect(output).toBeHidden()
     expect((await stage.boundingBox()).height).toBe(collapsed.height)

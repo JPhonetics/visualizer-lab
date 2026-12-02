@@ -17,7 +17,7 @@ function indexHtml(source) {
             const tag = node.firstChild
             const tagName = tag?.getChild("TagName")
             if (!tagName || !["EndTag", "SelfCloseEndTag"].includes(tag.lastChild?.name)) return
-            elements.set(tag.from, { from: tag.from, to: tag.to, end: node.to })
+            elements.set(tag.from, { from: tag.from, to: node.to })
             insertions.push({ at: tagName.to, text: ` ${marker}="${tag.from}"` })
         },
     })
@@ -75,7 +75,7 @@ function indexCss(source) {
                 }
                 selectors.push(selector)
             }
-            if (selectors.length) rules.set(from, { from, to: node.to, end: node.to, selector: selectors.join(", ") })
+            if (selectors.length) rules.set(from, { from, to: node.to, selector: selectors.join(", ") })
         },
     })
     return rules
@@ -95,7 +95,7 @@ export function sourceAt(ranges, { from, to }) {
     let match
     for (const range of ranges.values()) {
         if (range.from > from) break
-        if (from < range.end && to <= range.end) match = range
+        if (from < range.to && to <= range.to) match = range
     }
     return match?.from
 }

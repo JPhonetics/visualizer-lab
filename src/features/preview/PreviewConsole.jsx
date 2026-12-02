@@ -33,7 +33,7 @@ export default function PreviewConsole({ frameRef, isJsEnabled }) {
 
     const errorCount = entries.filter(entry => entry.level === "error").length
     return (
-        <section className="preview-console" aria-label="Preview console">
+        <section className="preview-console" aria-label="Preview console" data-expanded={expanded || undefined}>
             <div className="preview-console-header">
                 <Button className="preview-console-toggle" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(value => !value)}>
                     <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>

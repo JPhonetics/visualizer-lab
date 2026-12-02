@@ -10,7 +10,7 @@ it("maps HTML ranges through the browser's implied table structure", () => {
     expect(index.frame.paths.find(entry => entry.from === cell)).toEqual({
         from: cell, path: [0, 0, 0, 0], tag: "td", id: "",
     })
-    expect(index.html.get(cell)).toMatchObject({ from: cell, to: cell + "<td>".length })
+    expect(index.html.get(cell)).toEqual({ from: cell, to: html.indexOf("</td>") + "</td>".length })
     expect(sourceAt(index.html, { from: html.indexOf("Cell"), to: html.indexOf("Cell") + 4 })).toBe(cell)
     expect(sourceAt(index.html, { from: cell, to: html.indexOf("</td>") + "</td>".length })).toBe(cell)
 })

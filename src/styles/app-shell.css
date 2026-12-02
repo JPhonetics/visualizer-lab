@@ -1328,14 +1328,22 @@
     overflow: hidden;
 }
 
+.preview-panel .panel-content:has(> .preview-console[data-expanded]) {
+    grid-template-rows: minmax(0, 1fr) max(33.333%, calc(var(--workspace-icon-button-size) + 2 * var(--popup-row-padding-block) + 1px));
+}
+
 .preview-console {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    min-height: 0;
     border-top: 1px solid var(--color-border-soft);
     background-color: var(--color-surface);
 }
 
 .preview-console-header {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: var(--workspace-control-gap);
     padding: var(--popup-row-padding-block) var(--workspace-header-inset);
@@ -1372,7 +1380,10 @@
 
 .preview-console-output {
     box-sizing: border-box;
-    height: min(180px, 25dvh);
+    flex: 1;
+    min-height: 0;
+    /* Log length must not contribute to the workspace grid's intrinsic height. */
+    contain: size;
     overflow: auto;
     padding: var(--popup-row-padding-block) var(--workspace-header-inset);
     border-top: 1px solid var(--color-border-soft);

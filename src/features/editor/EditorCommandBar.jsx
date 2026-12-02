@@ -1,6 +1,7 @@
 import { indentLess, indentMore, redo, toggleComment, undo } from "@codemirror/commands"
 
 import Button from "../../components/ui/Button.jsx"
+import ColorPicker from "./ColorPicker.jsx"
 import { openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
 import { EditorTextSize } from "./EditorTools.jsx"
 
@@ -37,6 +38,7 @@ export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, 
                         </svg>
                     </Button>
                 ))}
+                <ColorPicker />
             </div>
         </div>
     )
