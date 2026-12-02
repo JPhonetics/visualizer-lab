@@ -110,26 +110,12 @@
    VISUALIZER SELECT
    ============================== */
 
-/*
-    The visualizer name and dropdown indicator are separate
-    elements so the arrow can be sized independently.
-
-    The arrow is intentionally smaller and lighter than the
-    visualizer name so it reads as a secondary control hint.
-*/
 .button.visualizer-select {
     display: inline-flex;
     align-items: center;
 
     min-height: var(--workspace-icon-button-size);
     padding: var(--popup-row-padding-block) var(--popup-padding-inline);
-    gap: var(--popup-section-padding-block);
-}
-
-
-.visualizer-select-arrow {
-    font-size: 9px;
-    line-height: 1;
 }
 
 
