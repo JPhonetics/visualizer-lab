@@ -119,7 +119,7 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                             </div>
                         ))}
                     </dl>
-                </> : <p>Click an element in Preview to inspect its spacing.</p>}
+                </> : <p>Click an element to inspect its box model.</p>}
             </div>
             {measurements && activeLayer && <div className="box-model-adjustments" id={controlsId}>
                 <h3>Preview {activeLayer}</h3>
