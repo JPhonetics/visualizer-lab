@@ -529,13 +529,13 @@
 .editor-color-fields > label,
 .editor-color-code {
     display: grid;
-    grid-template-columns: 62px minmax(0, 1fr);
+    grid-template-columns: 32px minmax(0, 1fr);
     align-items: center;
     gap: var(--popup-padding-inline);
 }
 
 .editor-color-code {
-    grid-template-columns: calc(62px + var(--popup-padding-inline) - var(--workspace-control-gap)) minmax(0, 1fr) var(--workspace-icon-button-size);
+    grid-template-columns: calc(32px + var(--popup-padding-inline) - var(--workspace-control-gap)) minmax(0, 1fr) var(--workspace-icon-button-size);
     column-gap: var(--workspace-control-gap);
 }
 
@@ -548,8 +548,7 @@
     width: 100%;
 }
 
-.editor-color-select::before,
-.editor-color-select option::before {
+:is(.editor-color-select, .editor-color-select select:open option)::before {
     box-sizing: border-box;
     flex: 0 0 12px;
     width: 12px;
@@ -591,13 +590,17 @@
         padding-inline: var(--popup-section-padding-block);
     }
 
+    .editor-color-select option::checkmark {
+        display: none;
+    }
+
+    .editor-color-select option:checked {
+        background-color: var(--color-surface-active);
+    }
+
     .editor-color-select option:disabled::before {
         visibility: hidden;
     }
-}
-
-.editor-color-fields .editor-color-select select {
-    padding-inline-start: calc(var(--popup-section-padding-block) * 2 + 12px);
 }
 
 .editor-color-copy-status {
@@ -608,7 +611,7 @@
     overflow: hidden;
 }
 
-.editor-color-fields :is(input:not([type="range"]), select) {
+.editor-color-fields :is(input:not([type="range"], .editor-color-channel-value), select) {
     box-sizing: border-box;
     min-width: 0;
     min-height: var(--workspace-icon-button-size);
@@ -618,6 +621,10 @@
     background: var(--color-input);
     color: inherit;
     font: inherit;
+}
+
+.editor-color-fields .editor-color-select select {
+    padding-inline-start: calc(var(--popup-section-padding-block) * 2 + 12px);
 }
 
 .editor-color-fields input[aria-invalid="true"] {
@@ -655,22 +662,37 @@
 }
 
 .editor-color-channels,
-.editor-color-channels label {
+.editor-color-channel {
     display: grid;
     gap: var(--workspace-control-gap);
 }
 
-.editor-color-channels label {
+.editor-color-channel {
     grid-template-columns: 1fr auto;
 }
 
-.editor-color-channels input {
+.editor-color-channels input[type="range"] {
     grid-column: 1 / -1;
     width: 100%;
     margin: 0;
     accent-color: var(--color-focus);
 }
 
-.editor-color-channels output {
+.editor-color-channel-value {
+    box-sizing: border-box;
+    width: 3ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--color-input);
+    color: inherit;
+    font: inherit;
     font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.editor-color-channel-value:read-only {
+    background: transparent;
+    cursor: text;
 }

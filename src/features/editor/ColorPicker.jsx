@@ -39,6 +39,7 @@ export default function ColorPicker() {
     const [color, setColor] = useState([255, 255, 255, 1])
     const [chosenName, setChosenName] = useState("")
     const [draft, setDraft] = useState(null)
+    const [channelDraft, setChannelDraft] = useState(null)
     const [copyFeedback, setCopyFeedback] = useState(null)
     const trigger = useRef(null)
     const popup = useRef(null)
@@ -85,6 +86,7 @@ export default function ColorPicker() {
             if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) {
                 setOpen(false)
                 setDraft(null)
+                setChannelDraft(null)
                 setCopyFeedback(null)
             }
         }
@@ -95,6 +97,7 @@ export default function ColorPicker() {
     function close() {
         setOpen(false)
         setDraft(null)
+        setChannelDraft(null)
         setCopyFeedback(null)
         trigger.current.focus()
     }
@@ -115,6 +118,18 @@ export default function ColorPicker() {
         const next = field === "hex" && !text.trim().startsWith("#") ? null : cssColor(text)
         setDraft({ field, text, valid: Boolean(next) })
         if (next) setColor(next)
+    }
+
+    function updateChannel(index, value) {
+        setColor(previous => previous.map((channel, channelIndex) => channelIndex === index ? value : channel))
+        setDraft(null)
+    }
+
+    function commitChannel() {
+        if (!channelDraft) return
+        const { index, text } = channelDraft
+        if (text !== "") updateChannel(index, Math.min(255, Number(text)))
+        setChannelDraft(null)
     }
     return (
         <>
@@ -179,14 +194,34 @@ export default function ColorPicker() {
                             </div>
                             <div className="editor-color-channels">
                                 {channels.map((label, index) => (
-                                    <label key={label}>
-                                        <span>{label}</span><output>{color[index]}</output>
+                                    <div className="editor-color-channel" key={label}>
+                                        <span>{label}</span>
+                                        <input className="editor-color-channel-value" type="text" inputMode="numeric" aria-label={`${label} value`}
+                                            readOnly={channelDraft?.index !== index}
+                                            value={channelDraft?.index === index ? channelDraft.text : color[index]}
+                                            onDoubleClick={event => {
+                                                setChannelDraft({ index, text: String(color[index]) })
+                                                event.currentTarget.select()
+                                            }}
+                                            onChange={event => setChannelDraft({ index, text: event.target.value.replace(/\D/g, "").slice(0, 3) })}
+                                            onBlur={commitChannel}
+                                            onKeyDown={event => {
+                                                if (event.key === "Enter") {
+                                                    event.preventDefault()
+                                                    if (channelDraft?.index === index) commitChannel()
+                                                    else {
+                                                        setChannelDraft({ index, text: String(color[index]) })
+                                                        event.currentTarget.select()
+                                                    }
+                                                } else if (event.key === "Escape" && channelDraft?.index === index) {
+                                                    event.stopPropagation()
+                                                    setChannelDraft(null)
+                                                }
+                                            }} />
                                         <input type="range" min="0" max="255" step="1" value={color[index]} aria-label={label} onChange={event => {
-                                            const value = Number(event.currentTarget.value)
-                                            setColor(previous => previous.map((channel, channelIndex) => channelIndex === index ? value : channel))
-                                            setDraft(null)
+                                            updateChannel(index, Number(event.currentTarget.value))
                                         }} />
-                                    </label>
+                                    </div>
                                 ))}
                             </div>
                         </div>
