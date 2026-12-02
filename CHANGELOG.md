@@ -17,9 +17,7 @@
 ### Added
 - Format the active HTML, CSS, or JavaScript tab with one-step undo. Editor Help explains how the three layers work together in Preview.
 - Toggle word wrap and fold code blocks from the editor gutter.
-- Inspect computed margin, border, padding, and content size with the workspace Preview Box Model overlay.
-- Preview 1 px box-model adjustments and apply them as one undoable CSS edit using a unique ID or a chosen selector.
-- Apply Box Model adjustments to matching CSS rules and combine equal padding values into shorthand.
+- Inspect and try 1 px box-model adjustments in Preview without changing the CSS editor.
 - Show active-document line and character counts in the editor command bar.
 - Delete multiple saved projects together after confirmation while preserving Current Work.
 - Add editor toolbar buttons for undo, redo, indent, outdent, commenting whole lines, find and replace, and jumping to a line in the active language.

@@ -60,23 +60,6 @@ function runBoxModelInspector() {
         return selector
     }
 
-    function selectorOptions(element) {
-        const tag = CSS.escape(element.localName)
-        const count = selector => document.querySelectorAll(selector).length
-        const candidates = []
-        if (element.id && element.id.length <= 128) {
-            candidates.push({ kind: "id", name: element.id, count: count("#" + CSS.escape(element.id)) })
-        }
-        for (const name of element.classList) {
-            if (candidates.length >= 8) break
-            if (name.length <= 128) {
-                candidates.push({ kind: "class", name, count: count(tag + "." + CSS.escape(name)) })
-            }
-        }
-        candidates.push({ kind: "tag", name: element.localName, count: count(tag) })
-        return candidates
-    }
-
     function draw() {
         const hasSelection = Boolean(selected?.isConnected)
         for (const layer of shadow.querySelectorAll(".layer")) layer.hidden = !hasSelection
@@ -99,7 +82,7 @@ function runBoxModelInspector() {
         drawLayer("content", contentBox)
 
         publish({
-            tag: selected.localName, selector: describeSelector(selected), candidates: selectorOptions(selected), margin, border, padding,
+            tag: selected.localName, selector: describeSelector(selected), margin, border, padding,
             content: [Math.max(0, contentBox.width), Math.max(0, contentBox.height)],
             dimensions: [parseFloat(style.width) || borderBox.width, parseFloat(style.height) || borderBox.height],
             hiddenBorders: sides.map(side => ["none", "hidden"].includes(style.getPropertyValue("border-" + side + "-style")) ? 1 : 0),

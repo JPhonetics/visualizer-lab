@@ -1,4 +1,4 @@
-import { defaultKeymap, history, historyKeymap, isolateHistory } from "@codemirror/commands"
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands"
 import { css } from "@codemirror/lang-css"
 import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
@@ -76,7 +76,6 @@ export default function createEditorSession(sources = { html: "", css: "", javas
 
     let snapshot = { ...sources }
     const listeners = new Set()
-    const views = new Map()
 
     return {
         getSnapshot: () => snapshot,
@@ -86,20 +85,6 @@ export default function createEditorSession(sources = { html: "", css: "", javas
         },
         getState(language) {
             return states.get(language)
-        },
-        registerView(language, view) {
-            views.set(language, view)
-            return () => views.delete(language)
-        },
-        editCss(changes) {
-            const state = states.get("css")
-            const transaction = state.update({
-                changes,
-                annotations: isolateHistory.of("full"),
-            })
-            const view = views.get("css")
-            if (view) view.dispatch(transaction)
-            else this.setState("css", transaction.state)
         },
         setState(language, state) {
             const previous = states.get(language)

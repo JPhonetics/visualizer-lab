@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react"
 import Button from "../../components/ui/Button.jsx"
 import CloseIcon from "../../components/ui/CloseIcon.jsx"
 import { getPopupGap } from "../../components/ui/popupSpacing.js"
-import { boxModelAxes, positionSelectorChoice } from "./usePreviewBoxModel.js"
+import { boxModelAxes } from "./usePreviewBoxModel.js"
 
 const edge = 8
 const moves = {
@@ -21,7 +21,7 @@ function anchorPopup(popup, trigger) {
     placePopup(popup, button.left + (button.width - popup.offsetWidth) / 2, button.bottom + getPopupGap())
 }
 
-export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, target, idSelector, selectorChoices, onSelectorChange, onAdjust, onApply, onReset, onResetSelection }) {
+export default function BoxModelPopup({ triggerRef, measurements, onClose, canAdjust, adjustmentDraft, onAdjust, onReset, onResetSelection }) {
     const titleId = useId()
     const controlsId = useId()
     const [activeLayer, setActiveLayer] = useState(null)
@@ -57,8 +57,6 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
     function resetPopup() {
         onResetSelection()
         setActiveLayer(null)
-        moved.current = false
-        anchorPopup(popupRef.current, triggerRef.current)
     }
 
     const px = value => Number(value.toFixed(2)) + " px"
@@ -86,7 +84,7 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                     }}><span id={titleId}>Box Model</span></button>
                 </h2>
                 <div className="box-model-header-actions">
-                    <Button className="icon-button" aria-label="Reset Box Model" title="Clear selection and reset position" onClick={resetPopup}>
+                    <Button className="icon-button" aria-label="Reset Box Model" title="Clear selection and preview adjustments" onClick={resetPopup}>
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M3 5a5 5 0 1 1-.4 5.2M2.5 2.5v3h3" />
                         </svg>
@@ -143,23 +141,8 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                     </div>
                 </fieldset>
             </div>}
-            {measurements && (idSelector ? (
-                <p className="box-model-apply-target">Apply selector <code>{idSelector}</code></p>
-            ) : (
-                <label className="box-model-apply-target">
-                    Apply selector
-                    <select value={target} onChange={event => onSelectorChange(event.target.value)}>
-                        <option value="">Choose a selector</option>
-                        {selectorChoices.map(({ value, count }) => (
-                            <option key={value} value={value}>{value} ({count} {count === 1 ? "match" : "matches"})</option>
-                        ))}
-                        <option value={positionSelectorChoice}>Selected position only</option>
-                    </select>
-                </label>
-            ))}
             {measurements && <div className="box-model-padding-actions">
                 <Button disabled={!canAdjust || !adjustmentDraft} onClick={onReset}>Reset</Button>
-                <Button disabled={!canAdjust || !adjustmentDraft || !target} onClick={onApply}>Apply to CSS</Button>
             </div>}
         </section>
     )

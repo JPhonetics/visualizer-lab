@@ -1,22 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 
-import { adjustmentChange, adjustmentRule, sides } from "./boxModelCss.js"
+import { adjustmentRule, sides } from "./boxModelCss.js"
 export const boxModelAxes = { margin: sides, border: sides, padding: sides, content: ["width", "height"] }
-export const positionSelectorChoice = "@position"
 
 function positionalSelector(path) {
     return "body" + path.map(index => ` > :nth-child(${index + 1})`).join("")
-}
-
-function readSelectorOptions(value) {
-    if (!Array.isArray(value) || value.length > 9) return []
-    return Array.from(value).flatMap(candidate => {
-        const { kind, name, count } = candidate ?? {}
-        if (!["id", "class", "tag"].includes(kind) || typeof name !== "string" || !name.length || name.length > 128
-            || !Number.isSafeInteger(count) || count < 1) return []
-        // Escape identifiers in the parent. Treat the display selector from the iframe as text only.
-        return [{ kind, escapedName: CSS.escape(name), count }]
-    })
 }
 
 function validMeasurements(measurements) {
@@ -33,7 +21,6 @@ export default function usePreviewBoxModel(html) {
     const [enabled, setEnabled] = useState(false)
     const [measurements, setMeasurements] = useState(null)
     const [adjustmentDraft, setAdjustmentDraft] = useState(null)
-    const [chosenSelector, setChosenSelector] = useState("")
     const frameRef = useRef(null)
     const selectedPath = useRef(null)
 
@@ -50,7 +37,6 @@ export default function usePreviewBoxModel(html) {
                 setMeasurements(value && {
                     tag: value.tag,
                     selector: value.selector,
-                    candidates: readSelectorOptions(value.candidates),
                     margin: Array.from(value.margin),
                     border: Array.from(value.border),
                     padding: Array.from(value.padding),
@@ -66,7 +52,6 @@ export default function usePreviewBoxModel(html) {
             if (indexes.every(index => Number.isSafeInteger(index) && index >= 0 && index <= 0xffffffff)) {
                 selectedPath.current = indexes
                 setAdjustmentDraft(null)
-                setChosenSelector("")
             }
         }
         window.addEventListener("message", receiveSelection)
@@ -89,7 +74,6 @@ export default function usePreviewBoxModel(html) {
         selectedPath.current = null
         setMeasurements(null)
         setAdjustmentDraft(null)
-        setChosenSelector("")
     }
 
     function resetSelection() {
@@ -101,16 +85,6 @@ export default function usePreviewBoxModel(html) {
         clearSelection()
         setEnabled(previous => !previous)
     }
-
-    const id = measurements?.candidates.find(candidate => candidate.kind === "id" && candidate.count === 1)
-    const idSelector = id ? "#" + id.escapedName : ""
-    const choices = measurements?.candidates.flatMap(candidate => {
-        if (candidate.kind === "id") return []
-        const tag = CSS.escape(measurements.tag)
-        return [{ value: candidate.kind === "class" ? tag + "." + candidate.escapedName : tag, count: candidate.count }]
-    }) ?? []
-    const target = idSelector || choices.find(choice => choice.value === chosenSelector)?.value
-        || (chosenSelector === positionSelectorChoice ? positionSelectorChoice : "")
 
     function adjust(layer, axis, delta) {
         const path = selectedPath.current
@@ -125,15 +99,7 @@ export default function usePreviewBoxModel(html) {
             next[`border-${axis}-style`] = "solid"
         }
         setAdjustmentDraft(next)
-        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(idSelector || positionalSelector(path), next, true) }, "*")
-    }
-
-    function applyAdjustments(session) {
-        if (!adjustmentDraft || !selectedPath.current || !target) return false
-        const selector = target === positionSelectorChoice ? positionalSelector(selectedPath.current) : target
-        session.editCss(adjustmentChange(session.getState("css").doc.toString(), selector, adjustmentDraft))
-        resetAdjustments()
-        return true
+        frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: adjustmentRule(positionalSelector(path), next, true) }, "*")
     }
 
     function resetAdjustments() {
@@ -141,5 +107,5 @@ export default function usePreviewBoxModel(html) {
         frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-draft", rule: "" }, "*")
     }
 
-    return { enabled, frameRef, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, applyAdjustments, resetAdjustments, idSelector, choices, target, setChosenSelector }
+    return { enabled, frameRef, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, resetAdjustments }
 }

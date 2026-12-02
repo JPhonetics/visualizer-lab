@@ -1178,25 +1178,6 @@
     text-align: start;
 }
 
-.box-model-apply-target {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
-    border-top: 1px solid var(--color-border-soft);
-    overflow-wrap: anywhere;
-}
-
-.box-model-apply-target select {
-    min-width: 0;
-    padding: 4px 6px;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    background: var(--color-input);
-    color: inherit;
-    font: inherit;
-}
-
 .box-model-padding-controls {
     margin: 0;
     padding: 0;
