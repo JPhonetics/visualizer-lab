@@ -44,6 +44,8 @@ describe("foundation controls", () => {
         await user.click(trigger)
         await user.tab()
         await user.tab()
+        expect(screen.getByRole("button", { name: "Python", exact: true })).toHaveFocus()
+        await user.tab()
         expect(trigger).toHaveAttribute("aria-expanded", "false")
     })
 

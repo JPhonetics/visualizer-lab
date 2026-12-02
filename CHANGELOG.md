@@ -15,6 +15,7 @@
 - Add static route/404 entries, Pages-style browser checks, a custom-domain target guard and manual-only publication workflow.
 
 ### Added
+- A Python Visualizer with browser execution, rewindable steps, a call stack, written explanations, worked Big O examples, and input-size comparisons.
 - Format the active HTML, CSS, or JavaScript tab with one-step undo. Editor Help explains how the three layers work together in Preview.
 - Toggle word wrap and fold code blocks from the editor gutter.
 - Inspect and try 1 px box-model adjustments in Preview without changing the CSS editor.

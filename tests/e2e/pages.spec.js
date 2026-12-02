@@ -46,3 +46,12 @@ test("real static 404 boots the app at the original URL and returns to the domai
     await expect(page).toHaveURL(new RegExp(`${pagesBasePath}frontend$`))
     await expect(page.getByRole("tab", { name: "HTML" })).toBeVisible()
 })
+
+test("Python has a static Pages entry and restores its editor on direct refresh", async ({ page }) => {
+    const response = await page.goto("python/")
+    expect(response.status()).toBe(200)
+    await expect(page.getByRole("textbox", { name: "Python code editor" })).toBeVisible()
+    await page.reload()
+    await expect(page).toHaveTitle("Python - Visualizer Lab")
+    await expect(page.getByRole("button", { name: "Run", exact: true })).toBeVisible()
+})

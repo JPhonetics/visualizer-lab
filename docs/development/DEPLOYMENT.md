@@ -37,14 +37,15 @@ Local artifact preview: `http://127.0.0.1:4179/`. Build first and leave port 417
 free. This test-only server models directory redirects and genuine custom 404
 responses; it has no Vite SPA fallback and is not a production server.
 
-The Pages build copies index.html into frontend/index.html and
-frontend/visualized/index.html so direct visits/refreshes return HTTP 200. Pages
-may add a trailing slash for directories; queries/fragments survive. The generated
+The Pages build copies index.html into frontend/index.html,
+frontend/visualized/index.html, and python/index.html so direct visits and
+refreshes return HTTP 200. Pages may add a trailing slash for directories.
+Queries and fragments survive. The generated
 404.html boots the same app at an unknown URL with HTTP 404, allowing the router's
 existing wildcard redirect. Missing assets still return 404. Normal anchor fragments
 are allowed; they are not used for routing. Add future implemented page routes to
-pagesEntryRoutes when they need direct HTTP 200 entry files. Existing JavaScript/
-Python placeholders use the app-aware 404 and remain absent from the selector.
+pagesEntryRoutes when they need direct HTTP 200 entry files. The JavaScript
+placeholder uses the app-aware 404 and remains absent from the selector.
 
 ## Domain and repository setup (after approval)
 
