@@ -2,7 +2,6 @@ import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useHref } from "react-router-dom"
 
 import Panel from "./Panel.jsx"
-import CollapsedPanelRail from "./CollapsedPanelRail.jsx"
 import BoxModelPopup from "../../features/preview/BoxModelPopup.jsx"
 import createPreviewDocument from "../../features/preview/previewDocument.js"
 import PreviewConsole from "../../features/preview/PreviewConsole.jsx"
@@ -77,9 +76,7 @@ import usePreviewSize from "../../features/preview/usePreviewSize.js"
 
 
 function PreviewPanel({
-    collapsed,
     onCollapse,
-    onExpand,
     editorSession,
     snapshots,
 }) {
@@ -105,6 +102,7 @@ function PreviewPanel({
     const [standaloneError, setStandaloneError] = useState("")
     const [consoleOpen, setConsoleOpen] = useState(false)
     const consoleId = useId()
+    const consoleTrigger = useRef(null)
     const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
     const sources = useSyncExternalStore(editorSession.subscribe, editorSession.getSnapshot)
     const [debouncedSources, flushSources] = useDebouncedSources(sources)
@@ -222,31 +220,19 @@ function PreviewPanel({
         <PreviewToolbar
             boxModelEnabled={boxModel.enabled}
             boxModelTriggerRef={boxModelTrigger}
-            collapsed={collapsed}
             consoleId={consoleId}
-            consoleOpen={consoleOpen && !collapsed}
+            consoleOpen={consoleOpen}
+            consoleTriggerRef={consoleTrigger}
             currentDevice={currentDevice}
             isCssEnabled={isCssEnabled}
             isFullscreen={isFullscreen}
             isJsEnabled={isJsEnabled}
-            onCollapse={() => {
-                if (boxModel.enabled) boxModel.toggle()
-                onCollapse()
-            }}
-            onBoxModelToggle={() => {
-                if (collapsed) onExpand()
-                boxModel.toggle()
-            }}
-            onConsoleToggle={() => {
-                if (collapsed) onExpand()
-                setConsoleOpen(open => collapsed || !open)
-            }}
+            onCollapse={onCollapse}
+            onBoxModelToggle={boxModel.toggle}
+            onConsoleToggle={() => setConsoleOpen(open => !open)}
             onCssToggle={handleCssToggle}
             onDeviceChange={handleDeviceChange}
-            onFullscreenToggle={onFullscreenToggle && (() => {
-                if (collapsed) onExpand()
-                onFullscreenToggle()
-            })}
+            onFullscreenToggle={onFullscreenToggle}
             onJsToggle={() => {
                 if (boxModel.enabled) boxModel.toggle()
                 handleJsToggle()
@@ -255,8 +241,7 @@ function PreviewPanel({
             onReload={handleReload}
             onZoomChange={setZoom}
             previewSize={previewSize}
-            showCollapse={!collapsed && !isFullscreen}
-            showTitle={!collapsed}
+            showCollapse={!isFullscreen}
             zoom={zoom}
         />
     )
@@ -266,9 +251,8 @@ function PreviewPanel({
         <Panel
             ref={fullscreenRef}
             header={previewHeader}
-            className={`preview-panel${collapsed ? " preview-panel-collapsed" : ""}`}
+            className="preview-panel"
         >
-            {collapsed && <CollapsedPanelRail expandDirection="left" label="Preview" onExpand={onExpand} />}
             <PreviewViewport
                 currentDevice={currentDevice}
                 frameRef={boxModel.frameRef}
@@ -285,8 +269,11 @@ function PreviewPanel({
                 }
                 zoom={zoom}
             />
-            <PreviewConsole expanded={consoleOpen} frameRef={boxModel.frameRef} id={consoleId} isJsEnabled={isJsEnabled} />
-            {!collapsed && boxModel.enabled && <BoxModelPopup
+            <PreviewConsole expanded={consoleOpen} frameRef={boxModel.frameRef} id={consoleId} isJsEnabled={isJsEnabled} onClose={() => {
+                setConsoleOpen(false)
+                consoleTrigger.current?.focus()
+            }} />
+            {boxModel.enabled && <BoxModelPopup
                 triggerRef={boxModelTrigger}
                 measurements={boxModel.measurements}
                 onClose={boxModel.toggle}

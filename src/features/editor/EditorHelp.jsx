@@ -9,7 +9,7 @@ export default function EditorHelp() {
 
     return (
         <>
-            <Button className="icon-button" aria-label="Editor help" title="Help and keyboard shortcuts" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
+            <Button className="icon-button editor-help-trigger" aria-label="Editor help" title="Help and keyboard shortcuts" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M9.5 9a2.6 2.6 0 1 1 4.2 2.1c-1.1.8-1.7 1.2-1.7 2.4m0 3v.01" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

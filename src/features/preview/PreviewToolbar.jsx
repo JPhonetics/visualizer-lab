@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from "react"
+
 import Button from "../../components/ui/Button.jsx"
 import DeviceIcon from "./DeviceIcon.jsx"
 import PreviewControlGroup from "./PreviewControlGroup.jsx"
@@ -66,9 +68,9 @@ import ZoomControl from "./ZoomControl.jsx"
 function PreviewToolbar({
     boxModelEnabled,
     boxModelTriggerRef,
-    collapsed = false,
     consoleId,
     consoleOpen,
+    consoleTriggerRef,
     currentDevice,
     isCssEnabled,
     isFullscreen,
@@ -91,27 +93,36 @@ function PreviewToolbar({
     variant = "panel",
     zoom,
 }) {
+    const toolbar = useRef(null)
+    const [compact, setCompact] = useState(false)
+    useLayoutEffect(() => {
+        if (variant !== "panel") return
+        const element = toolbar.current
+        const update = () => {
+            const width = element.clientWidth
+            if (width) setCompact(width < 430)
+        }
+        update()
+        const observer = new ResizeObserver(update)
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [variant])
+
+    const collapseButton = showCollapse && (
+        <Button className="panel-collapse-button" title="Collapse Preview" aria-label="Collapse Preview" onClick={onCollapse}>›</Button>
+    )
+
     return (
         <div
-            className={`preview-header-layout preview-toolbar-${variant}${collapsed ? " preview-toolbar-collapsed" : ""}`}
+            ref={toolbar}
+            className={`preview-header-layout preview-toolbar-${variant}`}
         >
 
             {/* ==============================
                 RENDER CONTROLS
                 ============================== */}
 
-            <PreviewControlGroup collapsed={collapsed} label="Preview source controls">
-
-                {showCollapse && (
-                    <Button
-                        className="panel-collapse-button"
-                        title="Collapse Preview"
-                        aria-label="Collapse Preview"
-                        onClick={onCollapse}
-                    >
-                        ›
-                    </Button>
-                )}
+            <PreviewControlGroup compact={compact} label="Preview source controls" leading={collapseButton} triggerRef={compact ? consoleTriggerRef : undefined}>
 
                 <Button
                     className={`preview-toggle ${
@@ -149,7 +160,7 @@ function PreviewToolbar({
                 </Button>
 
                 {onConsoleToggle && (
-                    <Button className="icon-button preview-console-button" title="Console" aria-label="Console" aria-expanded={consoleOpen} aria-controls={consoleId} aria-describedby={`${consoleId}-errors`} onClick={onConsoleToggle}>
+                    <Button ref={compact ? undefined : consoleTriggerRef} className="icon-button preview-console-button" title="Console" aria-label="Console" aria-expanded={consoleOpen} aria-controls={consoleId} aria-describedby={`${consoleId}-errors`} onClick={onConsoleToggle}>
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
                             <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
                             <path d="m4 6 2 2-2 2m4 0h4" />
@@ -198,12 +209,12 @@ function PreviewToolbar({
                     : " Width follows available space."}
             </span>
 
-            <PreviewControlGroup collapsed={collapsed} label="Preview view controls">
+            <PreviewControlGroup compact={compact} label="Preview view controls" align="end" triggerRef={compact ? boxModelTriggerRef : undefined}>
 
                 {onBoxModelToggle && (
                     <Button
                         className="icon-button preview-box-model-button"
-                        ref={boxModelTriggerRef}
+                        ref={compact ? undefined : boxModelTriggerRef}
                         aria-label="Box Model"
                         aria-haspopup="dialog"
                         aria-pressed={boxModelEnabled}

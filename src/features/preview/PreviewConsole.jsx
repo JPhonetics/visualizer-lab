@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react"
 
 import Button from "../../components/ui/Button.jsx"
+import CloseIcon from "../../components/ui/CloseIcon.jsx"
 
 const levels = new Set(["log", "info", "warn", "error", "debug"])
 const maxEntries = 200
@@ -8,7 +9,7 @@ const minSize = 10
 const maxSize = 40
 const clampSize = value => Math.max(minSize, Math.min(maxSize, Math.round(value)))
 
-export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled }) {
+export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled, onClose }) {
     const [size, setSize] = useState(25)
     const [entries, setEntries] = useState([])
     const listId = useId()
@@ -94,6 +95,7 @@ export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled }) 
                     followOutput.current = true
                     setEntries([])
                 }}>Clear</Button>}
+                <Button className="icon-button" aria-label="Close Console" title="Close Console" onClick={onClose}><CloseIcon /></Button>
             </div>
             <div ref={outputRef} className="preview-console-output" id={listId} role="log" aria-label="Console output" tabIndex={expanded ? 0 : undefined} hidden={!expanded} onScroll={event => {
                 const output = event.currentTarget

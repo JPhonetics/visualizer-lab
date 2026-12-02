@@ -43,8 +43,8 @@ describe("workspace integration", () => {
         expect(screen.getByRole("separator", { name: "Editor width" })).toHaveAttribute("tabindex", "-1")
         await user.click(screen.getByRole("button", { name: "Collapse Preview" }))
         expect(screen.getByRole("tablist")).toBeVisible()
-        expect(screen.getByRole("button", { name: "Preview view controls" })).toBeVisible()
-        expect(screen.getByRole("button", { name: "Preview source controls" })).toBeVisible()
+        expect(screen.getByRole("button", { name: "Expand Preview" })).toBeVisible()
+        expect(screen.queryByRole("button", { name: "Preview source controls" })).not.toBeInTheDocument()
     })
 
     it("recovers malformed preferences and stays usable when persistence fails", () => {

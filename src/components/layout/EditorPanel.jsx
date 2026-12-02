@@ -3,7 +3,6 @@ import { useId, useRef, useState, useSyncExternalStore } from "react"
 
 import CodeEditor from "../../features/editor/CodeEditor.jsx"
 import EditorCommandBar from "../../features/editor/EditorCommandBar.jsx"
-import EditorTools from "../../features/editor/EditorTools.jsx"
 import formatEditorSource from "../../features/editor/formatEditorSource.js"
 import useLocalStorageState from "../../hooks/useLocalStorageState.js"
 import Button from "../ui/Button.jsx"
@@ -109,6 +108,8 @@ function EditorPanel({
     const tabRefs = useRef({})
     const viewRef = useRef(null)
     const [wordWrap, setWordWrap] = useState(false)
+    const [toolsOpen, setToolsOpen] = useState(true)
+    const toolsId = `${tabsId}-tools`
     const [formatting, setFormatting] = useState(false)
     const [formatStatus, setFormatStatus] = useState(null)
 
@@ -221,7 +222,12 @@ function EditorPanel({
 
             <div className="panel-controls editor-header-actions">
 
-                <EditorTools onFormat={handleFormat} formatting={formatting} />
+                <Button className="icon-button" aria-label="Editor tools" title={toolsOpen ? "Hide editor tools" : "Show editor tools"} aria-expanded={toolsOpen}
+                    aria-controls={toolsOpen ? toolsId : undefined} onClick={() => setToolsOpen(open => !open)}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M14.7 6.3 17.5 9l4-4A6 6 0 0 1 14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10a6 6 0 0 1 8-7.5l-4.3 3.8Z" />
+                    </svg>
+                </Button>
 
                 {/*
                     Editor collapses toward the left side of the
@@ -256,7 +262,8 @@ function EditorPanel({
             header={editorHeader}
             className="editor-panel"
         >
-            <EditorCommandBar viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} wordWrap={wordWrap} onWordWrapToggle={() => setWordWrap(value => !value)} />
+            {toolsOpen && <EditorCommandBar id={toolsId} viewRef={viewRef} fontSize={fontSize} onFontSizeChange={setFontSize} wordWrap={wordWrap}
+                onWordWrapToggle={() => setWordWrap(value => !value)} onFormat={handleFormat} formatting={formatting} />}
             {formatStatus?.language === activeLanguage && <p className="editor-format-status" role="status">{formatStatus.message}</p>}
             {LANGUAGES.map((language) => (
                 <div

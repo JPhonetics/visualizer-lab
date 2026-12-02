@@ -3,7 +3,7 @@ import { indentLess, indentMore, redo, toggleComment, undo } from "@codemirror/c
 import Button from "../../components/ui/Button.jsx"
 import ColorPicker from "./ColorPicker.jsx"
 import { openFindAndReplace, openGoToLine } from "./editorPopupCommands.js"
-import { EditorTextSize } from "./EditorTools.jsx"
+import FormatCodeButton, { EditorTextSize } from "./EditorTools.jsx"
 
 const commands = [
     { label: "Undo", run: undo, path: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" },
@@ -15,9 +15,9 @@ const commands = [
     { label: "Go to line", run: openGoToLine, popup: "line", path: "M4 5h16M4 12h7m-3-3 3 3-3 3M14 12h6M4 19h16" },
 ]
 
-export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, wordWrap, onWordWrapToggle }) {
+export default function EditorCommandBar({ id, viewRef, fontSize, onFontSizeChange, wordWrap, onWordWrapToggle, onFormat, formatting }) {
     return (
-        <div className="editor-command-bar">
+        <div className="editor-command-bar" id={id}>
             <div className="editor-command-buttons" role="group" aria-label="Editor commands">
                 <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
                 <Button className="icon-button editor-wrap-toggle" aria-label="Word wrap" aria-pressed={wordWrap} title={wordWrap ? "Turn word wrap off" : "Turn word wrap on"} onClick={onWordWrapToggle}>
@@ -38,6 +38,7 @@ export default function EditorCommandBar({ viewRef, fontSize, onFontSizeChange, 
                         </svg>
                     </Button>
                 ))}
+                <FormatCodeButton onFormat={onFormat} formatting={formatting} />
                 <ColorPicker />
             </div>
         </div>
