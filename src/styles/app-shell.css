@@ -1057,6 +1057,7 @@
 
 .toolbar-overflow-actions:popover-open {
     position: fixed;
+    box-sizing: border-box;
     inset-inline: auto;
     bottom: auto;
     display: flex;

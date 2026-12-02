@@ -20,7 +20,7 @@ export const editorCommandCount = 11
 
 export default function EditorCommandBar({ id, compact = false, triggerIcon, viewRef, fontSize, onFontSizeChange, wordWrap, onWordWrapToggle, onFormat, formatting }) {
     const controls = (
-        <ToolbarControlGroup compact={compact} triggerIcon={triggerIcon} label="Editor tools" align="end" keepOpenOn={'[aria-haspopup="dialog"]'}>
+        <ToolbarControlGroup compact={compact} triggerIcon={triggerIcon} label="Editor tools" align="end" boundarySelector=".editor-panel" keepOpenOn={'[aria-haspopup="dialog"]'}>
             <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
             <Button className="icon-button editor-wrap-toggle" aria-label="Word wrap" aria-pressed={wordWrap} title={wordWrap ? "Turn word wrap off" : "Turn word wrap on"} onClick={onWordWrapToggle}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
