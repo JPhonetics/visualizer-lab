@@ -9,11 +9,37 @@ import { colorCodes, colorNames, cssColor, cssColorNames, wheelColor, wheelPoint
 const channels = ["Red", "Green", "Blue"]
 const moves = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }
 
+async function copyCode(value) {
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(value)
+            return true
+        }
+    } catch {
+        // Try the selection-based fallback when browser permissions deny clipboard access.
+    }
+    const previousFocus = document.activeElement
+    const text = document.createElement("textarea")
+    text.value = value
+    text.style.cssText = "position:fixed;opacity:0;pointer-events:none"
+    document.body.append(text)
+    text.select()
+    try {
+        return document.execCommand("copy")
+    } catch {
+        return false
+    } finally {
+        text.remove()
+        previousFocus?.focus()
+    }
+}
+
 export default function ColorPicker() {
     const [open, setOpen] = useState(false)
     const [color, setColor] = useState([255, 255, 255, 1])
     const [chosenName, setChosenName] = useState("")
     const [draft, setDraft] = useState(null)
+    const [copyFeedback, setCopyFeedback] = useState(null)
     const trigger = useRef(null)
     const popup = useRef(null)
     const dropdown = useRef(null)
@@ -22,6 +48,8 @@ export default function ColorPicker() {
     const popupId = useId()
     const titleId = useId()
     const { hex, rgb } = colorCodes(color)
+    const codes = { hex, rgb }
+    const feedback = copyFeedback && codes[copyFeedback.field] === copyFeedback.value ? copyFeedback : null
     const names = open ? colorNames(color) : []
     const name = names.includes(chosenName) ? chosenName : names[0] ?? ""
     const [x, y] = wheelPoint(color)
@@ -57,6 +85,7 @@ export default function ColorPicker() {
             if (!popup.current?.contains(event.target) && !trigger.current?.contains(event.target)) {
                 setOpen(false)
                 setDraft(null)
+                setCopyFeedback(null)
             }
         }
         document.addEventListener("pointerdown", outside)
@@ -66,6 +95,7 @@ export default function ColorPicker() {
     function close() {
         setOpen(false)
         setDraft(null)
+        setCopyFeedback(null)
         trigger.current.focus()
     }
 
@@ -98,6 +128,7 @@ export default function ColorPicker() {
                 <section ref={popup} id={popupId} className="editor-color-popup" role="dialog" aria-labelledby={titleId}
                     onKeyDown={event => {
                         if (event.key !== "Escape") return
+                        if (CSS.supports("selector(:open)") && dropdown.current.matches(":open")) return
                         event.stopPropagation()
                         close()
                     }}>
@@ -121,18 +152,20 @@ export default function ColorPicker() {
                         <Button className="icon-button" aria-label="Close color picker" onClick={close}><CloseIcon /></Button>
                     </header>
                     <div className="editor-color-fields">
-                        <label>Color name
-                            <select ref={dropdown} value={name} onChange={event => {
-                                const value = event.target.value
-                                const next = cssColor(value)
-                                if (!next) return
-                                setChosenName(value)
-                                setColor(next)
-                                setDraft(null)
-                            }}>
-                                <option value="" disabled>Custom color</option>
-                                {cssColorNames.map(value => <option key={value} value={value}>{value}</option>)}
-                            </select>
+                        <label>Color
+                            <span className="editor-color-select" style={{ "--swatch": rgb }}>
+                                <select ref={dropdown} value={name} onChange={event => {
+                                    const value = event.target.value
+                                    const next = cssColor(value)
+                                    if (!next) return
+                                    setChosenName(value)
+                                    setColor(next)
+                                    setDraft(null)
+                                }}>
+                                    <option value="" disabled>Custom color</option>
+                                    {cssColorNames.map(value => <option key={value} value={value} style={{ "--swatch": value }}>{value}</option>)}
+                                </select>
+                            </span>
                         </label>
                         <div className="editor-color-palette">
                             <div className="editor-color-wheel" aria-hidden="true" onPointerDown={event => {
@@ -157,16 +190,31 @@ export default function ColorPicker() {
                                 ))}
                             </div>
                         </div>
-                        {Object.entries({ hex, rgb }).map(([field, value]) => (
-                            <label key={field}>{field === "hex" ? "Hex" : "RGB"}
-                                <input value={draft?.field === field ? draft.text : value}
+                        {Object.entries(codes).map(([field, value]) => {
+                            const label = field === "hex" ? "Hex" : "RGB"
+                            const copied = feedback?.field === field && feedback.copied
+                            return <div key={field} className="editor-color-code">
+                                <label htmlFor={`${popupId}-${field}`}>{label}</label>
+                                <input id={`${popupId}-${field}`} value={draft?.field === field ? draft.text : value}
                                     aria-invalid={draft?.field === field && !draft.valid || undefined}
                                     autoComplete="off" spellCheck={false}
                                     onFocus={event => event.currentTarget.select()}
                                     onBlur={() => setDraft(null)}
                                     onChange={event => updateCode(field, event.target.value)} />
-                            </label>
-                        ))}
+                                <Button className="icon-button" aria-label={`Copy ${label}`} title={`Copy ${label}`} onClick={async () => {
+                                    const success = await copyCode(value)
+                                    setCopyFeedback({ field, value, copied: success })
+                                    if (!success) popup.current?.querySelector(`input[id="${popupId}-${field}"]`)?.select()
+                                }}>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        {copied ? <path d="m5 12 4 4L19 6" /> : <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>}
+                                    </svg>
+                                </Button>
+                            </div>
+                        })}
+                        <span className="editor-color-copy-status" role="status">
+                            {feedback && (feedback.copied ? `${feedback.field.toUpperCase()} copied` : "Copy unavailable. Press Ctrl+C or Command+C.")}
+                        </span>
                     </div>
                 </section>, document.body,
             )}

@@ -1381,6 +1381,25 @@
     padding: var(--popup-row-padding-block) var(--workspace-header-inset);
 }
 
+.preview-console:not([data-expanded]) {
+    padding-inline: var(--workspace-header-inset);
+    padding-block-end: var(--workspace-section-inset);
+    border-top: 0;
+}
+
+.preview-console-header.pane-count {
+    justify-content: center;
+    padding: var(--popup-row-padding-block) 0 0;
+}
+
+.preview-console-header.pane-count .preview-console-toggle {
+    height: auto;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+}
+
 .button.preview-console-toggle,
 .button.preview-console-clear {
     height: var(--workspace-icon-button-size);

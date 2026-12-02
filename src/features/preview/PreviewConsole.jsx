@@ -88,7 +88,7 @@ export default function PreviewConsole({ frameRef, isJsEnabled }) {
                     event.preventDefault()
                     setSize(clampSize(next))
                 }} />}
-            <div className="preview-console-header">
+            <div className={expanded ? "preview-console-header" : "preview-console-header pane-count"}>
                 <Button className="preview-console-toggle" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(value => !value)}>
                     <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>
                     Console
