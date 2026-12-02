@@ -169,11 +169,12 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     await expect(apply).toHaveCount(0)
     await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "allow-scripts")
     await page.getByRole("button", { name: "JS", exact: true }).click()
-    await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "")
-    await expect(boxModel).toBeDisabled()
-    await expect(boxModel).toHaveCSS("opacity", "0.5")
-    await expect(boxModel).toHaveAttribute("aria-pressed", "false")
-    await expect(measurements).toHaveCount(0)
+    await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "allow-scripts")
+    await expect(boxModel).toBeEnabled()
+    await expect(boxModel).toHaveAttribute("aria-pressed", "true")
+    await expect(frame.locator(".layer.content")).toHaveCount(1)
+    await frame.getByRole("button", { name: "Sample", exact: true }).click()
+    await expect(measurements).toContainText("button#sample")
 })
 
 test("Box Model switches a temporary adjustment between one element and all selector matches", async ({ page }) => {
@@ -252,7 +253,7 @@ test("Preview console collects logs and JavaScript errors while collapsed", asyn
     await consolePanel.getByRole("button", { name: "Clear", exact: true }).click()
     await expect(output).toHaveText("No console messages yet.")
     await page.getByRole("button", { name: "JS", exact: true }).click()
-    await expect(output).toHaveText("Preview JavaScript is off.")
+    await expect(output).toHaveText("User JavaScript is off.")
     await consolePanel.getByRole("button", { name: "Close Console" }).click()
     await expect(consolePanel).toBeHidden()
     await expect(toggle).toBeFocused()
@@ -312,9 +313,17 @@ test("narrow Preview uses both overflow menus and its collapsed rail only expand
 test("renders editor layers, reloads scripts and keeps execution inside the iframe", async ({ page }) => {
     await page.goto("/frontend")
     const frame = page.frameLocator(".preview-frame")
-    await page.getByRole("textbox", { name: "HTML code editor" }).fill('<p id="result">Hello</p><script>document.body.dataset.inlineRan = "yes"</script>')
+    await page.getByRole("textbox", { name: "HTML code editor" }).fill([
+        '<p id="result">Hello</p>',
+        '<button onclick="this.textContent = \'Handler ran\'">Test handler</button>',
+        '<script>document.body.dataset.inlineRan = "yes"</script>',
+        '<script src="data:text/javascript,document.body.dataset.externalRan%3D%27yes%27"></script>',
+    ].join(""))
     await expect(frame.locator("#result")).toHaveText("Hello")
     await expect(frame.locator("body")).toHaveAttribute("data-inline-ran", "yes")
+    await expect(frame.locator("body")).toHaveAttribute("data-external-ran", "yes")
+    await frame.getByRole("button", { name: "Test handler" }).click()
+    await expect(frame.getByRole("button", { name: "Handler ran" })).toBeVisible()
     await page.getByRole("tab", { name: "CSS", exact: true }).click()
     await page.getByRole("textbox", { name: "CSS code editor" }).fill("#result { color: rgb(0, 128, 0); }")
     await expect(frame.locator("#result")).toHaveCSS("color", "rgb(0, 128, 0)")
@@ -342,10 +351,13 @@ test("renders editor layers, reloads scripts and keeps execution inside the ifra
     await expect(js).toHaveAttribute("title", "Turn JavaScript off")
     await js.click()
     await expect(js).toHaveAttribute("title", "Turn JavaScript on")
-    await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "")
+    await expect(page.locator(".preview-frame")).toHaveAttribute("sandbox", "allow-scripts")
     await expect(frame.locator("#result")).toHaveText("Hello")
     expect(await frame.locator("body").getAttribute("data-inline-ran")).toBeNull()
+    expect(await frame.locator("body").getAttribute("data-external-ran")).toBeNull()
     expect(await frame.locator("body").getAttribute("data-parent-blocked")).toBeNull()
+    await frame.getByRole("button", { name: "Test handler" }).click()
+    await expect(frame.getByRole("button", { name: "Test handler" })).toBeVisible()
     await js.click()
     await expect(frame.locator("#result")).toHaveText("JS ran")
 })

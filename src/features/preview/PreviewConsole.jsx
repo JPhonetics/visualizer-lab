@@ -58,7 +58,6 @@ export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled, on
     }
 
     useLayoutEffect(() => {
-        if (!isJsEnabled) return
         function receive(event) {
             if (event.origin !== "null" || event.source !== frameRef.current?.contentWindow) return
             const { type, level, text } = event.data ?? {}
@@ -68,7 +67,7 @@ export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled, on
         }
         window.addEventListener("message", receive)
         return () => window.removeEventListener("message", receive)
-    }, [frameRef, isJsEnabled])
+    }, [frameRef])
 
     useLayoutEffect(() => {
         const output = outputRef.current
@@ -101,7 +100,7 @@ export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled, on
                 const output = event.currentTarget
                 followOutput.current = output.scrollHeight - output.scrollTop - output.clientHeight < 2
             }}>
-                {!entries.length && <p>{isJsEnabled ? "No console messages yet." : "Preview JavaScript is off."}</p>}
+                {!entries.length && <p>{isJsEnabled ? "No console messages yet." : "User JavaScript is off."}</p>}
                 {entries.length > 0 && <ol>
                     {entries.map(({ id, level, text }) => <li key={id} data-level={level}>
                         <span>{level}</span><code>{text}</code>

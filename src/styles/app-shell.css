@@ -1055,11 +1055,12 @@
     justify-content: flex-end;
 }
 
-.preview-overflow-actions:popover-open {
+.toolbar-overflow-actions:popover-open {
     position: fixed;
     inset-inline: auto;
     bottom: auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--workspace-control-gap);
     margin: 0;
@@ -1090,11 +1091,6 @@
 .preview-header-layout .preview-box-model-button[aria-pressed="true"] {
     color: var(--color-accent, #1d4ed8);
     background-color: var(--color-accent-surface, #dbeafe);
-}
-
-.preview-header-layout .preview-box-model-button:disabled {
-    color: var(--color-text-muted);
-    background: transparent;
 }
 
 .box-model-popup {

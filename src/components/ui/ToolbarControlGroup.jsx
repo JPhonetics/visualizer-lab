@@ -1,9 +1,9 @@
 import { useId } from "react"
 
-import Button from "../../components/ui/Button.jsx"
-import { getPopupGap } from "../../components/ui/popupSpacing.js"
+import Button from "./Button.jsx"
+import { getPopupGap } from "./popupSpacing.js"
 
-export default function PreviewControlGroup({ children, compact, label, leading, triggerRef, align = "start" }) {
+export default function ToolbarControlGroup({ children, compact, label, leading, triggerRef, align = "start", keepOpenOn = ".zoom-control" }) {
     const id = useId()
     // Keep the collapse button's click from activating a reused popover trigger.
     if (!compact) return <div className="panel-controls">{leading}{children}</div>
@@ -16,7 +16,11 @@ export default function PreviewControlGroup({ children, compact, label, leading,
                 const bounds = button.getBoundingClientRect()
                 const gap = getPopupGap()
                 const menu = button.popoverTargetElement
-                if (align === "end") menu.style.right = `${Math.max(gap, window.innerWidth - bounds.right)}px`
+                if (align === "end") {
+                    const end = Math.min(window.innerWidth - gap, Math.max(bounds.right, 180))
+                    menu.style.right = `${window.innerWidth - end}px`
+                    menu.style.maxWidth = `${end - gap}px`
+                }
                 else menu.style.left = `${Math.max(gap, Math.min(bounds.left, window.innerWidth - 180))}px`
                 menu.style.top = `${bounds.bottom + gap}px`
             }}>
@@ -26,8 +30,8 @@ export default function PreviewControlGroup({ children, compact, label, leading,
                     <circle cx="8" cy="13" r="1.25" />
                 </svg>
             </Button>
-            <div className="preview-overflow-actions" id={id} popover="auto" role="group" aria-label={label} onClick={event => {
-                if (event.target.closest("button") && !event.target.closest(".zoom-control")) event.currentTarget.hidePopover()
+            <div className="toolbar-overflow-actions" id={id} popover="auto" role="group" aria-label={label} onClick={event => {
+                if (event.target.closest("button") && !event.target.closest(keepOpenOn)) event.currentTarget.hidePopover()
             }}>
                 {children}
             </div>

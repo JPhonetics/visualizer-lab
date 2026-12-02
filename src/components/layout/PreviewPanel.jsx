@@ -233,10 +233,7 @@ function PreviewPanel({
             onCssToggle={handleCssToggle}
             onDeviceChange={handleDeviceChange}
             onFullscreenToggle={onFullscreenToggle}
-            onJsToggle={() => {
-                if (boxModel.enabled) boxModel.toggle()
-                handleJsToggle()
-            }}
+            onJsToggle={handleJsToggle}
             onOpenNewTab={handleOpenNewTab}
             onReload={handleReload}
             onZoomChange={setZoom}
@@ -257,6 +254,7 @@ function PreviewPanel({
                 currentDevice={currentDevice}
                 frameRef={boxModel.frameRef}
                 isJsEnabled={isJsEnabled}
+                hasTrustedTools
                 documentContent={
                     documentContent
                 }

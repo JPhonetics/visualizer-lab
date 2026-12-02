@@ -32,7 +32,9 @@ export default function FloatingSearchPanel({ editorRef, panelContainerRef, view
             if (position.current) {
                 movePanel(panel, ...position.current)
             } else {
-                const trigger = editorRef.current.closest(".editor-panel").querySelector(`[data-editor-popup="${kind}"]`)
+                const editor = editorRef.current.closest(".editor-panel")
+                const trigger = editor.querySelector(`[data-editor-popup="${kind}"]:not([popover] *)`)
+                    ?? editor.querySelector(".editor-command-bar [popovertarget]")
                 const anchor = (trigger ?? editorRef.current).getBoundingClientRect()
                 movePanel(panel, anchor.left + (anchor.width - panel.offsetWidth) / 2, (trigger ? anchor.bottom : anchor.top) + getPopupGap())
             }

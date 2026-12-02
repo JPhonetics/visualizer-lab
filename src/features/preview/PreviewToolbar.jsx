@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react"
 
 import Button from "../../components/ui/Button.jsx"
+import ToolbarControlGroup from "../../components/ui/ToolbarControlGroup.jsx"
 import DeviceIcon from "./DeviceIcon.jsx"
-import PreviewControlGroup from "./PreviewControlGroup.jsx"
 import ZoomControl from "./ZoomControl.jsx"
 
 // ==============================
@@ -122,7 +122,7 @@ function PreviewToolbar({
                 RENDER CONTROLS
                 ============================== */}
 
-            <PreviewControlGroup compact={compact} label="Preview source controls" leading={collapseButton} triggerRef={compact ? consoleTriggerRef : undefined}>
+            <ToolbarControlGroup compact={compact} label="Preview source controls" leading={collapseButton} triggerRef={compact ? consoleTriggerRef : undefined}>
 
                 <Button
                     className={`preview-toggle ${
@@ -168,7 +168,7 @@ function PreviewToolbar({
                     </Button>
                 )}
 
-            </PreviewControlGroup>
+            </ToolbarControlGroup>
 
 
             {/* ==============================
@@ -209,7 +209,7 @@ function PreviewToolbar({
                     : " Width follows available space."}
             </span>
 
-            <PreviewControlGroup compact={compact} label="Preview view controls" align="end" triggerRef={compact ? boxModelTriggerRef : undefined}>
+            <ToolbarControlGroup compact={compact} label="Preview view controls" align="end" triggerRef={compact ? boxModelTriggerRef : undefined}>
 
                 {onBoxModelToggle && (
                     <Button
@@ -218,8 +218,7 @@ function PreviewToolbar({
                         aria-label="Box Model"
                         aria-haspopup="dialog"
                         aria-pressed={boxModelEnabled}
-                        title={isJsEnabled ? "Box Model" : "Turn Preview JavaScript on to inspect spacing"}
-                        disabled={!isJsEnabled}
+                        title="Box Model"
                         onClick={onBoxModelToggle}
                     >
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
@@ -267,7 +266,7 @@ function PreviewToolbar({
                     </Button>
                 )}
 
-            </PreviewControlGroup>
+            </ToolbarControlGroup>
 
         </div>
     )

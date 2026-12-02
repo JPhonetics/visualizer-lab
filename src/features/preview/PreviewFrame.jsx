@@ -47,7 +47,7 @@
 function PreviewFrame({
     documentContent,
     frameRef,
-    isJsEnabled = true,
+    allowScripts = true,
     onLoad,
 }) {
     return (
@@ -55,7 +55,7 @@ function PreviewFrame({
             ref={frameRef}
             className="preview-frame"
             title="Visualizer Lab Preview"
-            sandbox={isJsEnabled ? "allow-scripts" : ""}
+            sandbox={allowScripts ? "allow-scripts" : ""}
             srcDoc={documentContent}
             onLoad={onLoad}
         />
