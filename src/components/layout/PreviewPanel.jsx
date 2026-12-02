@@ -4,6 +4,7 @@ import { useHref } from "react-router-dom"
 import Panel from "./Panel.jsx"
 import BoxModelPopup from "../../features/preview/BoxModelPopup.jsx"
 import createPreviewDocument from "../../features/preview/previewDocument.js"
+import PreviewConsole from "../../features/preview/PreviewConsole.jsx"
 import PreviewToolbar from "../../features/preview/PreviewToolbar.jsx"
 import PreviewViewport from "../../features/preview/PreviewViewport.jsx"
 import useDebouncedSources from "../../features/preview/useDebouncedSources.js"
@@ -108,6 +109,7 @@ function PreviewPanel({
         isCssEnabled,
         isJsEnabled,
         inspectBoxModel: boxModel.enabled,
+        captureConsole: true,
     }), [debouncedSources, isCssEnabled, isJsEnabled, boxModel.enabled])
 
     function handleReload() {
@@ -259,6 +261,7 @@ function PreviewPanel({
                 }
                 zoom={zoom}
             />
+            <PreviewConsole frameRef={boxModel.frameRef} isJsEnabled={isJsEnabled} />
             {boxModel.enabled && <BoxModelPopup
                 triggerRef={boxModelTrigger}
                 measurements={boxModel.measurements}

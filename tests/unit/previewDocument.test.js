@@ -47,3 +47,11 @@ it("only injects the Box Model inspector when requested and scripts are enabled"
     expect(parse(createPreviewDocument(source, { inspectBoxModel: true })).querySelector("script").textContent)
         .toContain("visualizer-box-model-selected")
 })
+
+it("installs console capture before author scripts and leaves JavaScript-off documents without a bridge", () => {
+    const source = { html: "<script>console.log('author')</script>" }
+    const scripts = parse(createPreviewDocument(source, { captureConsole: true })).querySelectorAll("script")
+    expect(scripts[0].textContent).toContain("visualizer-preview-console")
+    expect(scripts[1].textContent).toContain("author")
+    expect(parse(createPreviewDocument(source, { captureConsole: true, isJsEnabled: false })).querySelectorAll("script")).toHaveLength(1)
+})

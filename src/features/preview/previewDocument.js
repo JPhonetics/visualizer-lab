@@ -1,4 +1,5 @@
 import { previewBoxModelScript } from "./previewBoxModel.js"
+import { previewConsoleScript } from "./previewConsoleBridge.js"
 
 // Parse in an inert, detached document: no user HTML is attached to the app DOM.
 // Serialization is consumed only by the sandboxed iframe. The CSS switch controls
@@ -7,12 +8,18 @@ export default function createPreviewDocument({ html = "", css = "", javascript 
     isCssEnabled = true,
     isJsEnabled = true,
     inspectBoxModel = false,
+    captureConsole = false,
 } = {}) {
     const document = new DOMParser().parseFromString(html, "text/html")
     if (isJsEnabled && inspectBoxModel) {
         const inspector = document.createElement("script")
         inspector.textContent = previewBoxModelScript
         document.head.prepend(inspector)
+    }
+    if (isJsEnabled && captureConsole) {
+        const bridge = document.createElement("script")
+        bridge.textContent = previewConsoleScript
+        document.head.prepend(bridge)
     }
     if (!document.head.querySelector("meta[charset]")) {
         const charset = document.createElement("meta")

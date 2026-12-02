@@ -131,6 +131,41 @@ test("Box Model switches a temporary adjustment between one element and all sele
     await expect(cards.first()).toHaveCSS("padding-top", `${original + 1}px`)
 })
 
+test("Preview console collects logs and JavaScript errors while collapsed", async ({ page }) => {
+    await page.goto("/frontend")
+    const consolePanel = page.getByRole("region", { name: "Preview console" })
+    const toggle = consolePanel.getByRole("button", { name: "Console", exact: true })
+    await expect(toggle).toHaveAttribute("aria-expanded", "false")
+    await page.getByRole("textbox", { name: "HTML code editor" })
+        .fill('<script>console.log("HTML script started")</script><h1>Console example</h1>')
+    await page.getByRole("tab", { name: "JavaScript", exact: true }).click()
+    await page.getByRole("textbox", { name: "JavaScript code editor" }).fill([
+        'console.log("Ready", { count: 2 })',
+        'console.warn("Example warning")',
+        'Promise.reject(new Error("Promise failed"))',
+        'throw new Error("Script failed")',
+    ].join("\n"))
+    await expect(consolePanel.getByText("2 errors", { exact: true })).toBeVisible()
+    const stage = page.locator(".preview-panel .preview-stage")
+    const collapsed = await stage.boundingBox()
+    await toggle.click()
+    const output = consolePanel.getByRole("log", { name: "Console output" })
+    await expect(output).toContainText("HTML script started")
+    await expect(output).toContainText('Ready {"count":2}')
+    await expect(output).toContainText("Example warning")
+    await expect(output).toContainText("Promise failed")
+    await expect(output).toContainText("Script failed")
+    expect((await stage.boundingBox()).height).toBeLessThan(collapsed.height)
+    await toggle.click()
+    await expect(output).toBeHidden()
+    expect((await stage.boundingBox()).height).toBe(collapsed.height)
+    await toggle.click()
+    await consolePanel.getByRole("button", { name: "Clear", exact: true }).click()
+    await expect(output).toHaveText("No console messages yet.")
+    await page.getByRole("button", { name: "JS", exact: true }).click()
+    await expect(output).toHaveText("Preview JavaScript is off.")
+})
+
 test("renders editor layers, reloads scripts and keeps execution inside the iframe", async ({ page }) => {
     await page.goto("/frontend")
     const frame = page.frameLocator(".preview-frame")
