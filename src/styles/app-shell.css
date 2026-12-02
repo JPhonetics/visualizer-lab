@@ -1041,6 +1041,7 @@
 }
 
 .box-model-popup {
+    --box-model-section-gap: 8px;
     position: fixed;
     z-index: 40;
     box-sizing: border-box;
@@ -1089,8 +1090,16 @@
     cursor: grabbing;
 }
 
-.box-model-readout {
-    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+.box-model-readout,
+.box-model-adjustments,
+.box-model-padding-actions {
+    padding: var(--box-model-section-gap) var(--popup-padding-inline);
+}
+
+.box-model-readout,
+.box-model-adjustments {
+    display: grid;
+    gap: var(--box-model-section-gap);
 }
 
 .box-model-readout p,
@@ -1100,17 +1109,16 @@
 }
 
 .box-model-readout dl {
-    margin-top: 6px;
+    display: grid;
+    gap: var(--popup-row-padding-block);
 }
 
 .box-model-readout .box-model-identity {
-    margin-top: 0;
-    padding-bottom: 6px;
+    padding-block-end: var(--box-model-section-gap);
     border-bottom: 1px solid var(--color-border-soft);
 }
 
 .box-model-readout .box-model-side-order {
-    margin-top: 6px;
     color: var(--color-text-muted);
     font-size: 12px;
     text-align: center;
@@ -1120,7 +1128,6 @@
     display: grid;
     grid-template-columns: 84px minmax(0, 1fr);
     column-gap: 12px;
-    padding-block: 2px;
 }
 
 .box-model-values dt {
@@ -1168,12 +1175,11 @@
 
 .box-model-adjustments,
 .box-model-padding-actions {
-    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
     border-top: 1px solid var(--color-border-soft);
 }
 
 .box-model-adjustments h3 {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: inherit;
     text-align: start;
 }
@@ -1188,7 +1194,12 @@
 .box-model-padding-sides {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-    gap: 6px 10px;
+    gap: var(--box-model-section-gap) var(--popup-padding-inline);
+}
+
+.box-model-padding-side {
+    display: grid;
+    gap: var(--popup-row-padding-block);
 }
 
 .box-model-padding-side > div,
@@ -1196,7 +1207,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: var(--workspace-control-gap);
 }
 
 .box-model-padding-side .button {

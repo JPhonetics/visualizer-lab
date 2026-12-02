@@ -21,6 +21,8 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     expect(startingBounds.y - buttonBounds.y - buttonBounds.height).toBeCloseTo(8, 0)
     const measurements = popup.getByRole("status", { name: "Box Model measurements" })
     await expect(measurements).toContainText("Click an element")
+    const readoutPadding = await measurements.evaluate(element => getComputedStyle(element).padding)
+    expect(readoutPadding).toBe("8px 10px")
     const grip = popup.getByRole("button", { name: "Move Box Model with the arrow keys" })
     const handle = await grip.boundingBox()
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
@@ -35,6 +37,8 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     await frame.getByRole("button", { name: "Sample", exact: true }).click()
     await expect(frame.getByRole("button", { name: "Sample", exact: true })).toBeVisible()
     await expect(measurements.locator(".box-model-identity")).toContainText("HTML tag")
+    await expect(measurements).toHaveCSS("padding", readoutPadding)
+    await expect(popup.locator(".box-model-padding-actions")).toHaveCSS("padding", readoutPadding)
     await expect(reset).toBeDisabled()
     await expect(apply).toHaveCount(0)
     await expect(measurements.locator(".box-model-identity")).toContainText("CSS selector")
@@ -65,6 +69,7 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
         ["content", "Increase content width", null],
     ]) {
         await popup.getByRole("button", { name: layer, exact: true }).click()
+        await expect(popup.locator(".box-model-adjustments")).toHaveCSS("padding", readoutPadding)
         const readout = measurements.locator(`[data-layer="${layer}"]`)
         const before = parseFloat(await readout.textContent())
         await popup.getByRole("button", { name: control }).click()
