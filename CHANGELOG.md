@@ -18,6 +18,7 @@
 - Format the active HTML, CSS, or JavaScript tab with one-step undo. Editor Help explains how the three layers work together in Preview.
 - Toggle word wrap and fold code blocks from the editor gutter.
 - Inspect and try 1 px box-model adjustments in Preview without changing the CSS editor.
+- Link Box Model selections across Preview, HTML tags, and matching CSS rules.
 - Show console messages and JavaScript errors in a collapsible panel beneath Preview.
 - Show active-document line and character counts in the editor command bar.
 - Delete multiple saved projects together after confirmation while preserving Current Work.

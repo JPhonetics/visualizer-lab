@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { adjustmentDeclarations, sides } from "./boxModelCss.js"
+import { createBoxModelSourceIndex, sourceAt } from "./boxModelSourceIndex.js"
 export const boxModelAxes = { margin: sides, border: sides, padding: sides, content: ["width", "height"] }
 
 function positionalSelector(path) {
@@ -17,13 +18,16 @@ function validMeasurements(measurements) {
         && validSides(dimensions, 2) && validSides(hiddenBorders, 4)
 }
 
-export default function usePreviewBoxModel(html) {
+export default function usePreviewBoxModel(sources, editorSession, isCssEnabled) {
     const [enabled, setEnabled] = useState(false)
     const [measurements, setMeasurements] = useState(null)
     const [adjustmentDraft, setAdjustmentDraft] = useState(null)
     const [scope, setScope] = useState("element")
     const frameRef = useRef(null)
     const selectedPath = useRef(null)
+    const sourceIndex = useMemo(() => enabled ? createBoxModelSourceIndex(sources, isCssEnabled) : null,
+        [enabled, sources, isCssEnabled])
+    const html = sources.html
 
     useEffect(() => {
         selectedPath.current = null
@@ -31,6 +35,21 @@ export default function usePreviewBoxModel(html) {
 
     useEffect(() => {
         if (!enabled) return
+        return () => editorSession.setSourceHighlights()
+    }, [enabled, editorSession])
+
+    useEffect(() => {
+        if (!sourceIndex) return
+        return editorSession.subscribeSourceSelection((language, selection) => {
+            if (editorSession.getSnapshot() !== sources || !["html", "css"].includes(language)) return
+            const from = sourceAt(sourceIndex[language], selection)
+            if (from === undefined) return
+            frameRef.current?.contentWindow?.postMessage({ type: "visualizer-box-model-pick-source", language, from }, "*")
+        })
+    }, [sourceIndex, editorSession, sources])
+
+    useEffect(() => {
+        if (!sourceIndex) return
         function receiveSelection(event) {
             if (event.origin !== "null" || event.source !== frameRef.current?.contentWindow) return
             if (event.data?.type === "visualizer-box-model-measured" && validMeasurements(event.data.measurements)) {
@@ -46,6 +65,19 @@ export default function usePreviewBoxModel(html) {
                     hiddenBorders: Array.from(value.hiddenBorders),
                 })
             }
+            if (event.data?.type === "visualizer-box-model-source") {
+                if (editorSession.getSnapshot() !== sources) return
+                const { html, css, language } = event.data
+                const tag = sourceIndex.html.get(html)
+                const matched = new Set(Array.isArray(css) ? css.slice(0, sourceIndex.css.size) : [])
+                const rules = Array.from(sourceIndex.css.values()).filter(rule => matched.has(rule.from))
+                editorSession.setSourceHighlights({
+                    html: tag ? [tag] : [],
+                    css: rules,
+                    javascript: [],
+                    language: ["html", "css"].includes(language) ? language : null,
+                })
+            }
             if (event.data?.type !== "visualizer-box-model-selected") return
             const { path } = event.data
             if (!Array.isArray(path) || path.length > 64) return
@@ -58,7 +90,7 @@ export default function usePreviewBoxModel(html) {
         }
         window.addEventListener("message", receiveSelection)
         return () => window.removeEventListener("message", receiveSelection)
-    }, [enabled])
+    }, [sourceIndex, editorSession, sources])
 
     function restoreSelection() {
         if (!enabled) return
@@ -69,7 +101,10 @@ export default function usePreviewBoxModel(html) {
                 type: "visualizer-box-model-restore",
                 path: selectedPath.current,
             }, "*")
-        } else setMeasurements(null)
+        } else {
+            setMeasurements(null)
+            editorSession.setSourceHighlights()
+        }
     }
 
     function clearSelection() {
@@ -77,6 +112,7 @@ export default function usePreviewBoxModel(html) {
         setMeasurements(null)
         setAdjustmentDraft(null)
         setScope("element")
+        editorSession.setSourceHighlights()
     }
 
     function resetSelection() {
@@ -124,5 +160,5 @@ export default function usePreviewBoxModel(html) {
         if (selectedPath.current) previewDraft(selectedPath.current, null, scope)
     }
 
-    return { enabled, frameRef, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, resetAdjustments, scope, changeScope }
+    return { enabled, frameRef, sourceMap: sourceIndex?.frame, measurements, restoreSelection, toggle, resetSelection, adjustmentDraft, adjust, resetAdjustments, scope, changeScope }
 }

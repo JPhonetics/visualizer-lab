@@ -100,6 +100,7 @@ function EditorPanel({
     */
     const [activeLanguage, setActiveLanguage] =
         useState("html")
+    const sourceHighlights = useSyncExternalStore(session.subscribeSourceHighlights, session.getSourceHighlights)
 
 
     const [storedFontSize, setFontSize] = useLocalStorageState("visualizerLab.editorFontSize", 15)
@@ -199,6 +200,8 @@ function EditorPanel({
                         ref={(node) => { tabRefs.current[language] = node }}
                         id={`${tabsId}-${language}-tab`}
                         className={`editor-tab ${activeLanguage === language ? "active" : ""}`}
+                        data-box-model-match={sourceHighlights[language].length > 0 || undefined}
+                        aria-description={sourceHighlights[language].length > 0 ? "Contains Box Model matches" : undefined}
                         role="tab"
                         aria-selected={activeLanguage === language}
                         aria-controls={`${tabsId}-${language}-panel`}

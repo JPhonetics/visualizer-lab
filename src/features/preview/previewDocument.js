@@ -8,14 +8,10 @@ export default function createPreviewDocument({ html = "", css = "", javascript 
     isCssEnabled = true,
     isJsEnabled = true,
     inspectBoxModel = false,
+    boxModelSourceMap,
     captureConsole = false,
 } = {}) {
     const document = new DOMParser().parseFromString(html, "text/html")
-    if (isJsEnabled && inspectBoxModel) {
-        const inspector = document.createElement("script")
-        inspector.textContent = previewBoxModelScript
-        document.head.prepend(inspector)
-    }
     if (isJsEnabled && captureConsole) {
         const bridge = document.createElement("script")
         bridge.textContent = previewConsoleScript
@@ -38,6 +34,11 @@ export default function createPreviewDocument({ html = "", css = "", javascript 
         // Raw-text closing tags must not terminate the generated layer early.
         style.textContent = css.replace(/<\/style/gi, "<\\/style")
         document.head.append(style)
+    }
+    if (isJsEnabled && inspectBoxModel) {
+        const inspector = document.createElement("script")
+        inspector.textContent = previewBoxModelScript(boxModelSourceMap)
+        document.body.append(inspector)
     }
     if (isJsEnabled && javascript) {
         const script = document.createElement("script")

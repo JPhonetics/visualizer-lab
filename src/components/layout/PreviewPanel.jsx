@@ -103,14 +103,15 @@ function PreviewPanel({
     const { fullscreenRef, fullscreenError, isFullscreen, onFullscreenToggle } = usePreviewFullscreen()
     const sources = useSyncExternalStore(editorSession.subscribe, editorSession.getSnapshot)
     const [debouncedSources, flushSources] = useDebouncedSources(sources)
-    const boxModel = usePreviewBoxModel(debouncedSources.html)
+    const boxModel = usePreviewBoxModel(debouncedSources, editorSession, isCssEnabled)
     const boxModelTrigger = useRef(null)
     const documentContent = useMemo(() => createPreviewDocument(debouncedSources, {
         isCssEnabled,
         isJsEnabled,
         inspectBoxModel: boxModel.enabled,
+        boxModelSourceMap: boxModel.sourceMap,
         captureConsole: true,
-    }), [debouncedSources, isCssEnabled, isJsEnabled, boxModel.enabled])
+    }), [debouncedSources, isCssEnabled, isJsEnabled, boxModel.enabled, boxModel.sourceMap])
 
     function handleReload() {
         flushSources()

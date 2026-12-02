@@ -1,5 +1,46 @@
 import { expect, test } from "@playwright/test"
 
+test("Box Model links Preview selections to HTML and CSS in both directions", async ({ page }) => {
+    await page.goto("/frontend")
+    const htmlTab = page.getByRole("tab", { name: "HTML", exact: true })
+    const cssTab = page.getByRole("tab", { name: "CSS", exact: true })
+    const html = page.getByRole("textbox", { name: "HTML code editor" })
+    const css = page.getByRole("textbox", { name: "CSS code editor" })
+    const frame = page.frameLocator(".preview-frame")
+    const marks = page.locator(".editor-box-model-match")
+    await html.fill('<main>\n<table><tr><td class="item">Cell</td></tr></table>\n<button class="item">Button</button>\n</main>')
+    await cssTab.click()
+    await css.fill(".item { padding: 8px; }\ntd { color: red; }\nbutton { color: blue; }")
+    await page.getByRole("button", { name: "Box Model", exact: true }).click()
+    const popup = page.getByRole("dialog", { name: "Box Model", exact: true })
+    const identity = popup.locator(".box-model-identity")
+
+    await frame.getByRole("cell", { name: "Cell" }).click()
+    await expect(identity).toContainText("td.item")
+    await expect(htmlTab).toHaveAttribute("data-box-model-match", "true")
+    await expect(cssTab).toHaveAttribute("aria-selected", "true")
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe(".item { padding: 8px; }td { color: red; }")
+
+    await htmlTab.click()
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe('<td class="item">')
+    await html.locator(".cm-line").filter({ hasText: "<button" }).click({ position: { x: 30, y: 9 } })
+    await expect(identity).toContainText("button.item")
+    await expect(frame.locator(".layer.content")).toBeVisible()
+
+    await cssTab.click()
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe(".item { padding: 8px; }button { color: blue; }")
+    await css.press("ControlOrMeta+Home")
+    await css.press("ArrowDown")
+    await css.press("ArrowRight")
+    await expect(identity).toContainText("td.item")
+    await expect.poll(() => marks.allTextContents().then(text => text.join(""))).toBe(".item { padding: 8px; }td { color: red; }")
+
+    await popup.getByRole("button", { name: "Reset Box Model", exact: true }).click()
+    await expect(marks).toHaveCount(0)
+    await expect(htmlTab).not.toHaveAttribute("data-box-model-match")
+    await expect(frame.locator(".layer.content")).toBeHidden()
+})
+
 test("Box Model inspects spacing and keeps the selection through CSS edits", async ({ page }) => {
     await page.goto("/frontend")
     const frame = page.frameLocator(".preview-frame")

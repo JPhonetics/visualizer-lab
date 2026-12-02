@@ -1,5 +1,18 @@
 // This function is serialized into the sandboxed document. Keep it self-contained.
-function runBoxModelInspector() {
+function runBoxModelInspector({ paths, selectors }) {
+    // Capture source elements before the JavaScript editor layer runs. Keep their
+    // identity even if that layer later moves them within the document.
+    document.currentScript.remove()
+    const resolvePath = path => path.reduce((element, index) => element?.children.item(index), document.body)
+    const sourceElements = new Map()
+    const elementSources = new WeakMap()
+    const cssSelectors = new Map(selectors)
+    for (const { from, path, tag, id } of paths) {
+        const element = resolvePath(path)
+        if (element?.localName !== tag || element.id !== id) continue
+        sourceElements.set(from, element)
+        elementSources.set(element, from)
+    }
     const sides = ["top", "right", "bottom", "left"]
     const host = document.createElement("div")
     const shadow = host.attachShadow({ mode: "open" })
@@ -96,6 +109,43 @@ function runBoxModelInspector() {
         draw()
     }
 
+    function matches(element, selector) {
+        try {
+            return element.matches(selector)
+        } catch {
+            return false
+        }
+    }
+
+    function publishSource(language = null) {
+        const css = []
+        if (selected?.isConnected) {
+            for (const [from, selector] of cssSelectors) {
+                if (matches(selected, selector)) css.push(from)
+            }
+        }
+        window.parent.postMessage({
+            type: "visualizer-box-model-source",
+            html: selected?.isConnected ? elementSources.get(selected) : undefined,
+            css,
+            language,
+        }, "*")
+    }
+
+    function choose(element, language = null) {
+        const path = []
+        for (let current = element; current !== document.body; current = current.parentElement) {
+            path.unshift(Array.prototype.indexOf.call(current.parentElement.children, current))
+            if (path.length > 64) return
+        }
+        if (element !== selected) {
+            draftStyle.remove()
+            window.parent.postMessage({ type: "visualizer-box-model-selected", path }, "*")
+            select(element)
+        }
+        publishSource(language)
+    }
+
     document.addEventListener("DOMContentLoaded", () => document.documentElement.append(host), { once: true })
     window.addEventListener("resize", draw)
     window.addEventListener("scroll", draw, true)
@@ -104,21 +154,34 @@ function runBoxModelInspector() {
         if (!(element instanceof Element) || element === host || !document.body.contains(element)) return
         event.preventDefault()
         event.stopImmediatePropagation()
-        draftStyle.remove()
-
-        const path = []
-        for (let current = element; current !== document.body; current = current.parentElement) {
-            path.unshift(Array.prototype.indexOf.call(current.parentElement.children, current))
-            if (path.length > 64) return
-        }
-        window.parent.postMessage({ type: "visualizer-box-model-selected", path }, "*")
-        select(element)
+        choose(element)
     }, true)
     window.addEventListener("message", event => {
         if (event.source !== window.parent) return
         if (event.data?.type === "visualizer-box-model-clear") {
             draftStyle.remove()
             select(null)
+            return
+        }
+        if (event.data?.type === "visualizer-box-model-pick-source") {
+            const { language, from } = event.data
+            let element
+            if (language === "html") element = sourceElements.get(from)
+            if (language === "css" && cssSelectors.has(from)) {
+                const selector = cssSelectors.get(from)
+                try {
+                    const candidates = document.querySelectorAll(selector)
+                    const visible = candidate => document.body.contains(candidate) && candidate.getClientRects().length > 0
+                    element = selected?.isConnected && visible(selected) && matches(selected, selector)
+                        ? selected
+                        : Array.prototype.find.call(candidates, visible)
+                } catch {
+                    return
+                }
+            }
+            if (!element?.isConnected || !document.body.contains(element) || !element.getClientRects().length) return
+            element.scrollIntoView({ block: "nearest", inline: "nearest" })
+            choose(element, language)
             return
         }
         if (event.data?.type === "visualizer-box-model-draft") {
@@ -134,8 +197,11 @@ function runBoxModelInspector() {
         }
         if (event.data?.type !== "visualizer-box-model-restore") return
         if (!Array.isArray(event.data.path)) return
-        select(event.data.path.reduce((element, index) => element?.children.item(index), document.body))
+        select(resolvePath(event.data.path))
+        publishSource()
     })
 }
 
-export const previewBoxModelScript = `(${runBoxModelInspector.toString()})()`
+export function previewBoxModelScript(sourceMap = { paths: [], selectors: [] }) {
+    return `(${runBoxModelInspector.toString()})(${JSON.stringify(sourceMap).replace(/</g, "\\u003c")})`
+}

@@ -1,7 +1,8 @@
+import { foldedRanges, unfoldEffect } from "@codemirror/language"
 import { EditorView, panels } from "@codemirror/view"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useSyncExternalStore } from "react"
 
-import { searchPanelLayout, wordWrapLayout } from "./editorSession.js"
+import { searchPanelLayout, setBoxModelMatches, wordWrapLayout } from "./editorSession.js"
 import FloatingSearchPanel from "./FloatingSearchPanel.jsx"
 
 import "./editor.css"
@@ -13,6 +14,7 @@ function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
     const containerRef = useRef(null)
     const searchContainerRef = useRef(null)
     const lineContainerRef = useRef(null)
+    const highlights = useSyncExternalStore(session.subscribeSourceHighlights, session.getSourceHighlights)
 
     useEffect(() => {
         const state = session.getState(language).update({
@@ -27,14 +29,26 @@ function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
             dispatchTransactions(transactions, editor) {
                 editor.update(transactions)
                 session.setState(language, editor.state)
+                if (transactions.some(transaction => transaction.isUserEvent("select"))) {
+                    session.selectSource(language, editor.state.selection.main)
+                }
             },
         })
 
+        // Clicking on the existing caret need not dispatch a selection transaction.
+        function selectAtCaret(event) {
+            const selection = view.state.selection.main
+            if (event.button !== 0 || !selection.empty) return
+            const pos = view.posAtCoords({ x: event.clientX, y: event.clientY })
+            if (pos === selection.from) session.selectSource(language, selection)
+        }
+        view.contentDOM.addEventListener("click", selectAtCaret)
         viewRef.current = view
         return () => {
             // A session outlives its view and must not keep the old panel DOM.
             session.setState(language, view.state.update({ effects: searchPanelLayout.reconfigure([]) }).state)
             viewRef.current = null
+            view.contentDOM.removeEventListener("click", selectAtCaret)
             view.destroy()
         }
     }, [language, session, viewRef])
@@ -47,6 +61,21 @@ function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
             effects: wordWrapLayout.reconfigure(wordWrap ? EditorView.lineWrapping : []),
         })
     }, [language, session, viewRef, wordWrap])
+
+    useEffect(() => {
+        const view = viewRef.current
+        if (!view || session.getSourceHighlights() !== highlights) return
+        const matches = highlights[language]
+        const effects = [setBoxModelMatches.of(matches)]
+        const first = matches[0]
+        if (first && highlights.language !== language) {
+            foldedRanges(view.state).between(first.from, first.from, (from, to) => {
+                if (from <= first.from && first.from < to) effects.push(unfoldEffect.of({ from, to }))
+            })
+            effects.push(EditorView.scrollIntoView(first.from, { y: "nearest" }))
+        }
+        view.dispatch({ effects })
+    }, [highlights, language, session, viewRef])
 
     return (
         <div className="code-editor" style={{ "--editor-font-size": `${fontSize}px` }}>

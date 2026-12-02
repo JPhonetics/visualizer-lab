@@ -4,8 +4,8 @@ import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
 import { bracketMatching, foldedRanges, foldGutter, foldKeymap, foldState, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
 import { search } from "@codemirror/search"
-import { Compartment, EditorState, RangeSet } from "@codemirror/state"
-import { drawSelection, EditorView, gutterLineClass, GutterMarker, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
+import { Compartment, EditorState, RangeSet, StateEffect, StateField } from "@codemirror/state"
+import { Decoration, drawSelection, EditorView, gutterLineClass, GutterMarker, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
 
 import createSearchPanel from "./createSearchPanel.js"
@@ -13,8 +13,25 @@ import { editorSearchKeymap } from "./editorPopupCommands.js"
 
 const LANGUAGES = { html, css, javascript }
 const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
+const emptyHighlights = { html: [], css: [], javascript: [], language: null }
 export const searchPanelLayout = new Compartment()
 export const wordWrapLayout = new Compartment()
+export const setBoxModelMatches = StateEffect.define()
+
+const boxModelMark = Decoration.mark({ class: "editor-box-model-match" })
+const boxModelHighlights = StateField.define({
+    create: () => Decoration.none,
+    update(marks, transaction) {
+        if (transaction.docChanged) return Decoration.none
+        for (const effect of transaction.effects) {
+            if (effect.is(setBoxModelMatches)) {
+                return Decoration.set(effect.value.map(({ from, to }) => boxModelMark.range(from, to)), true)
+            }
+        }
+        return marks
+    },
+    provide: field => EditorView.decorations.from(field),
+})
 
 const foldedLineMarker = new class extends GutterMarker {
     elementClass = "editor-folded-gutter-line"
@@ -54,6 +71,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
                 search({ createPanel: createSearchPanel }),
                 searchPanelLayout.of([]),
                 wordWrapLayout.of([]),
+                boxModelHighlights,
                 lineNumbers(),
                 foldGutter({ openText: "−", closedText: "+" }),
                 highlightFoldedGutter,
@@ -75,13 +93,35 @@ export default function createEditorSession(sources = { html: "", css: "", javas
     ]))
 
     let snapshot = { ...sources }
+    let highlights = emptyHighlights
     const listeners = new Set()
+    const highlightListeners = new Set()
+    const selectionListeners = new Set()
+
+    function setSourceHighlights(next = emptyHighlights) {
+        if (highlights === next) return
+        highlights = next
+        for (const listener of highlightListeners) listener()
+    }
 
     return {
         getSnapshot: () => snapshot,
         subscribe(listener) {
             listeners.add(listener)
             return () => listeners.delete(listener)
+        },
+        getSourceHighlights: () => highlights,
+        setSourceHighlights,
+        subscribeSourceHighlights(listener) {
+            highlightListeners.add(listener)
+            return () => highlightListeners.delete(listener)
+        },
+        subscribeSourceSelection(listener) {
+            selectionListeners.add(listener)
+            return () => selectionListeners.delete(listener)
+        },
+        selectSource(language, selection) {
+            for (const listener of selectionListeners) listener(language, selection)
         },
         getState(language) {
             return states.get(language)
@@ -95,6 +135,7 @@ export default function createEditorSession(sources = { html: "", css: "", javas
             const text = state.doc.toString()
             if (snapshot[language] === text) return
             snapshot = { ...snapshot, [language]: text }
+            setSourceHighlights()
             for (const listener of listeners) listener()
         },
     }
