@@ -1102,6 +1102,14 @@
     gap: var(--box-model-section-gap);
 }
 
+.box-model-readout {
+    gap: var(--popup-row-padding-block);
+}
+
+.box-model-readout[data-empty] {
+    padding-block: var(--box-model-section-gap);
+}
+
 .box-model-readout p,
 .box-model-readout dl,
 .box-model-readout dd {
@@ -1114,7 +1122,7 @@
 }
 
 .box-model-readout .box-model-identity {
-    padding-block-end: var(--box-model-section-gap);
+    padding-block-end: var(--popup-row-padding-block);
     border-bottom: 1px solid var(--color-border-soft);
 }
 
@@ -1207,7 +1215,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--workspace-control-gap);
-    padding-block-end: var(--box-model-section-gap);
+    padding-block: var(--box-model-section-gap);
 }
 
 .box-model-padding-side > div {
