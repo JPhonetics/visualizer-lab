@@ -1,8 +1,7 @@
 # Visualizer Lab — Roadmap
 
-Active work is Phase 8 frontend learning features. Foundation through project
-file import and export are deployed to visualizerlab.dev from commit `84f00ae`.
-Compact share links remain optional.
+Active work is Phase 9, the Python Visualizer. Phase 8 Frontend learning
+features are deployed from commit `ed30645`. Compact share links remain optional.
 
 ## Phase 1 — Frontend Foundation
 Shell, Sidebar, Editor/Preview layout, resize/collapse behavior, theme, Preview controls, Visualized page, routing, selector, SPA fallback, UI cleanup, lint/build.
@@ -40,11 +39,14 @@ Richer Help/Format behavior and visual explanations of HTML/CSS/JavaScript relat
 - Format the active document on demand. Keep formatting in the editor's undo history and preserve the original source when formatting fails.
 - Inspect a rendered element's box model in workspace Preview and update the measurements after CSS edits without changing the source.
 
-## Phase 9 — JavaScript Visualizer
-Editor/runtime, Run/Step/Reset, console, variable state, arrays/objects, scope, call stack, function calls, visual sharing/export.
+## Phase 9 — Python Visualizer
+Run Python in the browser. Step through source lines and function calls, inspect
+parameter values and collections, and read a plain-language execution timeline.
+Teach Big O with worked examples and compare observed line visits across inputs.
+See [Python Visualizer behavior and architecture](development/PYTHON_VISUALIZER.md).
 
-## Phase 10 — Python Visualizer
-Python runtime strategy, Run/Step/Reset, console, variables, lists/dictionaries, loops, functions, stack/scope, visual sharing/export.
+## Phase 10 — JavaScript Visualizer
+Editor/runtime, Run/Step/Reset, console, variable state, arrays/objects, scope, call stack, function calls, visual sharing/export.
 
 ## Phase 11 — Deep Learning Visualizations
 Recursion, data structures, algorithms, execution timeline, references, teaching/export modes.

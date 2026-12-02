@@ -3,4 +3,4 @@ export const pagesBasePath = "/"
 export const pagesDomain = "visualizerlab.dev"
 
 // Static entry pages make direct visits/refreshes succeed without hash routing.
-export const pagesEntryRoutes = ["frontend", "frontend/visualized"]
+export const pagesEntryRoutes = ["frontend", "frontend/visualized", "python"]
