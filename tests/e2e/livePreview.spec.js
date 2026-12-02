@@ -21,9 +21,9 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     expect(startingBounds.y - buttonBounds.y - buttonBounds.height).toBeCloseTo(8, 0)
     const measurements = popup.getByRole("status", { name: "Box Model measurements" })
     await expect(measurements).toHaveText("Click an element to inspect its box model.")
-    const readoutPadding = "4px 10px"
-    await expect(measurements).toHaveCSS("padding", "8px 10px")
-    await expect(popup.locator(".box-model-popup-header")).toHaveCSS("padding", readoutPadding)
+    const sectionPadding = "8px 10px"
+    await expect(measurements).toHaveCSS("padding", sectionPadding)
+    await expect(popup.locator(".box-model-popup-header")).toHaveCSS("padding", "4px 10px")
     const grip = popup.getByRole("button", { name: "Move Box Model with the arrow keys" })
     const handle = await grip.boundingBox()
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
@@ -38,10 +38,10 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     await frame.getByRole("button", { name: "Sample", exact: true }).click()
     await expect(frame.getByRole("button", { name: "Sample", exact: true })).toBeVisible()
     await expect(measurements.locator(".box-model-identity")).toContainText("HTML tag")
-    await expect(measurements).toHaveCSS("padding", readoutPadding)
-    await expect(popup.locator(".box-model-padding-actions")).toHaveCSS("padding", "8px 10px")
-    await expect(measurements).toHaveCSS("row-gap", "4px")
-    await expect(measurements.locator(".box-model-identity")).toHaveCSS("padding-block-end", "4px")
+    await expect(measurements).toHaveCSS("padding", sectionPadding)
+    await expect(popup.locator(".box-model-padding-actions")).toHaveCSS("padding", sectionPadding)
+    await expect(measurements).toHaveCSS("row-gap", "8px")
+    await expect(measurements.locator(".box-model-identity")).toHaveCSS("padding-block-end", "8px")
     const scopeControl = popup.getByRole("combobox", { name: "Preview scope" })
     await expect(scopeControl).toHaveCSS("height", "28px")
     await expect(reset).toHaveCSS("height", "28px")
@@ -49,6 +49,7 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     const resetBounds = await reset.boundingBox()
     expect(resetBounds.width).toBeLessThan(scopeBounds.width)
     expect(resetBounds.x - scopeBounds.x - scopeBounds.width).toBeGreaterThan(3)
+    expect(resetBounds.y).toBe(scopeBounds.y)
     await expect(reset).toBeDisabled()
     await expect(apply).toHaveCount(0)
     await expect(measurements.locator(".box-model-identity")).toContainText("CSS selector")
@@ -76,10 +77,14 @@ test("Box Model inspects spacing and keeps the selection through CSS edits", asy
     for (const [layer, control, value] of [
         ["margin", "Increase top margin", "1 px"],
         ["border", "Increase top border", "3 px"],
+        ["padding", "Increase top padding", "10 px"],
         ["content", "Increase content width", null],
     ]) {
         await popup.getByRole("button", { name: layer, exact: true }).click()
-        await expect(popup.locator(".box-model-adjustments")).toHaveCSS("padding", readoutPadding)
+        const adjustments = popup.locator(".box-model-adjustments")
+        await expect(adjustments).toHaveCSS("padding", sectionPadding)
+        await expect(adjustments).toHaveCSS("row-gap", "8px")
+        await expect(adjustments.locator(".box-model-padding-sides")).toHaveCSS("gap", "8px 10px")
         const readout = measurements.locator(`[data-layer="${layer}"]`)
         const before = parseFloat(await readout.textContent())
         await popup.getByRole("button", { name: control }).click()

@@ -1041,7 +1041,6 @@
 }
 
 .box-model-popup {
-    --box-model-section-gap: 8px;
     position: fixed;
     z-index: 40;
     box-sizing: border-box;
@@ -1056,17 +1055,17 @@
     font-size: 13px;
 }
 
-.box-model-popup-header,
 .box-model-readout,
 .box-model-adjustments,
 .box-model-padding-actions {
-    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
 }
 
 .box-model-popup-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
     border-bottom: 1px solid var(--color-border-soft);
     cursor: grab;
     touch-action: none;
@@ -1099,15 +1098,7 @@
 .box-model-readout,
 .box-model-adjustments {
     display: grid;
-    gap: var(--box-model-section-gap);
-}
-
-.box-model-readout {
-    gap: var(--popup-row-padding-block);
-}
-
-.box-model-readout[data-empty] {
-    padding-block: var(--box-model-section-gap);
+    gap: var(--popup-section-padding-block);
 }
 
 .box-model-readout p,
@@ -1122,7 +1113,7 @@
 }
 
 .box-model-readout .box-model-identity {
-    padding-block-end: var(--popup-row-padding-block);
+    padding-block-end: var(--popup-section-padding-block);
     border-bottom: 1px solid var(--color-border-soft);
 }
 
@@ -1135,7 +1126,7 @@
 .box-model-measurement {
     display: grid;
     grid-template-columns: 84px minmax(0, 1fr);
-    column-gap: 12px;
+    column-gap: var(--popup-padding-inline);
 }
 
 .box-model-values dt {
@@ -1202,7 +1193,7 @@
 .box-model-padding-sides {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr));
-    gap: var(--box-model-section-gap) var(--popup-padding-inline);
+    gap: var(--popup-section-padding-block) var(--popup-padding-inline);
 }
 
 .box-model-padding-side {
@@ -1215,12 +1206,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--workspace-control-gap);
-    padding-block: var(--box-model-section-gap);
 }
 
 .box-model-padding-side > div {
     display: grid;
-    grid-template-columns: var(--workspace-icon-button-size) minmax(0, 54px) var(--workspace-icon-button-size);
+    grid-template-columns: var(--workspace-icon-button-size) minmax(0, 1fr) var(--workspace-icon-button-size);
     align-items: center;
     gap: var(--workspace-control-gap);
 }

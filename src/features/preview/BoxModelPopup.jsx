@@ -92,7 +92,7 @@ export default function BoxModelPopup({ triggerRef, measurements, onClose, canAd
                     <Button className="icon-button" aria-label="Close Box Model" title="Close" onClick={close}><CloseIcon /></Button>
                 </div>
             </header>
-            <div className="box-model-readout" data-empty={!measurements || undefined} role="status" aria-label="Box Model measurements">
+            <div className="box-model-readout" role="status" aria-label="Box Model measurements">
                 {measurements ? <>
                     <dl className="box-model-identity">
                         <div className="box-model-measurement">

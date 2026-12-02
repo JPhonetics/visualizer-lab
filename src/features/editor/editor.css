@@ -189,7 +189,7 @@
 
 .floating-editor-search-grip {
     flex: 1;
-    padding: 8px var(--popup-padding-inline);
+    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
     border: 0;
     background: transparent;
     color: inherit;
