@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react"
 
 import Button from "./Button.jsx"
-import { getPopupGap } from "./popupSpacing.js"
+import { getPopupGap, getPopupInlineBounds } from "./popupSpacing.js"
 
 function positionMenu(button, align, boundary) {
     const bounds = button.getBoundingClientRect()
@@ -14,11 +14,11 @@ function positionMenu(button, align, boundary) {
             : Math.min(window.innerWidth - gap, Math.max(bounds.right, 180))
         menu.style.right = `${window.innerWidth - end}px`
         if (limits) {
-            const start = Math.max(0, limits.left) + gap
-            menu.style.left = `${start}px`
+            const { left, right } = getPopupInlineBounds(boundary)
+            menu.style.left = `${left}px`
             menu.style.right = "auto"
             menu.style.width = "max-content"
-            menu.style.maxWidth = `${window.innerWidth - start - gap}px`
+            menu.style.maxWidth = `${Math.max(0, right - left)}px`
         } else {
             menu.style.maxWidth = `${end - gap}px`
         }

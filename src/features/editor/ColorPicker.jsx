@@ -128,7 +128,8 @@ export default function ColorPicker() {
             const below = bottom + gap
             const above = top - gap - height
             placePopup(popup.current, (left + right - width) / 2,
-                below + height <= document.documentElement.clientHeight - gap ? below : above)
+                below + height <= document.documentElement.clientHeight - gap ? below : above,
+                trigger.current.closest(".editor-panel"))
         }
         moved.current = false
         position()

@@ -1,5 +1,32 @@
 import { expect, test } from "@playwright/test"
 
+test("editor popups open clear of Workspace from the toolbar and wrench menu", async ({ page }) => {
+    await page.goto("/frontend")
+    const editor = page.locator(".editor-panel")
+    const divider = page.getByRole("separator", { name: "Editor width" })
+    const wrench = editor.getByRole("button", { name: "Editor tools", exact: true })
+    const menu = editor.getByRole("group", { name: "Editor tools", exact: true })
+    const tools = [
+        ["Find and replace", "region", "Find and Replace"],
+        ["Go to line", "region", "Go to line"],
+        ["Editor text size", "dialog", "Editor text size"],
+        ["Color picker", "dialog", "Color picker"],
+    ]
+    for (const compact of [false, true]) {
+        if (compact) await divider.press("Home")
+        for (const [label, role, name] of tools) {
+            if (compact && !await menu.isVisible()) await wrench.click()
+            await editor.getByRole("button", { name: label, exact: true }).click()
+            const popup = page.getByRole(role, { name, exact: true })
+            await expect(popup).toBeVisible()
+            const { x } = await editor.boundingBox()
+            await expect.poll(async () => (await popup.boundingBox()).x - x).toBeGreaterThanOrEqual(8)
+            await page.keyboard.press("Escape")
+            await expect(popup).toBeHidden()
+        }
+    }
+})
+
 test("the narrow editor toolbar keeps its commands in a right-aligned menu", async ({ page }) => {
     await page.goto("/frontend")
     const bar = page.locator(".editor-command-bar")
@@ -503,9 +530,11 @@ test("editor popups are centered under their triggers and mutually exclusive", a
     async function expectAnchored(trigger, popup, centered = true) {
         await expect(popup).toBeVisible()
         const button = await trigger.boundingBox()
+        const editor = await page.locator(".editor-panel").boundingBox()
         await expect.poll(async () => {
             const bounds = await popup.boundingBox()
-            const centerOffset = centered ? Math.abs(bounds.x + bounds.width / 2 - button.x - button.width / 2) : 0
+            const left = Math.max(editor.x + 8, button.x + (button.width - bounds.width) / 2)
+            const centerOffset = centered ? Math.abs(bounds.x - left) : 0
             return centerOffset + Math.abs(bounds.y - button.y - button.height - 8)
         }).toBeLessThan(2)
     }
