@@ -60,7 +60,15 @@ export default function FontSizeControl({ children, fontSize, onFontSizeChange }
             <Button ref={trigger} className="icon-button editor-tool-button" aria-label="Editor text size" title={`Editor text size: ${fontSize}px`} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popupId : undefined} onClick={() => {
                 if (open) { commit(); close(); return }
                 const bounds = trigger.current.getBoundingClientRect()
-                setPosition({ left: Math.max(8, Math.min(bounds.right - 220, window.innerWidth - 228)), top: Math.max(8, Math.min(bounds.bottom + getPopupGap(), window.innerHeight - 150)) })
+                const gap = getPopupGap()
+                const editor = trigger.current.closest("[popover]") && trigger.current.closest(".editor-panel")
+                const leftInset = Math.max(0, editor ? editor.getBoundingClientRect().left : 0) + gap
+                const width = Math.min(220, window.innerWidth - leftInset - gap)
+                setPosition({
+                    left: Math.max(leftInset, Math.min(bounds.right - width, window.innerWidth - width - gap)),
+                    top: Math.max(gap, Math.min(bounds.bottom + gap, window.innerHeight - 150)),
+                    width,
+                })
             }}>{children}</Button>
             {open && createPortal(
                 <div ref={popup} id={popupId} role="dialog" aria-label="Editor text size" className="zoom-popup font-size-popup" style={position}>

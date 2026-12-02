@@ -601,6 +601,8 @@ test("font-size popover matches zoom slider, clamping, outside click and Escape 
     await page.getByRole("button", { name: "Editor tools", exact: true }).click()
     await trigger.click()
     await expect(popup).toBeInViewport()
+    const editorPane = await page.locator(".editor-panel").boundingBox()
+    expect((await popup.boundingBox()).x - editorPane.x).toBeGreaterThanOrEqual(8)
     await expect(trigger.locator("svg")).toHaveCSS("width", "16px")
     await page.keyboard.press("Escape")
 })
