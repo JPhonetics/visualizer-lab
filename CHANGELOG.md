@@ -19,7 +19,8 @@
 - Toggle word wrap and fold code blocks from the editor gutter.
 - Inspect and try 1 px box-model adjustments in Preview without changing the CSS editor.
 - Link Box Model selections across Preview, full HTML elements, and matching CSS rules.
-- Show console messages and JavaScript errors in a collapsible panel that opens to 25% of Preview and resizes up to 40%.
+- Open the resizable Console from the Preview toolbar to see logs and JavaScript errors.
+- Keep both Preview toolbar groups accessible from overflow menus on the collapsed rail.
 - Add a movable editor color picker with a color wheel, RGB sliders, copyable color codes, and a named-color dropdown with swatches.
 - Show active-document line and character counts in the editor command bar.
 - Delete multiple saved projects together after confirmation while preserving Current Work.

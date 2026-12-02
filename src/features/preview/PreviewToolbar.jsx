@@ -1,5 +1,6 @@
 import Button from "../../components/ui/Button.jsx"
 import DeviceIcon from "./DeviceIcon.jsx"
+import PreviewControlGroup from "./PreviewControlGroup.jsx"
 import ZoomControl from "./ZoomControl.jsx"
 
 // ==============================
@@ -65,11 +66,15 @@ import ZoomControl from "./ZoomControl.jsx"
 function PreviewToolbar({
     boxModelEnabled,
     boxModelTriggerRef,
+    collapsed = false,
+    consoleId,
+    consoleOpen,
     currentDevice,
     isCssEnabled,
     isFullscreen,
     isJsEnabled,
     onCollapse,
+    onConsoleToggle,
     onBoxModelToggle,
     onCssToggle,
     onDeviceChange,
@@ -88,14 +93,14 @@ function PreviewToolbar({
 }) {
     return (
         <div
-            className={`preview-header-layout preview-toolbar-${variant}`}
+            className={`preview-header-layout preview-toolbar-${variant}${collapsed ? " preview-toolbar-collapsed" : ""}`}
         >
 
             {/* ==============================
                 RENDER CONTROLS
                 ============================== */}
 
-            <div className="panel-controls">
+            <PreviewControlGroup collapsed={collapsed} label="Preview source controls">
 
                 {showCollapse && (
                     <Button
@@ -143,7 +148,16 @@ function PreviewToolbar({
                     ↻
                 </Button>
 
-            </div>
+                {onConsoleToggle && (
+                    <Button className="icon-button preview-console-button" title="Console" aria-label="Console" aria-expanded={consoleOpen} aria-controls={consoleId} aria-describedby={`${consoleId}-errors`} onClick={onConsoleToggle}>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+                            <path d="m4 6 2 2-2 2m4 0h4" />
+                        </svg>
+                    </Button>
+                )}
+
+            </PreviewControlGroup>
 
 
             {/* ==============================
@@ -184,7 +198,7 @@ function PreviewToolbar({
                     : " Width follows available space."}
             </span>
 
-            <div className="panel-controls">
+            <PreviewControlGroup collapsed={collapsed} label="Preview view controls">
 
                 {onBoxModelToggle && (
                     <Button
@@ -242,7 +256,7 @@ function PreviewToolbar({
                     </Button>
                 )}
 
-            </div>
+            </PreviewControlGroup>
 
         </div>
     )

@@ -8,8 +8,7 @@ const minSize = 10
 const maxSize = 40
 const clampSize = value => Math.max(minSize, Math.min(maxSize, Math.round(value)))
 
-export default function PreviewConsole({ frameRef, isJsEnabled }) {
-    const [expanded, setExpanded] = useState(false)
+export default function PreviewConsole({ expanded, frameRef, id, isJsEnabled }) {
     const [size, setSize] = useState(25)
     const [entries, setEntries] = useState([])
     const listId = useId()
@@ -77,7 +76,7 @@ export default function PreviewConsole({ frameRef, isJsEnabled }) {
 
     const errorCount = entries.filter(entry => entry.level === "error").length
     return (
-        <section ref={consoleRef} className="preview-console" aria-label="Preview console" data-expanded={expanded || undefined}
+        <section ref={consoleRef} id={id} className="preview-console" aria-label="Preview console" hidden={!expanded}
             style={{ "--preview-console-size": `${size}%` }}>
             {expanded && <div className="preview-console-resize" role="separator" aria-label="Resize Preview console"
                 aria-orientation="horizontal" aria-controls={listId} aria-valuemin={minSize} aria-valuemax={maxSize} aria-valuenow={Math.round(size)} tabIndex={0}
@@ -88,12 +87,9 @@ export default function PreviewConsole({ frameRef, isJsEnabled }) {
                     event.preventDefault()
                     setSize(clampSize(next))
                 }} />}
-            <div className={expanded ? "preview-console-header" : "preview-console-header pane-count"}>
-                <Button className="preview-console-toggle" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(value => !value)}>
-                    <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>
-                    Console
-                </Button>
-                {errorCount > 0 && <span className="preview-console-error-count">{errorCount} {errorCount === 1 ? "error" : "errors"}</span>}
+            <div className="preview-console-header">
+                <strong>Console</strong>
+                {errorCount > 0 && <span className="preview-console-error-count" id={`${id}-errors`}>{errorCount} {errorCount === 1 ? "error" : "errors"}</span>}
                 {expanded && <Button className="preview-console-clear" disabled={!entries.length} onClick={() => {
                     followOutput.current = true
                     setEntries([])
