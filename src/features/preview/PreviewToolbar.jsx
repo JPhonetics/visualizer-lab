@@ -100,7 +100,7 @@ function PreviewToolbar({
         const element = toolbar.current
         const update = () => {
             const width = element.clientWidth
-            if (width) setCompact(width < 430)
+            if (width) setCompact(width < 470)
         }
         update()
         const observer = new ResizeObserver(update)
@@ -115,7 +115,7 @@ function PreviewToolbar({
     return (
         <div
             ref={toolbar}
-            className={`preview-header-layout preview-toolbar-${variant}`}
+            className={`preview-header-layout preview-toolbar-${variant}${compact ? " preview-toolbar-compact" : ""}`}
         >
 
             {/* ==============================

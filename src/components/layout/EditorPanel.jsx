@@ -222,7 +222,7 @@ function EditorPanel({
 
             <div className="panel-controls editor-header-actions">
 
-                <Button className="icon-button" aria-label="Editor tools" title={toolsOpen ? "Hide editor tools" : "Show editor tools"} aria-expanded={toolsOpen}
+                <Button className="icon-button editor-tools-toggle" aria-label="Editor tools" title={toolsOpen ? "Hide editor tools" : "Show editor tools"} aria-expanded={toolsOpen}
                     aria-controls={toolsOpen ? toolsId : undefined} onClick={() => setToolsOpen(open => !open)}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M14.7 6.3 17.5 9l4-4A6 6 0 0 1 14 13l-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10a6 6 0 0 1 8-7.5l-4.3 3.8Z" />

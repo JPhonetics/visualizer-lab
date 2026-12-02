@@ -1031,8 +1031,24 @@
     justify-self: end;
 }
 
-.preview-toolbar-panel > .panel-controls {
-    flex-wrap: wrap;
+.preview-toolbar-panel {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.preview-toolbar-compact {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+}
+
+.preview-toolbar-compact .preview-title-group {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.preview-toolbar-compact .preview-size {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .preview-toolbar-panel > .panel-controls:last-child {
@@ -1070,9 +1086,15 @@
     content: "";
 }
 
+.button.editor-tools-toggle[aria-expanded="true"],
 .preview-header-layout .preview-box-model-button[aria-pressed="true"] {
     color: var(--color-accent, #1d4ed8);
     background-color: var(--color-accent-surface, #dbeafe);
+}
+
+.preview-header-layout .preview-box-model-button:disabled {
+    color: var(--color-text-muted);
+    background: transparent;
 }
 
 .box-model-popup {
@@ -2479,6 +2501,10 @@
     min-width: 0;
     height: var(--workspace-icon-button-size);
     padding: 0 6px;
+}
+
+.workspace .preview-toolbar-panel .button.preview-toggle {
+    flex: 0 0 auto;
 }
 
 .saved-projects li,
