@@ -138,6 +138,7 @@ function CollapsedPanelRail({
                         <span
                             key={`${character}-${index}`}
                             className="collapsed-panel-letter"
+                            data-word-gap={character === " " || undefined}
                         >
                             {character}
                         </span>

@@ -18,7 +18,7 @@ const commands = [
 
 export const editorCommandCount = 11
 
-export default function EditorCommandBar({ id, compact = false, triggerIcon, viewRef, fontSize, onFontSizeChange, wordWrap, onWordWrapToggle, onFormat, formatting }) {
+export default function EditorCommandBar({ id, compact = false, triggerIcon, viewRef, fontSize, onFontSizeChange, wordWrap, onWordWrapToggle, onFormat, formatting, language }) {
     const controls = (
         <ToolbarControlGroup compact={compact} triggerIcon={triggerIcon} label="Editor tools" align="end" boundarySelector=".editor-panel" keepOpenOn={'[aria-haspopup="dialog"]'}>
             <EditorTextSize fontSize={fontSize} onFontSizeChange={onFontSizeChange} />
@@ -40,8 +40,10 @@ export default function EditorCommandBar({ id, compact = false, triggerIcon, vie
                     </svg>
                 </Button>
             ))}
-            <FormatCodeButton onFormat={onFormat} formatting={formatting} />
-            <ColorPicker />
+            {language !== "python" && <>
+                <FormatCodeButton onFormat={onFormat} formatting={formatting} />
+                <ColorPicker />
+            </>}
         </ToolbarControlGroup>
     )
     if (compact) return controls

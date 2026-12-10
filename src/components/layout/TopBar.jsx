@@ -12,6 +12,7 @@ import EditorHelp from "../../features/editor/EditorHelp.jsx"
 import ThemeControl from "../../features/theme/ThemeControl.jsx"
 import Button from "../ui/Button.jsx"
 import CloseIcon from "../ui/CloseIcon.jsx"
+import CoffeeSupport from "./CoffeeSupport.jsx"
 
 // ==============================
 // TOP BAR
@@ -21,11 +22,7 @@ import CloseIcon from "../ui/CloseIcon.jsx"
 // TopBar displays the current Visualizer, its description,
 // Theme controls, and support button.
 //
-// The Visualizer selector is already structured as a dropdown,
-// even though Frontend is currently the only available option.
-//
-// That means future visualizers can be added by inserting another
-// object into VISUALIZERS rather than rebuilding the dropdown.
+// The dropdown lists only visualizers with a working workspace.
 //
 // Key concepts:
 //
@@ -69,20 +66,6 @@ import CloseIcon from "../ui/CloseIcon.jsx"
 // AVAILABLE VISUALIZERS
 // ==============================
 
-/*
-    For now, Frontend is the only Visualizer that is actually
-    available.
-
-    Later we can add:
-
-    JavaScript
-    Python
-    SQL
-
-    by adding more objects to this array.
-
-    The dropdown itself does not need to be redesigned.
-*/
 const VISUALIZERS = [
     {
         description:
@@ -90,6 +73,12 @@ const VISUALIZERS = [
         id: "frontend",
         label: "Frontend",
         path: "/frontend",
+    },
+    {
+        description: "See how Python runs your code, one step at a time.",
+        id: "python",
+        label: "Python",
+        path: "/python",
     },
 ]
 
@@ -109,8 +98,7 @@ const VISUALIZERS = [
     startsWith() allows both of those routes to still identify
     Frontend as the active Visualizer.
 
-    The fallback uses Frontend because it is currently our only
-    available Visualizer.
+    The fallback uses Frontend as the default workspace.
 */
 function getActiveVisualizer(pathname) {
     return (
@@ -212,8 +200,6 @@ function TopBar() {
         1. Navigates to that Visualizer.
         2. Closes the dropdown.
 
-        Frontend is currently the only option, but this function
-        already supports future Visualizers.
     */
     function handleVisualizerSelect(
         visualizer,
@@ -362,7 +348,7 @@ function TopBar() {
                 <span className="top-bar-description">
                     {activeVisualizer.description}
                 </span>
-                {activeVisualizer.id === "frontend" && <EditorHelp />}
+                {["frontend", "python"].includes(activeVisualizer.id) && <EditorHelp language={activeVisualizer.id} />}
 
             </div>
 
@@ -386,13 +372,11 @@ function TopBar() {
                         <h2 id="workspace-about-title">About Visualizer Lab</h2>
                         <Button className="icon-button" aria-label="Close About" title="Close" onClick={() => aboutDialog.current.close()}><CloseIcon /></Button>
                     </div>
-                    <p>Visualizer Lab is a browser-based workspace for learning and experimenting with HTML, CSS, and JavaScript. Edit your code and see the result in a live preview.</p>
-                    <p>Start with a template or a blank project. Your projects are saved in this browser, and JSON export lets you take a copy with you.</p>
+                    <p>Visualizer Lab is a browser-based workspace for learning frontend development and Python. See HTML, CSS, and JavaScript in live Preview, or step through Python execution.</p>
+                    <p>Frontend projects are saved in this browser and can be exported as JSON. The Python editor keeps a separate local draft.</p>
                 </dialog>
 
-                <Button className="button-accent">
-                    ☕ Coffee
-                </Button>
+                <CoffeeSupport />
 
             </div>
 

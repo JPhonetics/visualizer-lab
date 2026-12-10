@@ -2,6 +2,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands"
 import { css } from "@codemirror/lang-css"
 import { html } from "@codemirror/lang-html"
 import { javascript } from "@codemirror/lang-javascript"
+import { python } from "@codemirror/lang-python"
 import { bracketMatching, foldedRanges, foldGutter, foldKeymap, foldState, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language"
 import { search } from "@codemirror/search"
 import { Compartment, EditorState, RangeSet, StateEffect, StateField } from "@codemirror/state"
@@ -11,12 +12,32 @@ import { tags } from "@lezer/highlight"
 import createSearchPanel from "./createSearchPanel.js"
 import { editorSearchKeymap } from "./editorPopupCommands.js"
 
-const LANGUAGES = { html, css, javascript }
-const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript" }
-const emptyHighlights = { html: [], css: [], javascript: [], language: null }
+const LANGUAGES = { html, css, javascript, python }
+const LABELS = { html: "HTML", css: "CSS", javascript: "JavaScript", python: "Python" }
+const emptyHighlights = { html: [], css: [], javascript: [], python: [], language: null }
 export const searchPanelLayout = new Compartment()
 export const wordWrapLayout = new Compartment()
 export const setBoxModelMatches = StateEffect.define()
+export const setExecutionLine = StateEffect.define()
+
+const executionLineMark = Decoration.line({ class: "editor-execution-line" })
+const executionCallMark = Decoration.line({ class: "editor-execution-call" })
+const executionLine = StateField.define({
+    create: () => Decoration.none,
+    update(marks, transaction) {
+        if (transaction.docChanged) return Decoration.none
+        for (const effect of transaction.effects) {
+            if (effect.is(setExecutionLine)) {
+                const { from, callFrom } = effect.value
+                const marks = from === null ? [] : [executionLineMark.range(from)]
+                if (callFrom !== null && callFrom !== from) marks.push(executionCallMark.range(callFrom))
+                return Decoration.set(marks, true)
+            }
+        }
+        return marks
+    },
+    provide: field => EditorView.decorations.from(field),
+})
 
 const boxModelMark = Decoration.mark({ class: "editor-box-model-match" })
 const boxModelHighlights = StateField.define({
@@ -61,17 +82,18 @@ const highlighting = HighlightStyle.define([
 // Immutable states keep each document's text, selection and undo history. The
 // workspace owns the session so destroying a collapsed view never loses edits.
 export default function createEditorSession(sources = { html: "", css: "", javascript: "" }) {
-    const states = new Map(Object.entries(LANGUAGES).map(([language, support]) => [
+    const states = new Map(Object.keys(sources).map(language => [
         language,
         EditorState.create({
             doc: sources[language],
             extensions: [
-                support(),
+                LANGUAGES[language](),
                 history(),
                 search({ createPanel: createSearchPanel }),
                 searchPanelLayout.of([]),
                 wordWrapLayout.of([]),
                 boxModelHighlights,
+                executionLine,
                 lineNumbers(),
                 foldGutter({ openText: "−", closedText: "+" }),
                 highlightFoldedGutter,

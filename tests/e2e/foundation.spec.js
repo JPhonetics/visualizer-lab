@@ -15,7 +15,9 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     await visualizer.click()
     const visualizerMenu = page.locator(".visualizer-menu")
     await expect(visualizerMenu).toHaveCSS("padding", "8px 10px")
-    await expect(visualizerMenu.locator("button")).toHaveCSS("min-height", "28px")
+    for (const label of ["Frontend", "Python"]) {
+        await expect(visualizerMenu.getByRole("button", { name: label, exact: true })).toHaveCSS("min-height", "28px")
+    }
     const triggerBounds = await visualizer.boundingBox()
     expect((await visualizerMenu.boundingBox()).y - triggerBounds.y - triggerBounds.height).toBeCloseTo(8, 0)
     await page.keyboard.press("Escape")

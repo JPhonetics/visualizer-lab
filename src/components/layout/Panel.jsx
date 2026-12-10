@@ -44,9 +44,9 @@
 function Panel({ header, children, className = "", ref }) {
     return (
         <section ref={ref} className={`panel ${className}`}>
-            <header className="panel-header">
+            {header != null && <header className="panel-header">
                 {header}
-            </header>
+            </header>}
 
             <div className="panel-content">
                 {children}

@@ -1,0 +1,1573 @@
+.python-page {
+    --python-accent: var(--color-accent, #0f766e);
+    --python-accent-surface: var(--color-accent-surface, #e5f5f1);
+    --python-error: #b42318;
+    --python-variable-name-size: 1rem;
+    --python-variable-value-size: 0.9375rem;
+    --python-assignment-height: 10.5rem;
+    --python-total-card-width: 10rem;
+    --python-workspace-columns: minmax(280px, 1fr) minmax(320px, 1.2fr);
+}
+
+:root[data-theme="dark"] .python-page {
+    --python-error: #fda4a4;
+}
+
+.python-main {
+    width: min(100%, 1812px);
+    margin-inline: auto;
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+}
+
+.python-workspace {
+    display: grid;
+    grid-template-columns: var(--python-workspace-columns);
+    gap: 12px;
+}
+
+.python-workspace > *,
+.python-notes-card {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.python-visualization,
+.python-notes-card {
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+    background: var(--color-surface);
+}
+
+.python-visualization,
+.python-editor-panel {
+    height: clamp(445px, 61vh, 680px);
+    overflow: auto;
+}
+
+.python-main h1,
+.python-main h2,
+.python-main h3,
+.python-main p {
+    margin: 0;
+}
+
+.python-main h1 {
+    font-size: 20px;
+    letter-spacing: -.025em;
+}
+
+.python-main h2 {
+    font-size: 16px;
+}
+
+.python-main h3 {
+    font-size: 13px;
+}
+
+.python-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.python-page .python-quiz-toggle[aria-pressed="true"] {
+    color: var(--python-accent);
+}
+
+.python-page .python-editor-panel {
+    margin: var(--workspace-section-inset) var(--workspace-header-inset);
+    border: 1px solid var(--color-border-soft);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.python-editor-panel .editor-language-panel {
+    border-inline-end: 6px solid var(--color-surface);
+}
+
+.python-page .code-editor:has(.editor-execution-line) .cm-activeLine:not(.editor-execution-line),
+.python-page .code-editor:has(.editor-execution-line) .cm-activeLineGutter {
+    background: transparent;
+}
+
+.python-page .editor-execution-line {
+    background: var(--python-accent-surface);
+    box-shadow: inset 3px 0 var(--python-accent);
+}
+
+.python-muted,
+.python-section-heading span {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.python-run-status {
+    padding: 8px 10px;
+    border-top: 1px solid var(--color-border-soft);
+    font-size: 13px;
+}
+
+.python-error {
+    color: var(--python-error);
+}
+
+.python-pane-empty {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    place-items: center;
+    min-height: 0;
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+    border: 1px dashed var(--color-border);
+    border-radius: 6px;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.python-visualization {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+}
+
+.python-trace-empty {
+    container-type: inline-size;
+}
+
+.python-pane-empty p {
+    text-wrap: balance;
+}
+
+@container (max-width: 335px) {
+    .python-trace-empty br {
+        display: none;
+    }
+}
+
+.python-visualization:has(.python-trace-empty) {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+}
+
+.python-step {
+    display: grid;
+    gap: var(--workspace-section-inset);
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+    border-inline-start: 3px solid var(--python-accent);
+    border-radius: 6px;
+    background: var(--python-accent-surface);
+}
+
+.python-step p,
+.python-notes-card p {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.python-source-line {
+    font-size: 1.0625rem;
+    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+    background: var(--color-input);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+
+.python-playback {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    padding-block: var(--popup-row-padding-block);
+    display: grid;
+    grid-template-columns: minmax(3ch, 1fr) minmax(0, max-content) minmax(3ch, 1fr);
+    align-items: center;
+    gap: 6px;
+}
+
+.python-playback-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--workspace-control-gap);
+}
+
+.python-playback > span {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.python-playback > span:last-of-type {
+    text-align: end;
+}
+
+.python-playback > input {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+    accent-color: var(--python-accent);
+}
+
+.python-output,
+.python-notes-card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+}
+
+.python-frame {
+    background: var(--color-input);
+    border: 1px solid var(--color-border-soft);
+    border-radius: 6px;
+}
+
+.python-frame summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--workspace-control-gap);
+    padding: var(--workspace-section-inset);
+    cursor: pointer;
+    font-size: 0.875rem;
+    list-style: none;
+}
+
+.python-frame summary::-webkit-details-marker {
+    display: none;
+}
+
+.python-frame summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+}
+
+.python-frame[data-running] summary::before {
+    background: var(--python-accent);
+}
+
+.python-frame summary code {
+    font-size: inherit;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 700;
+}
+
+.python-frame summary span {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+.python-frame[data-active] summary span {
+    color: var(--python-accent);
+}
+
+.python-call-variables {
+    display: grid;
+    gap: 8px;
+    padding: 0 var(--workspace-section-inset) var(--workspace-section-inset);
+}
+
+.python-metrics,
+.python-complexity-values {
+    margin: 0;
+}
+
+.python-return {
+    display: grid;
+    grid-template-columns: minmax(66px, 1fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--color-border-soft);
+}
+
+.python-return {
+    padding-inline: 0;
+    font-size: 13px;
+}
+
+.python-value-text,
+.python-output pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.python-output pre {
+    margin: 0;
+    padding: 8px;
+    max-height: 124px;
+    overflow: auto;
+    background: var(--color-input);
+    border: 1px solid var(--color-border-soft);
+    border-radius: 6px;
+}
+
+.python-notes {
+    display: grid;
+    grid-template-columns: var(--python-workspace-columns);
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.python-timeline,
+.python-visit-chart {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow: auto;
+}
+
+.python-timeline-card:has(.python-timeline) {
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.python-timeline {
+    contain: size;
+    min-height: 340px;
+}
+
+.python-timeline button,
+.python-visit-chart button {
+    width: 100%;
+    display: grid;
+    align-items: start;
+    gap: 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.python-timeline button {
+    grid-template-columns: 26px minmax(0, 1fr);
+    padding: 8px;
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+.python-timeline button[aria-current="step"],
+.python-timeline button:hover,
+.python-visit-chart button:hover {
+    background: var(--python-accent-surface);
+}
+
+.python-step-number {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    color: var(--python-accent);
+    font-size: 11px;
+}
+
+.python-timeline button small {
+    margin-inline-start: 8px;
+    color: var(--color-text-muted);
+}
+
+.python-complexity-values,
+.python-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.python-complexity-values > div,
+.python-metrics > div {
+    flex: 1 0 auto;
+    padding: 6px 8px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: 6px;
+    background: var(--color-input);
+}
+
+.python-complexity-values dt,
+.python-metrics dt {
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.python-complexity-values dd,
+.python-metrics dd {
+    margin: 3px 0 0;
+    font-weight: 600;
+}
+
+.python-complexity-values dd code {
+    color: var(--python-accent);
+}
+
+.python-complexity-values dd small {
+    color: var(--color-text-muted);
+    font-weight: 400;
+}
+
+.python-observations {
+    display: grid;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border-soft);
+}
+
+.python-visit-chart {
+    max-height: 176px;
+}
+
+.python-visit-chart button {
+    grid-template-columns: 62px 1fr 32px;
+    align-items: center;
+    padding: 4px;
+    font-size: 12px;
+}
+
+.python-visit-track {
+    height: 8px;
+    background: var(--color-surface-active);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.python-visit-track > span {
+    display: block;
+    height: 100%;
+    background: var(--python-accent);
+}
+
+@media (max-width: 940px) {
+    .python-page {
+        --python-workspace-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 640px) {
+    .python-workspace,
+    .python-notes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .python-editor-panel {
+        height: 340px;
+    }
+
+    .python-visualization {
+        height: auto;
+        max-height: 620px;
+    }
+
+    .python-visualization:has(.python-trace-empty) {
+        min-height: 160px;
+    }
+}
+
+.python-scenarios {
+    display: grid;
+    gap: 8px;
+}
+
+.python-run-comparison dl {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 0;
+}
+
+.python-run-comparison dt {
+    overflow-wrap: anywhere;
+}
+
+.python-run-comparison dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 0;
+}
+
+.python-call-intro,
+.python-running-total,
+.python-running-total > div {
+    display: grid;
+    min-width: 0;
+    gap: 8px;
+}
+
+.python-running-total {
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.python-index-list {
+    display: block;
+    overflow-x: auto;
+    border-spacing: 4px;
+    text-align: center;
+}
+
+.python-index-list :is(th, td) {
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--color-input);
+}
+
+.python-index-list [data-active] {
+    background: var(--python-accent-surface);
+    box-shadow: inset 0 0 0 2px var(--python-accent);
+    font-weight: 700;
+}
+
+
+.python-index-list [data-excluded] {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+}
+
+
+.python-indexed-value {
+    min-width: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.python-indexed-value .python-index-list {
+    display: table;
+    width: min(100%, calc(var(--python-index-columns, 5) * 3.5rem));
+    margin-inline: auto;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.python-indexed-value .python-index-list :is(th, td) {
+    border: 1px solid var(--color-border-soft);
+    border-radius: 0;
+    overflow-wrap: anywhere;
+}
+
+
+
+.python-instruction,
+.python-tracking {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.python-main {
+    display: grid;
+    grid-template-areas: "setup ." "workspace tracking";
+    grid-template-columns: min(100%, calc(1560px - 2 * var(--workspace-header-inset))) 0;
+    row-gap: 12px;
+    overflow-x: auto;
+}
+
+.python-main:has(.python-tracking) {
+    grid-template-columns: min(100%, calc(1560px - 2 * var(--workspace-header-inset))) 240px;
+    column-gap: 12px;
+}
+
+.python-workspace-column {
+    grid-area: workspace;
+    min-width: 0;
+}
+
+.python-tracking {
+    grid-area: tracking;
+    contain: size;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+}
+
+@media (min-width: 941px) and (max-width: 1120px) {
+    .python-main {
+        --python-workspace-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+.python-tracked-card {
+    display: grid;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.python-tracked-result {
+    border-color: var(--python-accent);
+    background: var(--python-accent-surface);
+}
+
+@media (max-width: 760px) {
+    .python-main {
+        grid-template-areas: "setup" "workspace";
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .python-main:has(.python-tracking) {
+        grid-template-areas: "setup" "workspace" "tracking";
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .python-tracking {
+        contain: none;
+    }
+}
+
+.python-instruction .python-index-list {
+    font-size: 0.875rem;
+}
+
+.python-instruction .python-index-list :is(th, td) {
+    padding-inline: 4px;
+}
+
+@media (min-width: 941px) {
+    .python-complexity {
+        grid-column: 1 / -2;
+    }
+}
+
+.python-tracked-card:is([data-added], [data-changed]) {
+    border-color: var(--python-accent);
+    box-shadow: inset 3px 0 var(--python-accent);
+    background: var(--python-accent-surface);
+}
+
+.python-tracked-change {
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--python-accent);
+}
+
+.python-prediction,
+.python-prediction form,
+.python-prediction-feedback {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.python-prediction {
+    padding: var(--popup-section-padding-block) var(--popup-padding-inline);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.python-prediction input {
+    width: 100%;
+    min-width: 0;
+    padding: var(--popup-row-padding-block) var(--popup-padding-inline);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-input);
+    color: inherit;
+    font: inherit;
+}
+
+.python-prediction-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--workspace-control-gap);
+}
+
+.python-prediction-feedback {
+    overflow-wrap: anywhere;
+}
+
+.python-prediction-feedback[data-correct="true"] {
+    color: var(--python-accent);
+}
+
+.python-examples {
+    display: grid;
+    align-content: start;
+    gap: var(--workspace-section-inset);
+    overflow: auto;
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+}
+
+.python-template-group > summary {
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.python-return-setup {
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+}
+
+.python-example-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--popup-row-padding-block) var(--workspace-control-gap);
+    margin-top: var(--popup-row-padding-block);
+    padding-inline-start: calc(var(--workspace-header-inset) + var(--workspace-section-inset));
+}
+
+.python-example-option > .python-template-button {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 4px var(--workspace-section-inset);
+    text-align: start;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+}
+
+.python-example-option > .python-template-button:hover {
+    background: var(--color-surface-hover);
+}
+
+.python-example-option > .python-template-button[aria-current="true"] {
+    background: transparent;
+    color: var(--python-accent);
+}
+
+.python-example-info {
+    border: 1px solid var(--color-border-soft);
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: help;
+}
+
+.python-example-help {
+    position: fixed;
+    inset: auto;
+    width: min(240px, calc(100vw - 2 * var(--popup-gap)));
+    max-height: calc(100dvh - 2 * var(--popup-gap));
+    margin: 0;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+    gap: var(--workspace-section-inset);
+    padding: var(--workspace-section-inset);
+    border: 1px solid var(--color-border-soft);
+    border-radius: 6px;
+    background: var(--color-input);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.python-example-help strong {
+    display: block;
+    color: var(--color-text);
+}
+
+.python-example-help:popover-open {
+    display: grid;
+}
+
+.python-page .python-main {
+    width: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.python-layout {
+    display: grid;
+    --python-pane-gap: var(--workspace-section-inset);
+    grid-template-columns: minmax(0, var(--python-pane-0)) var(--python-pane-gap)
+        minmax(0, var(--python-pane-1)) var(--python-pane-gap)
+        minmax(0, var(--python-pane-2)) var(--python-pane-gap) minmax(0, var(--python-pane-3));
+    row-gap: var(--python-pane-gap);
+    align-items: start;
+}
+
+.python-layout-pane {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+}
+
+.python-layout-pane > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--workspace-header-height);
+    padding-inline: var(--workspace-header-inset);
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+.python-layout-pane[data-collapsed] {
+    align-self: stretch;
+    display: flex;
+    overflow: hidden;
+}
+
+.python-layout-pane > .collapsed-panel-rail {
+    flex: 1;
+    height: auto;
+    padding-block-end: var(--workspace-section-inset);
+}
+
+.python-layout .collapsed-panel-letter[data-word-gap] {
+    min-height: var(--workspace-section-inset);
+}
+
+.python-layout .python-workspace-divider {
+    align-self: stretch;
+    grid-row: 1 / span 2;
+    border: 0;
+}
+
+.python-layout .python-workspace-divider:not(:hover, :focus-visible, :active) {
+    background: transparent;
+}
+
+.python-workspace-divider:nth-child(2) { grid-column: 2; }
+.python-workspace-divider:nth-child(4) { grid-column: 4; }
+.python-workspace-divider:nth-child(6) { grid-column: 6; }
+
+.python-layout .python-workspace-divider[aria-disabled="true"] {
+    cursor: default;
+    pointer-events: none;
+}
+
+.python-layout .python-notes {
+    display: contents;
+}
+
+.python-complexity-slot {
+    position: relative;
+    min-width: 0;
+}
+
+.python-layout .python-complexity {
+    box-sizing: border-box;
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+}
+
+.python-layout .python-complexity:not([data-collapsed]) {
+    grid-template-rows: auto minmax(0, 1fr);
+    height: var(--python-complexity-height);
+}
+
+.python-complexity-content:not([hidden]) {
+    display: grid;
+    align-content: start;
+    gap: var(--workspace-section-inset);
+    overflow: auto;
+}
+
+.python-complexity-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.python-complexity-toggle[aria-expanded="true"] > span {
+    transform: rotate(90deg);
+}
+
+.python-complexity-toggle[aria-expanded="false"] > span {
+    transform: rotate(-90deg);
+}
+
+.python-complexity-slot:has(.python-complexity[data-collapsed]) .python-complexity-resize {
+    display: none;
+}
+
+.python-complexity-resize {
+    position: absolute;
+    inset: auto 0 100%;
+    height: var(--python-pane-gap);
+    cursor: row-resize;
+    touch-action: none;
+}
+
+.python-complexity-resize:is(:hover, :focus-visible, :active) {
+    background: var(--color-resize);
+}
+
+.python-complexity-resize:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.python-layout .python-timeline-card {
+    grid-column: 5;
+}
+
+.python-layout .python-visualization {
+    height: clamp(445px, 61vh, 680px);
+    overflow: auto;
+    border-radius: 0 0 8px 8px;
+}
+
+.python-layout .python-tracking {
+    contain: none;
+    max-height: clamp(445px, 61vh, 680px);
+    border: 0;
+}
+
+.python-layout .python-tracking > h2 {
+    display: none;
+}
+
+.python-tracking-empty {
+    flex: 1;
+    min-width: 0;
+    margin: var(--workspace-section-inset) var(--workspace-header-inset);
+}
+
+@media (max-width: 850px) {
+    .python-layout {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .python-layout > * {
+        width: 100%;
+    }
+
+    .python-layout .python-workspace-divider {
+        display: none;
+    }
+
+    .python-layout-pane[data-collapsed] {
+        width: 42px;
+        align-self: flex-start;
+    }
+
+    .python-examples {
+        max-height: 240px;
+    }
+
+    .python-tracking-empty {
+        min-height: 160px;
+    }
+}
+
+.python-layout-pane-1 > header,
+.python-layout .python-editor-header {
+    flex-wrap: wrap;
+    gap: var(--workspace-control-gap);
+}
+
+.python-layout .python-editor-header {
+    margin-inline-start: auto;
+    padding-block: 4px;
+}
+
+.python-layout .python-visualization:has(.python-instruction) {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    overflow: hidden;
+}
+
+.python-instruction {
+    grid-template-rows: auto auto 1fr;
+    min-height: 0;
+}
+
+.python-current-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--workspace-section-inset);
+    min-height: 0;
+    overflow: auto;
+}
+
+.python-instruction .python-timeline-card {
+    grid-column: auto;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    padding: var(--workspace-section-inset);
+}
+
+.python-steps-list > summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--workspace-control-gap);
+    cursor: pointer;
+    list-style: none;
+    padding: var(--popup-row-padding-block) var(--workspace-section-inset);
+    border-radius: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.python-steps-list > summary::-webkit-details-marker {
+    display: none;
+}
+
+.python-steps-list > summary:hover {
+    background: var(--color-surface-hover);
+}
+
+.python-steps-list[open] > summary {
+    margin-block-end: var(--popup-row-padding-block);
+    border-block-end: 1px solid var(--color-border-soft);
+}
+
+.python-steps-current {
+    display: flex;
+    align-items: center;
+    gap: var(--workspace-section-inset);
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-weight: 400;
+}
+
+.python-steps-current .python-step-number {
+    flex-shrink: 0;
+}
+
+.python-steps-current-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 700;
+}
+
+.python-instruction .python-timeline {
+    --python-step-row-height: 44px;
+    min-height: 0;
+    max-block-size: calc(4 * var(--python-step-row-height));
+    contain: none;
+    overscroll-behavior: contain;
+}
+
+.python-instruction .python-timeline button {
+    box-sizing: border-box;
+    block-size: var(--python-step-row-height);
+    align-items: center;
+    padding: var(--popup-row-padding-block) var(--workspace-section-inset);
+}
+
+.python-instruction .python-timeline button > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.python-tracked-card {
+    padding: var(--workspace-section-inset) var(--workspace-header-inset);
+    gap: var(--popup-row-padding-block);
+    background: var(--color-input);
+    border-color: var(--color-border);
+}
+
+.python-tracked-card h3,
+.python-tracked-card h3 code {
+    font-weight: 700;
+}
+
+.python-tracked-origin {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.python-tracked-card > .python-value-text {
+    display: block;
+    padding: var(--popup-row-padding-block) var(--workspace-section-inset);
+    border-radius: 4px;
+    background: var(--color-surface);
+}
+
+.python-tracked-result {
+    border-color: var(--python-accent);
+    background: var(--python-accent-surface);
+}
+
+.python-explanation-list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-inline-start: 20px;
+    overflow-wrap: anywhere;
+}
+
+.python-call-intro {
+    margin-block-start: 1lh;
+}
+
+.python-call-argument-details {
+    display: grid;
+    gap: 8px;
+    margin-block-start: 8px;
+}
+
+.python-call-intro > p + p + .python-call-argument-details {
+    margin-block-start: 0;
+}
+
+.python-step-implications {
+    display: grid;
+    gap: var(--workspace-section-inset);
+}
+
+.python-loop-note-group {
+    display: grid;
+    gap: 4px;
+    margin-inline-start: 16px;
+}
+
+.python-call-argument-details .python-explanation-list,
+.python-step-implications .python-explanation-list {
+    margin-inline-start: 16px;
+}
+
+@media (min-width: 851px) {
+    .python-page .python-main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .python-layout {
+        flex: 1;
+        grid-template-rows: minmax(300px, 1fr) auto;
+    }
+
+    .python-layout-pane-0 {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .python-layout-pane-0 > header {
+        flex-shrink: 0;
+    }
+
+    .python-layout-pane-0 > div:not([hidden]) {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .python-layout-pane-0 .python-examples {
+        flex: 1;
+        contain: size;
+    }
+
+    .python-layout-pane-1 {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .python-layout-pane-1 > header {
+        flex-shrink: 0;
+    }
+
+    .python-layout-pane-1 > div {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .python-layout .python-editor-panel {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+    }
+
+    .python-layout-pane-2 {
+        grid-column: 5;
+        grid-row: 1 / span 2;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .python-layout-pane-2 > div:not([hidden]) {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .python-layout-pane-2 .python-visualization {
+        flex: 1;
+        min-width: 0;
+        min-height: clamp(445px, 61vh, 680px);
+        height: 0;
+    }
+
+    .python-layout-pane-2 .python-visualization:has(.python-trace-empty) {
+        height: auto;
+    }
+
+    .python-complexity-slot {
+        grid-area: 2 / 3;
+        align-self: end;
+    }
+}
+
+.python-layout .python-visualization:has(.python-instruction) {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+}
+
+.python-current-detail {
+    overflow: visible;
+}
+
+.python-tracked-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+
+.python-tracked-card-header .python-tracked-change {
+    margin-inline-start: auto;
+}
+
+.python-tracked-step {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.python-tracked-history ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.python-main .python-tracked-card h3 {
+    font-size: var(--python-variable-name-size);
+}
+
+.python-tracked-card .python-value-text {
+    font-size: var(--python-variable-value-size);
+}
+
+.python-tracked-card :is(.python-tracked-origin, .python-tracked-change) {
+    font-size: 0.8125rem;
+}
+
+.python-memory-address {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.python-assignment-card > .python-memory-address {
+    grid-row: 3;
+    align-self: end;
+}
+
+.python-tracked-card.python-assignment-card {
+    box-sizing: border-box;
+    display: grid;
+    justify-items: center;
+    grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+    justify-self: center;
+    inline-size: min(100%, var(--python-total-card-width));
+    block-size: var(--python-assignment-height);
+    padding: 12px;
+    gap: 6px;
+    border-color: var(--color-border);
+    background: var(--color-input);
+    box-shadow: none;
+    text-align: center;
+}
+
+.python-assignment-card > h3 {
+    align-self: start;
+    justify-self: stretch;
+    padding-block-end: 6px;
+    border-block-end: 1px solid var(--color-border-soft);
+}
+
+.python-argument-cards,
+.python-list-references {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+    min-inline-size: 0;
+}
+
+.python-status-card {
+    grid-template-rows: auto 1fr;
+    justify-self: center;
+    inline-size: min(100%, var(--python-total-card-width));
+}
+
+.python-status-card > span {
+    min-block-size: 1lh;
+}
+
+.python-compact-card-value {
+    grid-row: 2;
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.python-compact-card-value > .python-value-text {
+    display: block;
+    overflow: hidden;
+    max-block-size: 3lh;
+    padding: 0;
+    line-height: 1.35;
+    background: transparent;
+    font-weight: 700;
+}
+
+.python-compact-card-value > code > span {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
+    white-space: pre;
+}
+
+.python-more-value {
+    min-inline-size: 2rem;
+    padding: 0 4px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: 4px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    cursor: pointer;
+}
+
+.python-value-preview {
+    position: fixed;
+    inset: auto;
+    max-inline-size: min(26rem, calc(100vw - 16px));
+    max-block-size: calc(100dvh - 16px);
+    margin: 0;
+    padding: var(--workspace-section-inset);
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    text-align: start;
+}
+
+.python-value-preview:popover-open {
+    display: grid;
+    gap: 8px;
+}
+
+.python-value-preview code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.python-assignment-equals {
+    color: var(--color-text-muted);
+}
+
+.python-indexed-value .python-index-list th[scope="row"] {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.python-assignment-card h3 {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.python-instruction .python-indexed-value .python-index-list tr > th:first-child {
+    width: 4.75rem;
+    padding-inline: 10px;
+}
+
+.python-indexed-value .python-index-list [data-active] {
+    border: 2px solid var(--python-accent);
+    box-shadow: none;
+}
+
+.python-indexed-value .python-index-list th[data-active] {
+    border-block-end: 1px solid var(--color-border-soft);
+}
+
+.python-indexed-value .python-index-list td[data-active] {
+    border-block-start: 1px solid var(--color-border-soft);
+}
+
+.python-step-visuals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    flex: 1 0 auto;
+    gap: 12px;
+}
+
+.python-loop-visual {
+    box-sizing: border-box;
+    justify-self: center;
+    width: min(100%, max(15rem, calc(var(--python-index-columns, 5) * 3.5rem + 32px)));
+}
+
+.python-loop-visual h3 {
+    overflow-x: auto;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.python-running-visuals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 12px;
+}
+
+.python-total-equation {
+    display: grid;
+    grid-template-columns: minmax(0, var(--python-total-card-width)) auto minmax(0, var(--python-total-card-width)) auto minmax(0, var(--python-total-card-width));
+    align-items: end;
+    justify-content: center;
+    justify-self: center;
+    width: min(100%, calc(3 * var(--python-total-card-width) + 3.5rem));
+    gap: 6px;
+}
+
+.python-total-operand {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    text-align: center;
+}
+
+.python-total-operand > span {
+    color: var(--color-text-muted);
+    font-size: var(--python-variable-name-size);
+}
+
+.python-total-symbol {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--python-assignment-height);
+    color: var(--color-text-muted);
+    font-weight: 700;
+}
+
+.python-step p,
+.python-explanation-list {
+    font-size: 1rem;
+}
+
+.python-explanation-toggle {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.python-explanation-toggle:hover {
+    text-decoration: underline;
+}
+
+.python-step-line-number {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.python-step-explanation:not([hidden]) {
+    display: grid;
+    gap: var(--workspace-section-inset);
+}
+
+.python-main .python-loop-visual h3 {
+    font-size: var(--python-variable-name-size);
+}
+
+.python-page .python-playback .button.icon-button {
+    --workspace-icon-button-size: 40px;
+}
+
+.python-playback .button.icon-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+.python-return-operand {
+    justify-self: center;
+    width: min(100%, var(--python-total-card-width));
+}
+
+@media (min-width: 851px) {
+    .python-layout-pane-3 {
+        grid-column: 7;
+        grid-row: 1 / span 2;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .python-layout-pane-3 > header {
+        flex-shrink: 0;
+    }
+
+    .python-layout-pane-3 > div:not([hidden]) {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .python-layout-pane-3 .python-tracking {
+        flex: 1;
+        max-height: none;
+        contain: size;
+    }
+}
+
+.python-page .cm-line.editor-execution-call {
+    background: var(--python-accent-surface);
+}

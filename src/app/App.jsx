@@ -14,6 +14,7 @@ import "../styles/app-shell.css"
 
 // Standalone Preview does not need to download the editor workspace.
 const AppShell = lazy(() => import("../components/layout/AppShell.jsx"))
+const PythonPage = lazy(() => import("../pages/PythonPage.jsx"))
 
 // ==============================
 // APPLICATION
@@ -38,7 +39,7 @@ const AppShell = lazy(() => import("../components/layout/AppShell.jsx"))
     -> JavaScript visualizer placeholder.
 
     /python
-    -> Python visualizer placeholder.
+    -> Python execution workspace.
 
     Unknown routes
     -> return to /, which redirects to Frontend.
@@ -157,10 +158,9 @@ function App() {
                 <Route
                     path="/python"
                     element={
-                        <VisualizerPlaceholderPage
-                            description="Explore Python concepts and see how code changes affect results."
-                            title="Python"
-                        />
+                        <Suspense fallback={<main role="status">Loading Python workspace…</main>}>
+                            <PythonPage />
+                        </Suspense>
                     }
                 />
 

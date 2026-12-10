@@ -2,7 +2,7 @@ import { foldedRanges, unfoldEffect } from "@codemirror/language"
 import { EditorView, panels } from "@codemirror/view"
 import { useEffect, useRef, useSyncExternalStore } from "react"
 
-import { searchPanelLayout, setBoxModelMatches, wordWrapLayout } from "./editorSession.js"
+import { searchPanelLayout, setBoxModelMatches, setExecutionLine, wordWrapLayout } from "./editorSession.js"
 import FloatingSearchPanel from "./FloatingSearchPanel.jsx"
 
 import "./editor.css"
@@ -10,7 +10,7 @@ import "./editor.css"
 // React owns the mount point; CodeMirror owns its DOM and transactions. Every
 // transaction is retained in the session. The project controller batches source
 // persistence separately; selection-only transactions do not schedule saves.
-function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
+function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef, traceLine = null, traceCallLine = null }) {
     const containerRef = useRef(null)
     const searchContainerRef = useRef(null)
     const lineContainerRef = useRef(null)
@@ -65,7 +65,7 @@ function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
     useEffect(() => {
         const view = viewRef.current
         if (!view || session.getSourceHighlights() !== highlights) return
-        const matches = highlights[language]
+        const matches = highlights[language] ?? []
         const effects = [setBoxModelMatches.of(matches)]
         const first = matches[0]
         if (first && highlights.language !== language) {
@@ -76,6 +76,22 @@ function CodeEditor({ language, session, fontSize = 15, wordWrap, viewRef }) {
         }
         view.dispatch({ effects })
     }, [highlights, language, session, viewRef])
+
+    useEffect(() => {
+        if (language !== "python") return
+        const view = viewRef.current
+        if (!view) return
+        const from = traceLine > 0 && traceLine <= view.state.doc.lines ? view.state.doc.line(traceLine).from : null
+        const callFrom = traceCallLine > 0 && traceCallLine <= view.state.doc.lines ? view.state.doc.line(traceCallLine).from : null
+        const effects = [setExecutionLine.of({ from, callFrom })]
+        if (from !== null) {
+            foldedRanges(view.state).between(from, from, (start, end) => {
+                if (start <= from && from < end) effects.push(unfoldEffect.of({ from: start, to: end }))
+            })
+            effects.push(EditorView.scrollIntoView(from, { y: "nearest" }))
+        }
+        view.dispatch({ effects })
+    }, [language, session, traceLine, traceCallLine, viewRef])
 
     return (
         <div className="code-editor" style={{ "--editor-font-size": `${fontSize}px` }}>
