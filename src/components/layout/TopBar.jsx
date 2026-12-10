@@ -347,7 +347,7 @@ function TopBar() {
                 <span className="top-bar-description">
                     {activeVisualizer.description}
                 </span>
-                {activeVisualizer.id === "frontend" && <EditorHelp />}
+                {["frontend", "python"].includes(activeVisualizer.id) && <EditorHelp language={activeVisualizer.id} />}
 
             </div>
 

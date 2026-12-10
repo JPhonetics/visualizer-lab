@@ -21,13 +21,17 @@ export const setBoxModelMatches = StateEffect.define()
 export const setExecutionLine = StateEffect.define()
 
 const executionLineMark = Decoration.line({ class: "editor-execution-line" })
+const executionCallMark = Decoration.line({ class: "editor-execution-call" })
 const executionLine = StateField.define({
     create: () => Decoration.none,
     update(marks, transaction) {
         if (transaction.docChanged) return Decoration.none
         for (const effect of transaction.effects) {
             if (effect.is(setExecutionLine)) {
-                return effect.value === null ? Decoration.none : Decoration.set([executionLineMark.range(effect.value)])
+                const { from, callFrom } = effect.value
+                const marks = from === null ? [] : [executionLineMark.range(from)]
+                if (callFrom !== null && callFrom !== from) marks.push(executionCallMark.range(callFrom))
+                return Decoration.set(marks, true)
             }
         }
         return marks

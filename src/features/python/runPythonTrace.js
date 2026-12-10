@@ -35,6 +35,8 @@ function runInFrame() {
 
 function validValue(value, depth = 0) {
     return value && typeof value.text === "string" && typeof value.type === "string"
+        && (value.display === undefined || typeof value.display === "string")
+        && (value.memoryId === undefined || (Number.isSafeInteger(value.memoryId) && value.memoryId > 0 && value.memoryId <= 1680))
         && (value.items === undefined || (depth < 2 && Array.isArray(value.items) && value.items.length <= 8
             && value.items.every(item => typeof item.label === "string" && validValue(item, depth + 1))))
 }
@@ -51,11 +53,19 @@ function parseTrace(result) {
             && (step.detail === undefined || typeof step.detail === "string")
             && (step.result === undefined || validValue(step.result))
             && Array.isArray(step.stack) && step.stack.length <= 11 && step.stack.every(validFrame))
-        || !Number.isFinite(trace.calls) || !Number.isFinite(trace.peakStack)
+        || typeof trace.call !== "string" || (trace.callLine != null && !Number.isInteger(trace.callLine))
+        || typeof trace.entry !== "string" || !Number.isFinite(trace.calls) || !Number.isFinite(trace.peakStack)
+        || (trace.executionMs != null && (!Number.isFinite(trace.executionMs) || trace.executionMs < 0))
+        || (trace.peakPythonBytes != null && (!Number.isSafeInteger(trace.peakPythonBytes) || trace.peakPythonBytes < 0))
         || !trace.visits || !Object.values(trace.visits).every(Number.isFinite)
         || !trace.statements || !Object.values(trace.statements).every(item => item && typeof item.kind === "string"
+            && ["callName", "method", "receiver", "argumentName", "operator", "iterable", "returnName", "readFrom", "readIndex", "writeTo", "exceptionType", "assignedFrom"].every(key => item[key] === undefined || typeof item[key] === "string")
+            && (item.argumentValue === undefined || validValue(item.argumentValue))
+            && (item.printLabel === undefined || validValue(item.printLabel))
+            && (item.headerEnd === undefined || Number.isInteger(item.headerEnd))
             && (item.name === undefined || typeof item.name === "string")
-            && (item.names === undefined || (Array.isArray(item.names) && item.names.every(name => typeof name === "string")))
+            && ["names", "parameters", "references", "printNames"].every(key => item[key] === undefined
+                || (Array.isArray(item[key]) && item[key].every(name => typeof name === "string")))
             && (item.body === undefined || (Array.isArray(item.body) && item.body.every(Number.isInteger))))) {
         throw new Error("Python returned an invalid trace.")
     }
