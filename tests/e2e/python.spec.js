@@ -367,7 +367,10 @@ test("Python shows that a shared list changes while its copy stays the same", as
         "The two lists start out holding references to the same items. If one item is itself a list, editing that inner list is visible through both copies. This is called a shallow copy.",
     ])
     await expect(copyValue).toHaveText('["tea", "milk"]')
-    expect(await copyValue.evaluate(element => element.scrollHeight <= parseFloat(getComputedStyle(element).lineHeight) + 1)).toBe(true)
+    // Font metrics can change the wrap point. The full value should fit inside the card.
+    expect(await copyValue.evaluate(element =>
+        element.scrollHeight <= element.clientHeight && element.scrollWidth <= element.clientWidth,
+    )).toBe(true)
     await notes.getByRole("button", { name: /Add to the end of the list.*Line 4/ }).click()
     await expect(itemsCard.locator(".python-value-text")).toHaveText('["tea", "milk", "coffee"]')
     await expect(sameListCard.locator(".python-value-text")).toHaveText('["tea", "milk", "coffee"]')
