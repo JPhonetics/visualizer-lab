@@ -12,6 +12,7 @@ import EditorHelp from "../../features/editor/EditorHelp.jsx"
 import ThemeControl from "../../features/theme/ThemeControl.jsx"
 import Button from "../ui/Button.jsx"
 import CloseIcon from "../ui/CloseIcon.jsx"
+import CoffeeSupport from "./CoffeeSupport.jsx"
 
 // ==============================
 // TOP BAR
@@ -375,9 +376,7 @@ function TopBar() {
                     <p>Frontend projects are saved in this browser and can be exported as JSON. The Python editor keeps a separate local draft.</p>
                 </dialog>
 
-                <Button className="button-accent">
-                    ☕ Coffee
-                </Button>
+                <CoffeeSupport />
 
             </div>
 

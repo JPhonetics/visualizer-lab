@@ -105,6 +105,11 @@
     gap: 6px;
 }
 
+.app-shell .top-bar-actions .button > .coffee-cup-icon {
+    width: 22px;
+    height: 22px;
+}
+
 
 /* ==============================
    VISUALIZER SELECT

@@ -47,6 +47,18 @@ are allowed; they are not used for routing. Add future implemented page routes t
 pagesEntryRoutes when they need direct HTTP 200 entry files. The JavaScript
 placeholder uses the app-aware 404 and remains absent from the selector.
 
+## Stripe support button
+
+Create a Stripe Payment Link using **Customers choose what to pay** so
+supporters can enter their own one-time amount in Stripe Checkout.
+[Stripe Payment Links setup](https://docs.stripe.com/payment-links/create#customers-choose-what-to-pay).
+
+The cup uses the project's public Stripe donation link by default. Set
+`VITE_STRIPE_SUPPORT_URL` in `.env` or as a GitHub Actions repository variable
+to override it for a build. Both `https://buy.stripe.com/…` and
+`https://donate.stripe.com/…` links can be used. Stripe hosts checkout and the
+site needs no Stripe API keys. An invalid override disables the cup.
+
 ## Domain and repository setup (after approval)
 
 1. Verify visualizerlab.dev in the JPhonetics account's Settings → Pages. GitHub

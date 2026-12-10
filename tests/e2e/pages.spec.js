@@ -21,6 +21,7 @@ test("domain root and direct workspace URLs load assets and refresh without hash
 
 test("standalone links preserve domain-root paths, settings and query/hash on direct refresh", async ({ page }) => {
     await page.goto("frontend/")
+    await expect(page.locator(".coffee-cup-icon")).toHaveCSS("width", "22px")
     await page.getByRole("button", { name: /Desktop\. Change device/ }).click()
     const popupPromise = page.waitForEvent("popup")
     await page.getByRole("button", { name: "Open in new tab" }).click()

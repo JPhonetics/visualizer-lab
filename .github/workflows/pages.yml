@@ -36,6 +36,8 @@ jobs:
             - run: npm test
             - run: npx playwright install --with-deps chromium
             - run: npm run test:e2e:pages
+              env:
+                  VITE_STRIPE_SUPPORT_URL: ${{ vars.VITE_STRIPE_SUPPORT_URL }}
             - uses: actions/upload-pages-artifact@v4
               with:
                   path: dist
