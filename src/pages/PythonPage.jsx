@@ -16,6 +16,7 @@ import PythonPrediction from "../features/python/PythonPrediction.jsx"
 import { canPredict } from "../features/python/pythonPractice.js"
 import PythonTraceNotes, { PythonSteps } from "../features/python/PythonTraceNotes.jsx"
 import PythonTracePanel, { TrackedValues } from "../features/python/PythonTracePanel.jsx"
+import { QuizIcon, ResetIcon, RunIcon } from "../features/python/PythonControlIcons.jsx"
 import { runPythonTrace } from "../features/python/runPythonTrace.js"
 
 import "../features/python/python.css"
@@ -103,6 +104,7 @@ function TemplateInfo({ template }) {
 export default function PythonPage() {
     const [session, setSession] = useState(() => createEditorSession({ python: readDraft() }))
     const [result, setResult] = useState(null)
+    const [explanationTarget, setExplanationTarget] = useState(null)
     const [index, setIndex] = useState(0)
     const [fontSize, setFontSize] = useState(15)
     const [wordWrap, setWordWrap] = useState(false)
@@ -119,8 +121,11 @@ export default function PythonPage() {
     const pending = useRef(null)
     const { python: source } = useSyncExternalStore(session.subscribe, session.getSnapshot)
     const lesson = lessonForSource(source)
-    const scenarioSource = lesson && [lesson.call, ...(lesson.scenarios ?? []).map(scenario => scenario.call)]
-        .some(call => source.trim() === lessonSource(lesson, call).trim())
+    const inputOptions = lesson ? [
+        { label: lesson.defaultInputLabel ?? "Original input", call: lesson.call },
+        ...(lesson.scenarios ?? []),
+    ] : []
+    const selectedInput = inputOptions.find(option => source.trim() === lessonSource(lesson, option.call).trim())
     const trace = result?.source === source ? result : null
     const presentation = trace ? presentationSteps(trace) : null
     const rawIndex = presentation?.indices[index]
@@ -180,20 +185,22 @@ export default function PythonPage() {
         clearPredictions()
     }
 
-    function chooseScenario(scenario) {
-        if (!scenarioSource) return
+    function chooseInput(call) {
+        if (!selectedInput || !inputOptions.some(option => option.call === call)) return
         const view = viewRef.current
         if (!view) return
         const from = source.indexOf(lesson.source.trim()) + lesson.source.trim().length
         setPlaying(false)
         setError("")
-        view.dispatch({ changes: { from, to: source.length, insert: "\n\n" + scenario.call } })
+        const insert = "\n\n" + call
+        view.dispatch({ changes: { from, to: source.length, insert },
+            selection: { anchor: from + insert.length }, scrollIntoView: true })
     }
 
     function loadLesson(id) {
         const next = pythonLessons.find(item => item.id === id)
         if (!next) return
-        if (source.trim() && !scenarioSource && !trace?.lessonId && !window.confirm("Replace your current Python draft with this example?")) return
+        if (source.trim() && !selectedInput && !trace?.lessonId && !window.confirm("Replace your current Python draft with this example?")) return
         clearRun()
         setSession(createEditorSession({ python: lessonSource(next) }))
     }
@@ -255,13 +262,6 @@ export default function PythonPage() {
             <main className="python-main">
                 <PythonWorkspace examples={
                     <div className="python-examples">
-                        {scenarioSource && lesson.scenarios && <div className="python-scenarios">
-                            <strong>Try different inputs</strong>
-                            {lesson.scenarios.map(scenario => <Button key={scenario.label}
-                                aria-pressed={source.trim() === lessonSource(lesson, scenario.call).trim()} onClick={() => chooseScenario(scenario)}>
-                                {scenario.label}
-                            </Button>)}
-                        </div>}
                         {Object.entries(pythonLessonGroups).map(([group, examples]) => <details className="python-template-group" key={group} open>
                             <summary>{group}</summary>
                             {examples.map(item => <div className="python-example-option" key={item.id}>
@@ -270,6 +270,13 @@ export default function PythonPage() {
                                     {item.label}
                                 </Button>
                                 <TemplateInfo template={item} />
+                                {lesson?.id === item.id && selectedInput && inputOptions.length > 1 &&
+                                    <div className="python-scenarios">
+                                        <select aria-label="Example inputs" value={selectedInput.call} disabled={Boolean(status)}
+                                            onChange={event => chooseInput(event.target.value)}>
+                                            {inputOptions.map(option => <option key={option.call} value={option.call}>{option.label}</option>)}
+                                        </select>
+                                    </div>}
                             </div>)}
                         </details>)}
                     </div>
@@ -277,23 +284,15 @@ export default function PythonPage() {
                     <div className="python-editor-header panel-controls">
                         <Button className="icon-button python-quiz-toggle" aria-label="Quiz" aria-pressed={practice}
                             title={practice ? "Turn Quiz off" : "Turn Quiz on"} onClick={togglePractice}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-                                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M9 5H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2h-3M9 13l2 2 4-4" />
-                                <rect x="9" y="3" width="6" height="4" rx="1" />
-                            </svg>
+                            <QuizIcon />
                         </Button>
                         {status
                             ? <Button className="icon-button" aria-label="Cancel" title="Cancel" onClick={clearRun}><CloseIcon /></Button>
                             : <Button className="icon-button" aria-label="Run" title="Run" onClick={run}>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-                                    strokeLinejoin="round" aria-hidden="true"><path d="M8 5l12 7-12 7Z" /></svg>
+                                <RunIcon />
                             </Button>}
                         <Button className="icon-button" aria-label="Reset" title="Reset" onClick={clearRun} disabled={!status && !result && !error}>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-                                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M4 4v6h6M4.5 10a8 8 0 1 1 1 7" />
-                            </svg>
+                            <ResetIcon />
                         </Button>
                     </div>
                 } editor={<>
@@ -312,9 +311,10 @@ export default function PythonPage() {
                             {runStatus && <p className="python-run-status" role="status">{runStatus}</p>}
                             {error && <p className="python-run-status python-error" role="alert">{error}</p>}
                         </Panel>
-                    </>} execution={<>
+                    </>} explanationRef={setExplanationTarget} run={trace} execution={<>
                         <section ref={visualizationRef} className="python-visualization" aria-label="Execution visualization">
                             <PythonTracePanel trace={trace} index={index} presentation={presentation} playing={playing} onSeek={seek} status={status}
+                                explanationTarget={explanationTarget}
                                 onStartOver={() => {
                                     seek(0)
                                     clearPredictions()
@@ -331,8 +331,8 @@ export default function PythonPage() {
                                     visibleThrough={practice ? furthestStep : null} />
                             </PythonTracePanel>
                         </section>
-                    </>} notes={<PythonTraceNotes trace={trace} presentation={presentation} lesson={trace && trace.lessonId !== lesson?.id ? null : lesson} onSeek={seek}
-                        showObservations={!practice || (finalStep && !conceal)} />}
+                    </>} notes={<PythonTraceNotes trace={trace} presentation={presentation} index={index} lesson={trace && trace.lessonId !== lesson?.id ? null : lesson} onSeek={seek}
+                        showObservations={!practice || (furthestStep === length - 1 && (!finalAnswer || returnRevealed))} />}
                     tracking={trace ? <TrackedValues trace={trace} index={index} presentation={presentation} conceal={conceal} onSeek={seek} /> : null} />
             </main>
         </div>

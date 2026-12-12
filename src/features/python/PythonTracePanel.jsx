@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 
 import Button from "../../components/ui/Button.jsx"
+import { playIconPath } from "./PythonControlIcons.jsx"
 import PythonPrediction from "./PythonPrediction.jsx"
 import { explainPracticeStep, predictionForStep } from "./pythonPractice.js"
 import { loopStep } from "./traceLoops.js"
@@ -476,7 +478,7 @@ export function TrackedValues({ trace, index, presentation, conceal, onSeek }) {
 
 const playbackIcons = {
     back: "M6 5v14M18 5l-10 7 10 7Z",
-    play: "M8 5l12 7-12 7Z",
+    play: playIconPath,
     pause: "M9 5v14m6-14v14",
     next: "M18 5v14M6 5l10 7-10 7Z",
     restart: "M4 4v6h6M4.5 10a8 8 0 1 1 1 7",
@@ -493,18 +495,40 @@ function PlaybackButton({ icon, label, ...props }) {
     )
 }
 
-export default function PythonTracePanel({ trace, index, presentation, playing, onSeek, onPlay, onStartOver, status, practice, predictionAttempt, conceal, submission, onPrediction, children }) {
-    const [collapsedTrace, setCollapsedTrace] = useState(null)
-    const explanationId = useId()
-    const explanationCollapsed = trace !== null && collapsedTrace === trace
+function Explanation({ target, id, expanded, onToggle, children }) {
+    if (!target) return null
+    return createPortal(
+        <section className="python-notes-card python-step" id="python-explanation-panel" aria-label="Current step">
+            <h2 className="python-step-heading">
+                <button className="python-detail-toggle" type="button" aria-controls={id}
+                    aria-expanded={expanded} onClick={onToggle}>
+                    Explanation <span aria-hidden="true">›</span>
+                </button>
+            </h2>
+            <div className="python-explanation-content" id={id} hidden={!expanded}>
+                <div className={`python-step-explanation${children ? "" : " python-pane-empty"}`}>
+                    {children ?? <p>See which line is running, what it does, and how it works in Python.</p>}
+                </div>
+            </div>
+        </section>,
+        target,
+    )
+}
 
-    if (!trace) return (
+export default function PythonTracePanel({ trace, index, presentation, playing, onSeek, onPlay, onStartOver, status, practice, predictionAttempt, conceal, submission, onPrediction, children, explanationTarget }) {
+    const [collapsedTrace, setCollapsedTrace] = useState()
+    const explanationId = useId()
+    const explanationCollapsed = collapsedTrace === trace
+    const toggleExplanation = () => setCollapsedTrace(explanationCollapsed ? undefined : trace)
+
+    if (!trace) return (<>
+        <Explanation target={explanationTarget} id={explanationId} expanded={!explanationCollapsed} onToggle={toggleExplanation} />
         <div className="python-trace-empty python-pane-empty">
             <p role={status ? "status" : undefined}>
                 {status || <>Step through your code to see which line runs,{" "}<br />what it does, and how values change.</>}
             </p>
         </div>
-    )
+    </>)
     const raw = presentation.indices[index]
     const step = trace.steps[raw]
     const sourceLines = trace.source.split("\n")
@@ -578,6 +602,45 @@ export default function PythonTracePanel({ trace, index, presentation, playing, 
     const terminal = ["finish", "error", "limit"].includes(step.event)
     return (
         <>
+            <Explanation target={explanationTarget} id={explanationId} expanded={!explanationCollapsed}
+                onToggle={toggleExplanation}>
+                {starting && presentation.setupLines.length > 0 && <>
+                    <code className="python-source-line">{presentation.setupLines.map(line => sourceLines[line - 1]).join("\n")}</code>
+                    <p>The import makes code from another module available to this function.</p>
+                </>}
+                {focused && step.event === "call" && <code className="python-source-line">{trace.call}</code>}
+                {sourceLine && (!terminal || merged) && !(focused && step.event === "call") &&
+                    <code className="python-source-line">{sourceLine}</code>}
+                {explanation.split("\n\n").map((paragraph, paragraphIndex) => <p key={paragraphIndex}>
+                    {formatExplanation(paragraph)}
+                </p>)}
+                {implications.length > 0 && <section className="python-step-implications" aria-label="What this means">
+                    <p><strong>What this means:</strong></p>
+                    {notes.length > 0 && <ul className="python-explanation-list">
+                        {notes.map(note => <li key={note}>{formatExplanation(note)}</li>)}
+                    </ul>}
+                    {noteGroups.map(({ label, notes: groupNotes }) => <div key={label} className="python-loop-note-group">
+                        <p><strong>{label}:</strong></p>
+                        <ul className="python-explanation-list" aria-label={label}>
+                            {groupNotes.map(note => <li key={note}>{formatExplanation(note)}</li>)}
+                        </ul>
+                    </div>)}
+                </section>}
+                {isDefinition && <div className="python-call-intro">
+                    <code className="python-source-line">{trace.call}</code>
+                    <p>
+                        A function call runs the function by using its name followed by parentheses.
+                        The values passed to the function are written inside the parentheses, with commas between them.
+                        These values are called arguments.
+                    </p>
+                    <p>
+                        An argument can create a new object or use an existing one. When Python creates an object, it allocates space in memory to store it.
+                        The parameter references the object passed in as an argument.
+                    </p>
+                    <CallArguments inputs={inputs} />
+                </div>}
+                {hint && <p><strong>What to check</strong> {hint}</p>}
+            </Explanation>
             <div className="python-instruction">
                 {children}
                 <div className="python-playback" aria-label="Playback controls">
@@ -595,53 +658,6 @@ export default function PythonTracePanel({ trace, index, presentation, playing, 
                         disabled={last === 0} onChange={event => onSeek(Number(event.target.value) - 1)} />
                 </div>
                 <div className="python-current-detail">
-                <section className="python-step" aria-label="Current step">
-                    <h2 className="python-step-heading">
-                        <button className="python-explanation-toggle" type="button" aria-controls={explanationId}
-                            aria-expanded={!explanationCollapsed} title={explanationCollapsed ? "Show explanation" : "Hide explanation"}
-                            onClick={() => setCollapsedTrace(explanationCollapsed ? null : trace)}>
-                            Explanation
-                        </button>
-                    </h2>
-                    <div className="python-step-explanation" id={explanationId} hidden={explanationCollapsed}>
-                        {starting && presentation.setupLines.length > 0 && <>
-                            <code className="python-source-line">{presentation.setupLines.map(line => sourceLines[line - 1]).join("\n")}</code>
-                            <p>The import makes code from another module available to this function.</p>
-                        </>}
-                        {focused && step.event === "call" && <code className="python-source-line">{trace.call}</code>}
-                        {sourceLine && (!terminal || merged) && !(focused && step.event === "call") &&
-                            <code className="python-source-line">{sourceLine}</code>}
-                        {explanation.split("\n\n").map((paragraph, paragraphIndex) => <p key={paragraphIndex}>
-                            {formatExplanation(paragraph)}
-                        </p>)}
-                        {implications.length > 0 && <section className="python-step-implications" aria-label="What this means">
-                            <p><strong>What this means:</strong></p>
-                            {notes.length > 0 && <ul className="python-explanation-list">
-                                {notes.map(note => <li key={note}>{formatExplanation(note)}</li>)}
-                            </ul>}
-                            {noteGroups.map(({ label, notes: groupNotes }) => <div key={label} className="python-loop-note-group">
-                                <p><strong>{label}:</strong></p>
-                                <ul className="python-explanation-list" aria-label={label}>
-                                    {groupNotes.map(note => <li key={note}>{formatExplanation(note)}</li>)}
-                                </ul>
-                            </div>)}
-                        </section>}
-                        {isDefinition && <div className="python-call-intro">
-                            <code className="python-source-line">{trace.call}</code>
-                            <p>
-                                A function call runs the function by using its name followed by parentheses.
-                                The values passed to the function are written inside the parentheses, with commas between them.
-                                These values are called arguments.
-                            </p>
-                            <p>
-                                An argument can create a new object or use an existing one. When Python creates an object, it allocates space in memory to store it.
-                                The parameter references the object passed in as an argument.
-                            </p>
-                            <CallArguments inputs={inputs} />
-                        </div>}
-                        {hint && <p><strong>What to check</strong> {hint}</p>}
-                    </div>
-                </section>
                 {showQuestion && <PythonPrediction key={`${predictionAttempt}:${raw}`} heading={step.event === "finish" ? "Return prediction" : "Predict this step"}
                     prompt={question.prompt} question={question} submission={submission}
                     onSubmit={onPrediction} onReveal={() => onPrediction(null)} />}

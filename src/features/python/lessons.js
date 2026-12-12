@@ -1,6 +1,7 @@
 export const pythonLessons = [
     {
         id: "running-total",
+        inputSizes: [["numbers", "n", "item"]],
         label: "Running total",
         summary: "Add each number to a total, then return the result.",
         benefit: "Keeps one total as each number arrives.",
@@ -13,6 +14,11 @@ export const pythonLessons = [
 `,
         entry: "running_total",
         call: `running_total([3, 5, 2, 8])`,
+        defaultInputLabel: "Four positive numbers",
+        scenarios: [
+            { label: "Includes a negative number", call: "running_total([3, -5, 2, 8])" },
+            { label: "Empty list", call: "running_total([])" },
+        ],
         time: "O(n)",
         space: "O(1)",
         input: "n is the number of items in numbers.",
@@ -20,6 +26,7 @@ export const pythonLessons = [
     },
     {
         id: "binary-search",
+        inputSizes: [["numbers", "n", "item"]],
         label: "Binary search",
         group: "Search and sort",
         summary: "Find a target in a sorted list by checking the middle and discarding half at each step.",
@@ -42,9 +49,10 @@ export const pythonLessons = [
 `,
         entry: "binary_search",
         call: `binary_search([1, 3, 5, 7, 9, 11, 13], 11)`,
+        defaultInputLabel: "Target 11",
         scenarios: [
-            { label: "Target is in the middle", call: `binary_search([1, 3, 5, 7, 9, 11, 13], 7)` },
-            { label: "Target is missing", call: `binary_search([1, 3, 5, 7, 9, 11, 13], 8)` },
+            { label: "Target 7", call: `binary_search([1, 3, 5, 7, 9, 11, 13], 7)` },
+            { label: "Target 8", call: `binary_search([1, 3, 5, 7, 9, 11, 13], 8)` },
         ],
         time: "O(log n)",
         space: "O(1)",
@@ -53,6 +61,7 @@ export const pythonLessons = [
     },
     {
         id: "pairs",
+        inputSizes: [["left", "n", "item"], ["right", "m", "item"]],
         label: "Nested loops",
         summary: "Count every pair made by taking one item from each of two lists.",
         benefit: "Checks every combination from two lists.",
@@ -73,6 +82,7 @@ export const pythonLessons = [
     },
     {
         id: "recursion",
+        inputSizes: [["n", "n", "integer"]],
         label: "Recursive sum",
         group: "Algorithm patterns",
         summary: "Add the integers from 1 to n by asking the same function to solve a smaller problem.",
@@ -93,6 +103,7 @@ export const pythonLessons = [
     },
     {
         id: "shared-list",
+        inputSizes: [["items", "n", "item"]],
         label: "List assignment and copying",
         summary: "Follow three names and see which lists change after one item is added.",
         benefit: "Lets you choose whether changes should be shared or kept in a separate list.",
@@ -127,8 +138,8 @@ export const pythonLessons = [
 `,
         entry: "average",
         call: `average(12, 0)`,
+        defaultInputLabel: "Zero items",
         scenarios: [
-            { label: "Zero items", call: `average(12, 0)` },
             { label: "Three items", call: `average(12, 3)` },
         ],
         time: "O(1)",
@@ -138,6 +149,7 @@ export const pythonLessons = [
     },
     {
         id: "fixed-window",
+        inputSizes: [["numbers", "n", "item"]],
         label: "Fixed-size sliding window",
         group: "Algorithm patterns",
         summary: "Add up a fixed-size group, then slide it one position by subtracting the item that leaves and adding the one that enters.",
@@ -164,6 +176,7 @@ export const pythonLessons = [
 `,
         entry: "largest_window_sum",
         call: "largest_window_sum([2, 1, 5, 1, 3, 2], 3)",
+        defaultInputLabel: "Three items at a time",
         scenarios: [
             { label: "Two items at a time", call: "largest_window_sum([2, 1, 5, 1, 3, 2], 2)" },
             { label: "All negative numbers", call: "largest_window_sum([-4, -2, -3, -1], 2)" },
@@ -175,6 +188,7 @@ export const pythonLessons = [
     },
     {
         id: "variable-window",
+        inputSizes: [["text", "n", "character"]],
         label: "Variable-size sliding window",
         group: "Algorithm patterns",
         summary: "Grow a group of letters to the right. When a letter repeats, move the left edge until the group is unique again.",
@@ -204,6 +218,7 @@ export const pythonLessons = [
     },
     {
         id: "two-pointers",
+        inputSizes: [["numbers", "n", "item"]],
         label: "Two pointers",
         group: "Algorithm patterns",
         summary: "Start at both ends of a sorted list. Move the left or right pointer depending on whether the sum is too small or too large.",
@@ -231,6 +246,7 @@ export const pythonLessons = [
     },
     {
         id: "prefix-sums",
+        inputSizes: [["numbers", "n", "item"], ["ranges", "q", "range"]],
         label: "Prefix sums",
         group: "Algorithm patterns",
         summary: "Save a total at each position. Subtract two saved totals to find the sum of a range.",
@@ -255,6 +271,7 @@ export const pythonLessons = [
     },
     {
         id: "linear-search",
+        inputSizes: [["numbers", "n", "item"]],
         label: "Linear search",
         group: "Search and sort",
         summary: "Check items from left to right. Stop at the first match or return -1 if you reach the end.",
@@ -275,6 +292,7 @@ export const pythonLessons = [
     },
     {
         id: "insertion-sort",
+        inputSizes: [["numbers", "n", "item"]],
         label: "Insertion sort",
         group: "Search and sort",
         summary: "Grow the sorted part of the list one item at a time by shifting larger values to the right.",
@@ -299,6 +317,7 @@ export const pythonLessons = [
     },
     {
         id: "stack",
+        inputSizes: [["text", "n", "character"]],
         label: "Stack",
         group: "Data structures",
         summary: "Put each opening parenthesis on the stack. Each closing parenthesis removes the most recent opening.",
@@ -317,6 +336,7 @@ export const pythonLessons = [
 `,
         entry: "parentheses_match",
         call: 'parentheses_match("(()())")',
+        defaultInputLabel: "Balanced parentheses",
         scenarios: [{ label: "Unclosed parenthesis", call: 'parentheses_match("(()")' }],
         time: "O(n)",
         space: "O(n)",
@@ -325,6 +345,7 @@ export const pythonLessons = [
     },
     {
         id: "queue",
+        inputSizes: [["names", "n", "name"]],
         label: "Queue",
         group: "Data structures",
         summary: "Add names to the back, then serve them from the front. The first person added is the first one served.",
@@ -393,6 +414,7 @@ def serve_queue(names):
         scenarios: [
             { label: "Walk forward", call: 'read_doubly_linked([{"value": 10, "next": 1, "previous": None}, {"value": 20, "next": 2, "previous": 0}, {"value": 30, "next": None, "previous": 1}], 0, "next")' },
         ],
+        defaultInputLabel: "Walk backward",
         time: "O(n)",
         space: "O(1) extra",
         input: "Each link is an index into nodes or None at the end. n is the number of nodes visited. Extra space excludes the returned list.",
@@ -416,6 +438,7 @@ def serve_queue(names):
 `,
         entry: "read_circular_list",
         call: 'read_circular_list([{"value": "Ada", "next": 1}, {"value": "Ben", "next": 2}, {"value": "Cam", "next": 0}], 0)',
+        defaultInputLabel: "Three nodes",
         scenarios: [
             { label: "One node", call: 'read_circular_list([{"value": "Ada", "next": 0}], 0)' },
             { label: "Empty list", call: "read_circular_list([], None)" },
@@ -427,6 +450,7 @@ def serve_queue(names):
     },
     {
         id: "frequency-map",
+        inputSizes: [["items", "n", "item"]],
         label: "Frequency map",
         group: "Data structures",
         summary: "Use each item as a dictionary key and keep a count under that key.",

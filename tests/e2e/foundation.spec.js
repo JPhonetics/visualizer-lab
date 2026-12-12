@@ -95,7 +95,26 @@ test("workspace keyboard controls, drag persistence and collapse survive refresh
     await expect(page.getByRole("tablist")).toBeVisible()
     const about = page.getByRole("button", { name: "About", exact: true })
     await about.click()
-    await expect(page.getByRole("dialog", { name: "About Visualizer Lab" })).toBeVisible()
+    const aboutDialog = page.getByRole("dialog", { name: "About Visualizer Lab" })
+    await expect(aboutDialog).toBeVisible()
+    await expect(aboutDialog.getByRole("heading", { name: "Why I Built It" })).toBeVisible()
+    await expect(aboutDialog.getByRole("paragraph")).toHaveCount(5)
+    const aboutSections = aboutDialog.locator(".workspace-about-section")
+    await expect(aboutSections).toHaveCount(1)
+    await expect(aboutSections.first()).toHaveCSS("border-top-style", "solid")
+    await expect(aboutSections.first().getByRole("paragraph").last()).toHaveCSS("margin-top", "24px")
+    await expect(aboutDialog.getByRole("heading", { name: "Why I Built It" })).toHaveCSS("margin-top", "24px")
+    const aboutInsets = await aboutSections.first().evaluate(box => {
+        const area = box.parentElement
+        const scroller = area.getBoundingClientRect()
+        const inner = box.getBoundingClientRect()
+        return [inner.left - scroller.left, scroller.left + area.clientWidth - inner.right]
+    })
+    expect(aboutInsets[0]).toBeCloseTo(aboutInsets[1], 0)
+    for (const text of await aboutDialog.locator("h2, h3, p").all()) {
+        await expect(text).toHaveCSS("font-size", "16px")
+    }
+    await expect(aboutDialog).toContainText("I plan to add standalone JavaScript and more tools as the project grows.")
     await page.keyboard.press("Escape")
     await expect(about).toBeFocused()
     expect(errors).toEqual([])
