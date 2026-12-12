@@ -1052,7 +1052,7 @@ test("Python side panes collapse and center panes remain resizable", async ({ pa
     await expect(callStackRail.locator(".collapsed-panel-arrow")).toHaveCSS("border-bottom-width", "0px")
     await expect(callStackRail.locator(".collapsed-panel-letter")).toHaveCount("Call Stack & Variables".length)
     expect((await callStackRail.locator(".collapsed-panel-letter").first().boundingBox()).y)
-        .toBeCloseTo((await execution.boundingBox()).y, 0)
+        .toBeCloseTo((await execution.locator(".python-trace-empty").boundingBox()).y, 0)
     const wordGaps = callStackRail.locator("[data-word-gap]")
     await expect(wordGaps).toHaveCount(3)
     expect((await wordGaps.first().boundingBox()).height).toBeGreaterThan(1)
