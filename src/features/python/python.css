@@ -884,11 +884,15 @@
 .python-layout-pane > .collapsed-panel-rail {
     flex: 1;
     height: auto;
-    padding-block-end: var(--workspace-section-inset);
+    padding-block: 0 var(--workspace-section-inset);
 }
 
 .python-layout-pane[data-collapsed] .collapsed-panel-arrow {
     border-bottom: 0;
+}
+
+.python-layout-pane[data-collapsed] .collapsed-panel-label {
+    padding-block-start: var(--python-header-gap);
 }
 
 .python-layout .collapsed-panel-letter[data-word-gap] {
