@@ -36,7 +36,7 @@ def preview(value, depth=0):
     name = type.__getattribute__(kind, "__name__")
     if kind is str:
         return {"type": name, "text": repr(value[:100]) + ("…" if len(value) > 100 else ""),
-                "display": repr(value[:100])[1:-1] + ("…" if len(value) > 100 else "")}
+                "display": repr(value[:100])[1:-1] + ("…" if len(value) > 100 else ""), "size": len(value)}
     if kind is int and value.bit_length() > 400:
         return {"type": name, "text": f"Integer with {value.bit_length()} bits"}
     if kind in (int, float, bool, complex, type(None)):

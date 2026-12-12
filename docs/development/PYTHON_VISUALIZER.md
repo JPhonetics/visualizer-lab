@@ -54,7 +54,10 @@ install Python packages or prompt for standard input. Examples include the
 function call at the end of the editor. The runner captures the result of a
 final standalone call to a function defined in the same file. Other top-level
 statements run as ordinary Python code. Saved drafts with a separate call
-are migrated into the editor when opened. Shared walkthroughs use the recorded values to show loop
+are migrated into the editor when opened. Templates with presets show an
+Example inputs picker below the selected template, including the original input. Selecting a preset
+updates the function call and brings it into view. Select Run to record
+steps for that input. Shared walkthroughs use the recorded values to show loop
 bindings, indexed list and tuple picks, and simple numeric updates. Nested
 loops keep each active list and index visible. Condition cards show whether
 execution entered the indented block. The Binary search walkthrough also shows
@@ -114,16 +117,21 @@ is marked consistently when stepping forward, backward, or jumping in the timeli
 Editor and Execution start at equal widths and share resize limits. Templates
 and Call Stack & Variables share their own limits and collapse independently.
 
-Complexity sits below the editor at the bottom of the desktop workspace. Drag
+Complexity sits below Execution at the bottom of the desktop workspace. Drag
 the divider above it, or focus the divider and press Up or Down, to change its
 height. Select the Complexity heading to collapse the panel or reopen it at
 its previous height. The complexity details scroll inside the panel.
+Input size sits beside Time and Space. For templates with known dimensions,
+it uses the values recorded at function entry, before the code can modify
+the inputs. When input size is unavailable, the card shows a dash.
 
-The execution panel keeps playback above the current instruction. The current
-step’s explanation opens on a new run. Clicking the Explanation heading toggles
-its description and keeps the same setting throughout that run. The editor
-highlights the active source line while the visuals stay visible. Click the
-current step in the step-list header to collapse or expand the list.
+The execution panel keeps playback above the current visuals. Explanation
+sits beneath Editor. Both detail panels start at 220 pixels and can resize
+independently up to half their column height. Explanation opens at that limit
+when a new run produces steps. The Explanation heading toggles the panel, and
+the setting carries across steps in the current run. The editor highlights
+the active source line. Click the current step in the step-list header to
+collapse or expand the list.
 
 The explanation uses Python syntax and captured values to describe common
 operations. Before and after diagrams
