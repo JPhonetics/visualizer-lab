@@ -887,6 +887,10 @@
     padding-block-end: var(--workspace-section-inset);
 }
 
+.python-layout-pane[data-collapsed] .collapsed-panel-arrow {
+    border-bottom: 0;
+}
+
 .python-layout .collapsed-panel-letter[data-word-gap] {
     min-height: var(--workspace-section-inset);
 }
